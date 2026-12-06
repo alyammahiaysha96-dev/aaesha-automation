@@ -7,10 +7,8 @@ const { chromium } = require('playwright');
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const ASK_TIMEOUT = 110000;
+const ASK_TIMEOUT = 180000;
 const COMPOSER = '#prompt-textarea, [data-testid="prompt-textarea"], [contenteditable="true"], textarea[placeholder], [placeholder*="Ask"]';
-const ASSIST = '[data-message-author-role="assistant"]';
-const STOP = '[data-testid="stop-button"]';
 
 let ctx = null, page = null, queue = Promise.resolve();
 
@@ -46,12 +44,37 @@ async function loggedIn(p) {
   }
 }
 
+async function uiState(p) {
+  return p.evaluate(() => {
+    const assistSels = [
+      '[data-message-author-role="assistant"]',
+      '[data-message-author="assistant"]',
+      '[data-testid="assistant-message"]',
+      '[data-turn="assistant"]',
+      'article[data-turn="assistant"]',
+    ];
+    let nodes = [];
+    for (const s of assistSels) {
+      nodes = Array.from(document.querySelectorAll(s));
+      if (nodes.length) break;
+    }
+    const txt = nodes.length ? (nodes[nodes.length - 1].innerText || '').trim() : '';
+    const generating = !!(
+      document.querySelector('[data-testid="stop-button"]') ||
+      document.querySelector('button[aria-label*="Stop"]') ||
+      document.querySelector('button[aria-label*="إيقاف"]')
+    );
+    const body = ((document.body && document.body.innerText) || '').replace(/\s+/g, ' ').slice(0, 400);
+    return { n: nodes.length, txt, generating, url: location.href, body };
+  });
+}
+
 async function ask(prompt) {
   const p = await getPage();
   await p.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 45000 });
   if (!(await loggedIn(p))) throw Object.assign(new Error('not_logged_in'), { code: 503 });
-  const before = await p.$$eval(ASSIST, els => els.length).catch(() => 0);
-  // the composer re-renders right after load: use a fresh locator and retry instead of a stale element handle
+  let before = 0;
+  try { before = (await uiState(p)).n; } catch (e) { console.log('uiState before', String(e.message || e)); }
   let typed = false;
   for (let i = 0; i < 4 && !typed; i++) {
     try {
@@ -61,27 +84,28 @@ async function ask(prompt) {
       await box.click({ timeout: 10000 });
       await p.keyboard.insertText(prompt);
       typed = true;
-    } catch (e) { await p.waitForTimeout(1500); }
+    } catch (e) { console.log('composer retry', i, String(e.message || e)); await p.waitForTimeout(1500); }
   }
   if (!typed) throw Object.assign(new Error('no_composer'), { code: 500 });
   await p.waitForTimeout(400);
-  const send = await p.$('[data-testid="send-button"]');
-  if (send) await send.click(); else await p.keyboard.press('Enter');
+  const sendBtn = p.locator('[data-testid="send-button"]').first();
+  if (await sendBtn.count()) await sendBtn.click(); else await p.keyboard.press('Enter');
   const deadline = Date.now() + ASK_TIMEOUT;
+  let last = '', stable = 0, state = {};
   while (Date.now() < deadline) {
-    const n = await p.$$eval(ASSIST, els => els.length).catch(() => 0);
-    if (n > before) break;
-    await p.waitForTimeout(700);
-  }
-  let last = '', stable = 0;
-  while (Date.now() < deadline) {
-    const generating = await p.$(STOP);
-    const txt = await p.$$eval(ASSIST, els => els.length ? els[els.length - 1].innerText : '').catch(() => '');
-    if (txt && txt === last && !generating) { if (++stable >= 3) return txt.trim(); } else stable = 0;
-    last = txt;
+    try {
+      state = await uiState(p);
+      if (state.n > before && state.txt) {
+        if (state.txt === last && !state.generating) {
+          if (++stable >= 3) return state.txt;
+        } else stable = 0;
+        last = state.txt;
+      }
+    } catch (e) { console.log('ask poll', String(e.message || e)); }
     await p.waitForTimeout(1000);
   }
   if (last.trim()) return last.trim();
+  console.log('ask timeout', JSON.stringify({ before, last, state }));
   throw Object.assign(new Error('timeout'), { code: 504 });
 }
 
