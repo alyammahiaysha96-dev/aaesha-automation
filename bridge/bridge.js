@@ -8,27 +8,42 @@ const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const ASK_TIMEOUT = 110000;
-const INPUT = '#prompt-textarea';
+const COMPOSER = '#prompt-textarea, [data-testid="prompt-textarea"], [contenteditable="true"], textarea[placeholder], [placeholder*="Ask"]';
 const ASSIST = '[data-message-author-role="assistant"]';
 const STOP = '[data-testid="stop-button"]';
 
 let ctx = null, page = null, queue = Promise.resolve();
 
 async function getPage() {
-  if (ctx && page && !page.isClosed()) return page;
+  if (ctx) {
+    const pages = ctx.pages().filter(x => !x.isClosed());
+    const cg = pages.find(x => /chatgpt\.com/i.test(x.url()));
+    page = cg || pages[0] || null;
+    if (page) return page;
+  }
   const fs = require('fs');
   const opts = { headless: false, viewport: null, args: ['--disable-blink-features=AutomationControlled', '--start-maximized'] };
   if (fs.existsSync(CHROME)) opts.executablePath = CHROME;
   ctx = await chromium.launchPersistentContext(PROFILE, opts);
   ctx.on('close', () => { ctx = null; page = null; });
-  page = ctx.pages()[0] || await ctx.newPage();
+  const pages = ctx.pages();
+  page = pages.find(x => /chatgpt\.com/i.test(x.url())) || pages[0] || await ctx.newPage();
   return page;
 }
 
 async function loggedIn(p) {
-  try { await p.waitForSelector(INPUT, { timeout: 15000 }); } catch { return false; }
-  const loginBtn = await p.$('[data-testid="login-button"]');
-  return !loginBtn;
+  try {
+    await p.waitForFunction(() => {
+      const loginBtn = document.querySelector('[data-testid="login-button"]');
+      const loginText = [...document.querySelectorAll('button, a')].some(b => /^(log in|sign in|تسجيل الدخول)$/i.test((b.innerText || '').trim()));
+      const composer = document.querySelector('#prompt-textarea, [data-testid="prompt-textarea"], [contenteditable="true"], textarea, [placeholder*="Ask"]');
+      const app = document.body && (/New chat|دردشة جديدة/i.test(document.body.innerText) || !!document.querySelector('nav'));
+      return !loginBtn && !loginText && !!(composer || app);
+    }, { timeout: 20000 });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function ask(prompt) {
@@ -36,19 +51,19 @@ async function ask(prompt) {
   await p.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 45000 });
   if (!(await loggedIn(p))) throw Object.assign(new Error('not_logged_in'), { code: 503 });
   const before = await p.$$eval(ASSIST, els => els.length).catch(() => 0);
-  await p.click(INPUT);
+  const box = await p.$(COMPOSER);
+  if (!box) throw Object.assign(new Error('no_composer'), { code: 500 });
+  await box.click();
   await p.keyboard.insertText(prompt);
   await p.waitForTimeout(400);
   const send = await p.$('[data-testid="send-button"]');
   if (send) await send.click(); else await p.keyboard.press('Enter');
   const deadline = Date.now() + ASK_TIMEOUT;
-  // wait for a new assistant message
   while (Date.now() < deadline) {
     const n = await p.$$eval(ASSIST, els => els.length).catch(() => 0);
     if (n > before) break;
     await p.waitForTimeout(700);
   }
-  // wait until generation stops and text is stable for ~3s
   let last = '', stable = 0;
   while (Date.now() < deadline) {
     const generating = await p.$(STOP);
@@ -69,9 +84,11 @@ function send(res, code, obj) {
 http.createServer((req, res) => {
   if (req.method === 'GET' && req.url.startsWith('/health')) {
     queue = queue.then(async () => {
-      try { const p = await getPage(); if (!p.url().includes('chatgpt.com')) await p.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 45000 });
-        send(res, 200, { ok: true, loggedIn: await loggedIn(p) }); }
-      catch (e) { send(res, 500, { ok: false, error: String(e.message || e) }); }
+      try {
+        const p = await getPage();
+        if (!/chatgpt\.com/i.test(p.url())) await p.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+        send(res, 200, { ok: true, loggedIn: await loggedIn(p), url: p.url() });
+      } catch (e) { send(res, 500, { ok: false, error: String(e.message || e) }); }
     });
     return;
   }
