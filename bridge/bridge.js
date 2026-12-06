@@ -1,0 +1,101 @@
+// ChatGPT browser bridge for n8n. Listens ONLY on 127.0.0.1:3939.
+// POST /ask {prompt} -> {ok, engine:"chatgpt", text}
+// GET /health -> {ok, loggedIn}   GET /login -> opens the login page in the visible Chrome window
+const http = require('http');
+const { chromium } = require('playwright');
+
+const PORT = 3939;
+const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
+const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const ASK_TIMEOUT = 110000;
+const INPUT = '#prompt-textarea';
+const ASSIST = '[data-message-author-role="assistant"]';
+const STOP = '[data-testid="stop-button"]';
+
+let ctx = null, page = null, queue = Promise.resolve();
+
+async function getPage() {
+  if (ctx && page && !page.isClosed()) return page;
+  const fs = require('fs');
+  const opts = { headless: false, viewport: null, args: ['--disable-blink-features=AutomationControlled', '--start-maximized'] };
+  if (fs.existsSync(CHROME)) opts.executablePath = CHROME;
+  ctx = await chromium.launchPersistentContext(PROFILE, opts);
+  ctx.on('close', () => { ctx = null; page = null; });
+  page = ctx.pages()[0] || await ctx.newPage();
+  return page;
+}
+
+async function loggedIn(p) {
+  try { await p.waitForSelector(INPUT, { timeout: 15000 }); } catch { return false; }
+  const loginBtn = await p.$('[data-testid="login-button"]');
+  return !loginBtn;
+}
+
+async function ask(prompt) {
+  const p = await getPage();
+  await p.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  if (!(await loggedIn(p))) throw Object.assign(new Error('not_logged_in'), { code: 503 });
+  const before = await p.$$eval(ASSIST, els => els.length).catch(() => 0);
+  await p.click(INPUT);
+  await p.keyboard.insertText(prompt);
+  await p.waitForTimeout(400);
+  const send = await p.$('[data-testid="send-button"]');
+  if (send) await send.click(); else await p.keyboard.press('Enter');
+  const deadline = Date.now() + ASK_TIMEOUT;
+  // wait for a new assistant message
+  while (Date.now() < deadline) {
+    const n = await p.$$eval(ASSIST, els => els.length).catch(() => 0);
+    if (n > before) break;
+    await p.waitForTimeout(700);
+  }
+  // wait until generation stops and text is stable for ~3s
+  let last = '', stable = 0;
+  while (Date.now() < deadline) {
+    const generating = await p.$(STOP);
+    const txt = await p.$$eval(ASSIST, els => els.length ? els[els.length - 1].innerText : '').catch(() => '');
+    if (txt && txt === last && !generating) { if (++stable >= 3) return txt.trim(); } else stable = 0;
+    last = txt;
+    await p.waitForTimeout(1000);
+  }
+  if (last.trim()) return last.trim();
+  throw Object.assign(new Error('timeout'), { code: 504 });
+}
+
+function send(res, code, obj) {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(obj));
+}
+
+http.createServer((req, res) => {
+  if (req.method === 'GET' && req.url.startsWith('/health')) {
+    queue = queue.then(async () => {
+      try { const p = await getPage(); if (!p.url().includes('chatgpt.com')) await p.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+        send(res, 200, { ok: true, loggedIn: await loggedIn(p) }); }
+      catch (e) { send(res, 500, { ok: false, error: String(e.message || e) }); }
+    });
+    return;
+  }
+  if (req.method === 'GET' && req.url.startsWith('/login')) {
+    queue = queue.then(async () => {
+      try { const p = await getPage(); await p.bringToFront(); await p.goto('https://chatgpt.com/auth/login', { timeout: 45000 });
+        send(res, 200, { ok: true, msg: 'Log in inside the Chrome window on the VPS desktop.' }); }
+      catch (e) { send(res, 500, { ok: false, error: String(e.message || e) }); }
+    });
+    return;
+  }
+  if (req.method === 'POST' && req.url.startsWith('/ask')) {
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 200000) req.destroy(); });
+    req.on('end', () => {
+      let prompt = '';
+      try { prompt = String(JSON.parse(body || '{}').prompt || ''); } catch {}
+      if (!prompt) return send(res, 400, { ok: false, error: 'prompt required' });
+      queue = queue.then(async () => {
+        try { send(res, 200, { ok: true, engine: 'chatgpt', text: await ask(prompt) }); }
+        catch (e) { send(res, e.code || 500, { ok: false, error: String(e.message || e) }); }
+      });
+    });
+    return;
+  }
+  send(res, 404, { ok: false, error: 'not found' });
+}).listen(PORT, '127.0.0.1', () => console.log('chatgpt-bridge on 127.0.0.1:' + PORT));
