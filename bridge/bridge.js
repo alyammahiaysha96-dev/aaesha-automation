@@ -51,10 +51,19 @@ async function ask(prompt) {
   await p.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 45000 });
   if (!(await loggedIn(p))) throw Object.assign(new Error('not_logged_in'), { code: 503 });
   const before = await p.$$eval(ASSIST, els => els.length).catch(() => 0);
-  const box = await p.$(COMPOSER);
-  if (!box) throw Object.assign(new Error('no_composer'), { code: 500 });
-  await box.click();
-  await p.keyboard.insertText(prompt);
+  // the composer re-renders right after load: use a fresh locator and retry instead of a stale element handle
+  let typed = false;
+  for (let i = 0; i < 4 && !typed; i++) {
+    try {
+      const box = p.locator(COMPOSER).first();
+      await box.waitFor({ state: 'visible', timeout: 15000 });
+      await p.waitForTimeout(800);
+      await box.click({ timeout: 10000 });
+      await p.keyboard.insertText(prompt);
+      typed = true;
+    } catch (e) { await p.waitForTimeout(1500); }
+  }
+  if (!typed) throw Object.assign(new Error('no_composer'), { code: 500 });
   await p.waitForTimeout(400);
   const send = await p.$('[data-testid="send-button"]');
   if (send) await send.click(); else await p.keyboard.press('Enter');
