@@ -7,7 +7,7 @@ FFMPEG = os.environ.get('FFMPEG') or (r'C:\n8n\ffmpeg\bin\ffmpeg.exe' if os.path
 FFPROBE = os.environ.get('FFPROBE') or (r'C:\n8n\ffmpeg\bin\ffprobe.exe' if os.path.isfile(r'C:\n8n\ffmpeg\bin\ffprobe.exe') else 'ffprobe')
 WORK = os.environ.get('LONG_WORK', r'C:\render\tmp\long' if os.name == 'nt' else '/tmp/long-render')
 OUT = os.environ.get('LONG_OUT', r'C:\n8n\long-out' if os.name == 'nt' else '/tmp/long-out')
-VERSION = '1.1.0'
+VERSION = '1.1.1'
 for d in (WORK, OUT): os.makedirs(d, exist_ok=True)
 JOBS = {}; QUEUE = []; QCOND = threading.Condition()
 
@@ -53,6 +53,50 @@ def find_font():
             name = 'Noto Sans' if 'NotoSans' in p or 'Noto Sans' in p else ('DejaVu Sans' if 'DejaVu' in p else ('Liberation Sans' if 'Liberation' in p else 'Arial'))
             return p, os.path.dirname(p), name
     return '', '', 'Arial'
+
+
+def ffmpeg_filter_path(p):
+    """Escape a filesystem path for an ffmpeg libass filter option (subtitles / fontsdir).
+
+    A raw Windows path such as C:/render/tmp/id/captions.ass is split on the drive colon:
+    filename='C' and original_size='/render/tmp/id/captions.ass'. Convert backslashes to
+    forward slashes, then escape every colon as backslash-colon. Linux paths have no colon and stay
+    as slash-normalised quoted values.
+    """
+    if not p:
+        return ''
+    return str(p).replace('\\', '/').replace(':', '\\:')
+
+def subtitles_filter(ass_path, fontsdir=None, original_size='1080x1920'):
+    """Build a -vf subtitles=... string that is safe on Windows and Linux."""
+    if original_size and not re.match(r'^\d+x\d+$', str(original_size)):
+        raise ValueError('original_size must be WxH, got %r' % (original_size,))
+    parts = ["filename='%s'" % ffmpeg_filter_path(ass_path)]
+    if original_size:
+        parts.append('original_size=%s' % original_size)
+    if fontsdir:
+        parts.append("fontsdir='%s'" % ffmpeg_filter_path(fontsdir))
+    return 'subtitles=' + ':'.join(parts)
+
+def test_subtitles_filter():
+    vf = subtitles_filter(r'C:\render\tmp\id\captions.ass', fontsdir=r'C:\render\fonts', original_size='1080x1920')
+    if 'C\\:/render/tmp/id/captions.ass' not in vf:
+        raise AssertionError('drive colon not escaped in filename: %r' % vf)
+    if "filename='C:/" in vf or 'C:\\render' in vf:
+        raise AssertionError('raw Windows path leaked into filter: %r' % vf)
+    m = re.search(r'original_size=([^:]+)', vf)
+    if not m or not re.match(r'^\d+x\d+$', m.group(1)):
+        raise AssertionError('original_size is not WxH: %r' % vf)
+    if '/' in m.group(1) or 'captions.ass' in m.group(1) or 'render' in m.group(1):
+        raise AssertionError('original_size looks like a path: %r' % vf)
+    if "fontsdir='C\\:/render/fonts'" not in vf:
+        raise AssertionError('fontsdir colon not escaped: %r' % vf)
+    lx = subtitles_filter('/tmp/long-render/id/captions.ass', fontsdir='/usr/share/fonts/truetype/dejavu', original_size='1080x1920')
+    if "filename='/tmp/long-render/id/captions.ass'" not in lx:
+        raise AssertionError('linux path changed unexpectedly: %r' % lx)
+    if 'original_size=1080x1920' not in lx:
+        raise AssertionError('linux original_size missing: %r' % lx)
+    return vf
 
 def run_ff(args, progress_key=None, duration=None):
     cmd = [FFMPEG, '-y', '-hide_banner', '-nostats', '-progress', 'pipe:1'] + args
@@ -245,9 +289,8 @@ def encode_scenelabs(j, jd, out):
     font_path, font_dir, font_name = find_font()
     if caps:
         ass = os.path.join(jd, 'captions.ass'); write_ass(ass, caps, font_name)
-        # Windows ffmpeg wants fontsdir like C\:/render/fonts
-        fd = font_dir.replace('\\', '/').replace(':', '\\:')
-        vf = "subtitles=%s:fontsdir='%s'" % (ass.replace('\\', '/').replace(':', '\\:'), fd) if fd else 'subtitles=%s' % ass.replace('\\', '/')
+        # Escape Windows drive colons so libass does not treat C:/path as filename=C, original_size=/path
+        vf = subtitles_filter(ass, fontsdir=font_dir or None, original_size='%dx%d' % (W, H))
         run_ff(['-i', raw, '-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(crf),
                 '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-threads', '2', '-movflags', '+faststart', out],
                progress_key=j['id'], duration=T)
@@ -385,7 +428,10 @@ def selftest(images, out, duration=60, hook='When leftovers talk back', caption=
         shutil.rmtree(jd, ignore_errors=True); JOBS.pop(jid, None)
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == '--selftest':
+    if len(sys.argv) > 1 and sys.argv[1] == '--test-filter':
+        vf = test_subtitles_filter()
+        print('FILTER_TEST_OK', vf)
+    elif len(sys.argv) > 1 and sys.argv[1] == '--selftest':
         imgs = sys.argv[2:-1]; out = sys.argv[-1] if len(sys.argv) > 3 else '/tmp/long-out/scenelabs-selftest.mp4'
         if not imgs:
             raise SystemExit('usage: python server.py --selftest img1 img2 img3 out.mp4')
