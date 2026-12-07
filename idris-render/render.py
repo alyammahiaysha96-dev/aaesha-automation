@@ -112,3 +112,11 @@ def render(it, wd, out_dir, log=print):
     lufs = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', m)[-1])
     shutil.rmtree(wd, ignore_errors=True)
     return {'file': os.path.basename(out), 'cover': os.path.basename(cover), 'duration': round(dur(out), 2), 'lufs': lufs, 'size': os.path.getsize(out), 'coverSize': os.path.getsize(cover)}
+
+if __name__ == '__main__':  # one job per process so the Kokoro model (~700 MB) is freed as soon as the Short is done
+    import sys
+    job = json.load(open(sys.argv[1], encoding='utf-8')); logs = []
+    try: res = {'ok': True, 'result': render(job['item'], sys.argv[2], sys.argv[3], log=logs.append)}
+    except Exception as e:
+        import traceback; res = {'ok': False, 'error': (str(e) + ' | ' + traceback.format_exc()[-600:])[:900]}
+    res['log'] = logs; open(sys.argv[4], 'w', encoding='utf-8').write(json.dumps(res, ensure_ascii=False))

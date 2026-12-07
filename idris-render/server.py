@@ -2,12 +2,13 @@
 n8n sends ONE item from the fixed, source-checked bank; this service only voices (local Kokoro) and renders it. No AI text, no links.
 GET /health · POST /job {id, item} · GET /job/<id> · GET /file/<id>?file= · POST /put {id, file, url, headers} · POST /cleanup {id, file}
 One job at a time; ffmpeg -threads 2."""
-import http.server, json, os, sys, threading, queue, time, re, urllib.request, urllib.parse, shutil, traceback
+import http.server, json, os, sys, threading, queue, time, re, urllib.request, urllib.parse, shutil, traceback, subprocess, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import render as R
 PORT = int(os.environ.get('IR_PORT', '3947')); HOST = os.environ.get('IR_HOST', '127.0.0.1')
 OUT = os.environ.get('IR_OUT') or os.path.join(HERE, 'out'); TMP = os.environ.get('IR_TMP') or os.path.join(HERE, 'tmp')
 os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
+PY = sys.executable
 LOCK = threading.Lock(); Q = queue.Queue(); BUSY = {'id': None}
 def safe(s): return re.sub(r'[^\w.-]', '_', str(s or ''))[:80]
 def jpath(jid): return os.path.join(OUT, safe(jid))
@@ -26,15 +27,21 @@ def worker():
         jid = Q.get(); j = load(jid); BUSY['id'] = jid
         j['status'] = 'running'; j['started'] = time.time(); j['log'] = []; save(j)
         try:
-            res = R.render(j['item'], os.path.join(TMP, safe(jid)), jpath(jid), log=lambda s: j['log'].append(s))
-            j.update(status='done', result=res, files=[res['file'], res['cover']])
+            jf = os.path.join(TMP, safe(jid) + '.job.json'); rf = os.path.join(TMP, safe(jid) + '.res.json')
+            json.dump({'item': j['item']}, open(jf, 'w', encoding='utf-8'), ensure_ascii=False)
+            p = subprocess.run([PY, os.path.join(HERE, 'render.py'), jf, os.path.join(TMP, safe(jid)), jpath(jid), rf], capture_output=True, text=True, timeout=1800)
+            res = json.load(open(rf, encoding='utf-8')) if os.path.exists(rf) else {'ok': False, 'error': 'render exited ' + str(p.returncode) + ': ' + (p.stderr or '')[-500:]}
+            j['log'] = res.get('log') or []
+            if res.get('ok'): r = res['result']; j.update(status='done', result=r, files=[r['file'], r['cover']])
+            else: j.update(status='error', error=res.get('error'))
+            for f in (jf, rf):
+                if os.path.exists(f): os.remove(f)
         except Exception as e:
             j.update(status='error', error=(str(e) + ' | ' + traceback.format_exc()[-600:])[:900])
         j['ended'] = time.time(); save(j); BUSY['id'] = None
 def health():
     ok_k = os.path.exists(os.path.join(R.MODELS, 'kokoro-v1.0.fp16.onnx')) and os.path.exists(os.path.join(R.MODELS, 'voices-v1.0.bin'))
-    try: import kokoro_onnx, soundfile; mods = True
-    except Exception: mods = False
+    mods = all(importlib.util.find_spec(m) is not None for m in ('kokoro_onnx', 'soundfile', 'onnxruntime'))  # no import: keeps this server small
     ff = bool(shutil.which(R.FF) or os.path.exists(R.FF))
     fonts = os.path.isdir(R.FONTS) and any(f.lower().startswith('poppins') for f in os.listdir(R.FONTS))
     return {'ok': ok_k and mods and ff and fonts, 'line': 'idris', 'kokoroModel': ok_k, 'kokoroModules': mods, 'ffmpeg': ff, 'rubberband': R.has_rubberband() if ff else False,
