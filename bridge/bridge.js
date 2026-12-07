@@ -8,6 +8,7 @@
 //            GET  /site/inbox?site=mostaql       -> {ok, loggedIn, threads:[{url, text, unread}]}
 //            POST /site/thread {url}             -> {ok, loggedIn, title, text}
 //            POST /site/send {url, text, dryRun} -> {ok, sent, verified, shot}
+// Agent:     POST /browser/act {steps[],shot,approved}  POST /admin/selfupdate {ref}
 // Web:       POST /web/read {url} -> {ok,title,url,text,links[[text,href]],ogImage} (read-only, for official sources)
 // Slides:    POST /slides {id, slides:[{kind:cover|info, photoUrl, series, title|heading, kicker, sub, rows:[[label,value]], note, credit, focus:[x,y]}]} -> files in ASSET_DIR/slides
 //            POST /asset/put {folder,name,url,headers} streams a file to a presigned URL
@@ -19,7 +20,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -383,6 +384,51 @@ async function webRead(j) {
   return Object.assign({ ok: out.text.length > 200, status: r && r.status ? r.status() : 0 }, out);
 }
 
+
+// ---------------- agent browser (persistent logged-in profile) ----------------
+// POST /browser/act {steps:[{do:goto,url}|{do:click,text|sel}|{do:fill,sel|label,value}|{do:press,key}|{do:wait,ms}|{do:upload,sel,file}], shot?:bool}
+// Money/destructive clicks (pay, buy, checkout, withdraw, delete...) are refused unless approved:true (only set after Aaesha's approval card).
+const RISKY = /(pay|purchase|buy now|checkout|place order|withdraw|transfer|delete|remove account|close account|ادفع|دفع|شراء|اشتر|سحب|تحويل|حذف|إغلاق الحساب)/i;
+let agentPage = null;
+async function browserAct(j) {
+  const c = await context(); if (!agentPage || agentPage.isClosed()) agentPage = await c.newPage();
+  const p = agentPage; const log = [];
+  for (const st of (j.steps || []).slice(0, 25)) {
+    const d = String(st.do || '');
+    try {
+      if (d === 'goto') { if (!/^https?:\/\//.test(String(st.url || ''))) throw new Error('bad url'); const r = await p.goto(st.url, { waitUntil: 'domcontentloaded', timeout: 45000 }); await p.waitForTimeout(2500); log.push('goto ' + (r ? r.status() : '?')); }
+      else if (d === 'click') {
+        const loc = st.sel ? p.locator(st.sel).first() : p.getByText(String(st.text), { exact: !!st.exact }).first();
+        const label = ((await loc.innerText({ timeout: 8000 }).catch(() => '')) || st.text || st.sel || '').slice(0, 80);
+        if (RISKY.test(label) && j.approved !== true) { log.push('REFUSED risky click: ' + label); break; }
+        await loc.click({ timeout: 10000 }); await p.waitForTimeout(st.ms || 2000); log.push('click ' + label);
+      }
+      else if (d === 'fill') { const loc = st.sel ? p.locator(st.sel).first() : p.getByLabel(String(st.label)).first(); await loc.fill(String(st.value || ''), { timeout: 10000 }); log.push('fill ' + (st.sel || st.label)); }
+      else if (d === 'press') { await p.keyboard.press(String(st.key || 'Enter')); await p.waitForTimeout(1500); log.push('press ' + st.key); }
+      else if (d === 'wait') { await p.waitForTimeout(Math.min(30000, st.ms || 2000)); log.push('wait'); }
+      else if (d === 'upload') { const f = path.join(ASSET_DIR, safeName(st.folder || 'slides'), safeName(st.file)); if (!fs.existsSync(f)) throw new Error('no file ' + st.file); await p.locator(st.sel || 'input[type=file]').first().setInputFiles(f, { timeout: 15000 }); await p.waitForTimeout(3000); log.push('upload ' + st.file); }
+      else log.push('unknown step ' + d);
+    } catch (e) { log.push('ERR ' + d + ': ' + String(e.message || e).slice(0, 160)); if (st.stopOnError !== false) break; }
+  }
+  const page = await p.evaluate(() => ({ title: document.title, url: location.href, text: ((document.querySelector('main') || document.body).innerText || '').replace(/\n{3,}/g, '\n\n').slice(0, 12000) })).catch(() => ({}));
+  const out = Object.assign({ ok: !log.some(x => /^(ERR|REFUSED)/.test(x)), log }, page);
+  if (j.shot) out.shot = await shot(p);
+  return out;
+}
+// POST /admin/selfupdate {ref?} -> pulls bridge.js + slides.js from GitHub, syntax-checks, then exits so pm2 restarts it.
+async function selfUpdate(j) {
+  const ref = /^[\w.-]{1,60}$/.test(String(j.ref || '')) ? j.ref : 'main';
+  const get = (f) => new Promise((ok, bad) => https.get('https://raw.githubusercontent.com/alyammahiaysha96-dev/aaesha-automation/' + ref + '/bridge/' + f, (r) => { if (r.statusCode !== 200) return bad(new Error(f + ' http ' + r.statusCode)); let d = ''; r.setEncoding('utf8'); r.on('data', c => d += c); r.on('end', () => ok(d)); }).on('error', bad));
+  const files = {};
+  for (const f of ['bridge.js', 'slides.js']) files[f] = await get(f);
+  const { execFileSync } = require('child_process');
+  for (const [f, src] of Object.entries(files)) { const tmp = path.join(__dirname, f + '.new'); fs.writeFileSync(tmp, src); execFileSync(process.execPath, ['--check', tmp]); }
+  for (const f of Object.keys(files)) { const cur = path.join(__dirname, f); if (fs.existsSync(cur)) fs.copyFileSync(cur, cur + '.bak'); fs.renameSync(cur + '.new', cur); }
+  const nv = (files['bridge.js'].match(/const VERSION = '([^']+)'/) || [])[1];
+  setTimeout(() => process.exit(0), 800);
+  return { ok: true, from: VERSION, to: nv, restarting: true };
+}
+
 // ---------------- http ----------------
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
 function job(res, fn) {
@@ -436,6 +482,8 @@ http.createServer((req, res) => {
   if (req.method === 'GET' && u.pathname === '/asset/list') { try { return send(res, 200, assetList(q.folder)); } catch (e) { return send(res, 500, { ok: false, error: String(e.message || e) }); } }
   if (req.method === 'POST' && u.pathname === '/asset/upload') return readBody(req, (j) => job(res, () => assetUpload(j)));
   if (req.method === 'GET' && u.pathname === '/asset/login') return job(res, async () => { const U = UPLOAD[q.site]; if (!U) throw Object.assign(new Error('unknown site'), { code: 400 }); const p = await getSite(); await p.bringToFront(); await p.goto(U.url, { timeout: 45000 }); return { ok: true, site: q.site, msg: 'Log in inside the Chrome window on the VPS desktop (one time).' }; });
+  if (req.method === 'POST' && u.pathname === '/browser/act') return readBody(req, (j) => job(res, () => browserAct(j)));
+  if (req.method === 'POST' && u.pathname === '/admin/selfupdate') return readBody(req, (j) => job(res, () => selfUpdate(j)));
   if (req.method === 'POST' && u.pathname === '/web/read') return readBody(req, (j) => job(res, () => webRead(j)));
   if (req.method === 'POST' && u.pathname === '/slides') return readBody(req, (j) => job(res, async () => SL.renderSlides(await context(), ASSET_DIR, j)));
   if (req.method === 'POST' && u.pathname === '/asset/put') return readBody(req, async (j) => {
