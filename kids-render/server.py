@@ -13,12 +13,21 @@ PORT = int(os.environ.get('KR_PORT', '3942')); HOST = os.environ.get('KR_HOST', 
 OUT = os.environ.get('KR_OUT') or os.path.join(HERE, 'out'); os.makedirs(OUT, exist_ok=True)
 PY = sys.executable
 ASSETS = os.environ.get('KR_ASSETS') or os.path.join(os.path.dirname(OUT), 'assets'); MUSIC_LIB = os.environ.get('KR_MUSIC') or os.path.join(os.path.dirname(OUT), 'music', 'library')
+def _music_n():
+    p = os.path.join(MUSIC_LIB, 'manifest.json')
+    if not os.path.exists(p): return 0
+    try:
+        m = json.load(open(p, encoding='utf-8'))
+        if isinstance(m, dict): m = m.get('tracks') or []
+        return len(m) if isinstance(m, list) else 0
+    except Exception:
+        return 0
 def _fetch(b):
     import base64
     if b.get('b64'): return base64.b64decode(b['b64'])
     u = str(b.get('url') or '')
     if not u.startswith('https://'): raise ValueError('https url or b64 required')
-    with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'kids-render/3'}), timeout=120) as r: return r.read()
+    with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'kids-render/3.2'}), timeout=120) as r: return r.read()
 def cutout(src, dst):
     from PIL import Image, ImageFilter
     im = Image.open(src).convert('RGB')
@@ -96,7 +105,11 @@ def worker():
             allowed = {'long','shorts','thumb','stills','text','all'}
             parts = [x.strip() for x in only.split(',') if x.strip() in allowed]
             if not parts: parts = ['long','shorts','thumb']
-            cmd = [PY, os.path.join(HERE, 'drawcute', 'make_lesson.py'), j['topic'], '--workers', '2', '--only', ','.join(parts)] + (['--next', j['next']] if j.get('next') else [])
+            req = spec.get('requireLibrary')
+            if req is None: req = True
+            env['KR_REQUIRE_LIBRARY'] = '1' if req else '0'
+            cmd = [PY, os.path.join(HERE, 'drawcute', 'make_lesson.py'), j['topic'], '--workers', '2', '--only', ','.join(parts),
+                   '--require-library' if req else '--no-require-library'] + (['--next', j['next']] if j.get('next') else [])
         else:
             cmd = [PY, os.path.join(HERE, 'sensory', 'render_episode.py'), json.dumps(j.get('spec') or {}), d]
             env['PYTHONIOENCODING'] = 'utf-8'
@@ -105,6 +118,10 @@ def worker():
             j['log'] = (p.stdout or '')[-1500:] + (p.stderr or '')[-1500:]
             if p.returncode != 0: raise RuntimeError('exit %s' % p.returncode)
             j['result'] = {'files': files_of(j['id'])}; j['status'] = 'done'
+            mf = os.path.join(d, '_music.json')
+            if os.path.exists(mf):
+                try: j['result']['music'] = json.load(open(mf, encoding='utf-8'))
+                except Exception: pass
         except Exception as e:
             j['status'] = 'error'; j['error'] = str(e)[:500]
         j['finished'] = time.time()
@@ -122,7 +139,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if p == '/health':
             ff = shutil.which(os.environ.get('FFMPEG', 'ffmpeg')) or (os.environ.get('FFMPEG') if os.path.exists(os.environ.get('FFMPEG', '')) else None)
             L = lines()
-            return self.send(200, {'ok': bool(L), 'ffmpeg': bool(ff), 'skia': _has('skia'), 'pil': _has('PIL'), 'python': sys.version.split()[0], 'lines': L, 'v': '3.1', 'assets': len(json.load(open(os.path.join(ASSETS, 'sensory', 'provenance.json'), encoding='utf-8'))) if os.path.exists(os.path.join(ASSETS, 'sensory', 'provenance.json')) else 0, 'music_tracks': len(json.load(open(os.path.join(MUSIC_LIB, 'manifest.json'), encoding='utf-8'))) if os.path.exists(os.path.join(MUSIC_LIB, 'manifest.json')) else 0, 'queue': Q.qsize(), 'busy': any(j['status'] == 'rendering' for j in JOBS.values())})
+            return self.send(200, {'ok': bool(L), 'ffmpeg': bool(ff), 'skia': _has('skia'), 'pil': _has('PIL'), 'python': sys.version.split()[0], 'lines': L, 'v': '3.2', 'assets': len(json.load(open(os.path.join(ASSETS, 'sensory', 'provenance.json'), encoding='utf-8'))) if os.path.exists(os.path.join(ASSETS, 'sensory', 'provenance.json')) else 0, 'music_tracks': _music_n(), 'queue': Q.qsize(), 'busy': any(j['status'] == 'rendering' for j in JOBS.values())})
         m = re.match(r'^/job/([\w.-]+)$', p)
         if m: j = JOBS.get(m[1]); return self.send(200 if j else 404, dict(j, ok=j['status'] != 'error') if j else {'ok': False, 'error': 'no job'})
         if p == '/stock':

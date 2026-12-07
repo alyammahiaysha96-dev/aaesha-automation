@@ -1,4 +1,6 @@
-"""TTS (edge-tts), original procedural music, SFX and mixing."""
+"""TTS (edge-tts), YouTube Audio Library music (KR_MUSIC), SFX and mixing.
+Procedural music is a fallback only when require_library is explicitly False.
+"""
 import hashlib, os, subprocess, json, math
 import os as _o2
 _FF = _o2.environ.get("FFMPEG", "ffmpeg"); _FP = _o2.environ.get("FFPROBE", _FF.replace("ffmpeg", "ffprobe"))
@@ -149,8 +151,129 @@ def pop(amp=0.25):
     return (amp * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 35)).astype(np.float32)
 
 
-def mixdown(total, voice_events, sfx_events, out_wav, music_gain=0.32, duck=0.45, seed=3):
-    """voice_events: [(t, wav_path)], sfx_events: [(t, np.array)]."""
+# ------------------------------------------------------------------ library music (YouTube Audio Library)
+# Prefer this likely-instrumental set; hold Pop until vocals are checked.
+PREFERRED_TITLES = ("toys are us", "back to the start", "eyes", "time of your life", "after all this time")
+HOLD_TITLES = {"anno domini beats", "okay for now", "be with you", "paradise"}
+HOLD_FILES = {"anno_domini_beats-paradise.mp3", "okay_for_now-televisions.mp3", "be_with_you-televisions.mp3"}
+
+
+def _norm(s):
+    return " ".join(str(s or "").lower().replace("_", " ").replace("-", " ").split())
+
+
+def library_dir():
+    if os.environ.get("KR_MUSIC"):
+        return os.environ["KR_MUSIC"]
+    out = os.environ.get("KR_OUT")
+    if out:
+        return os.path.join(os.path.dirname(out), "music", "library")
+    return os.path.join(os.path.dirname(ROOT), "music", "library")
+
+
+def _no_attr_required(t):
+    lic = str(t.get("license") or t.get("licence") or "").lower()
+    return ("not required" in lic) or ("no attribution is required" in lic) or ("no attribution required" in lic)
+
+
+def _held(t):
+    title, artist = _norm(t.get("title")), _norm(t.get("artist"))
+    fn = os.path.basename(t.get("file") or "").lower()
+    if fn in HOLD_FILES or title in HOLD_TITLES or artist in HOLD_TITLES:
+        return True
+    if str(t.get("genre") or "").lower() == "pop":
+        return True
+    return False
+
+
+def _load_manifest(lib):
+    mf = os.path.join(lib, "manifest.json")
+    if not os.path.exists(mf):
+        return []
+    raw = json.load(open(mf, encoding="utf-8"))
+    if isinstance(raw, dict):
+        raw = raw.get("tracks") or []
+    return raw if isinstance(raw, list) else []
+
+
+def eligible_library_tracks():
+    """YouTube Audio Library, no-attribution, not held Pop. Preferred instrumentals first."""
+    lib = library_dir()
+    out = []
+    for t in _load_manifest(lib):
+        p = os.path.join(lib, t.get("file") or "")
+        if not os.path.exists(p) or str(t.get("source") or "").lower() != "youtube audio library":
+            continue
+        if not _no_attr_required(t) or _held(t):
+            continue
+        out.append(dict(t, path=p))
+    preferred, rest = [], []
+    for t in out:
+        if _norm(t.get("title")) in PREFERRED_TITLES:
+            preferred.append(t)
+        else:
+            rest.append(t)
+    def rank(t):
+        try:
+            return PREFERRED_TITLES.index(_norm(t.get("title")))
+        except ValueError:
+            return 100
+    preferred.sort(key=lambda t: (rank(t), _norm(t.get("title")), t.get("file") or ""))
+    rest.sort(key=lambda t: (_norm(t.get("title")), t.get("file") or ""))
+    return preferred, rest
+
+
+def pick_library_track(seed=0):
+    preferred, rest = eligible_library_tracks()
+    pool = preferred or rest
+    if not pool:
+        return None
+    return pool[int(seed) % len(pool)]
+
+
+def credit_of(track, procedural=False):
+    if procedural or not track:
+        return {"music": "procedural (code)", "file": None, "title": None, "artist": None, "licence": None, "source": "procedural"}
+    lic = track.get("license") or track.get("licence")
+    return {"music": "youtube-audio-library", "file": track.get("file"), "title": track.get("title"),
+            "artist": track.get("artist"), "licence": lic, "license": lic, "source": "YouTube Audio Library"}
+
+
+def load_library_bed(path, total, fade_in=0.3, fade_out=2.5, xfade=0.15):
+    """Decode a library track to stereo float32 @48k, loop (with a short crossfade) or trim to `total`, fade in/out."""
+    r = subprocess.run([_FF, "-v", "error", "-threads", "2", "-i", path, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
+                       capture_output=True, check=True)
+    arr = np.frombuffer(r.stdout, dtype=np.float32)
+    if arr.size < 2:
+        raise RuntimeError("library track is empty: " + path)
+    arr = arr.reshape(-1, 2).copy()
+    n = int(total * SR)
+    xf = min(int(xfade * SR), max(1, len(arr) // 8))
+    out = np.zeros((0, 2), np.float32)
+    while len(out) < n:
+        if len(out) == 0:
+            out = arr
+        else:
+            rmp = np.linspace(0, 1, xf, dtype=np.float32)[:, None]
+            out = np.concatenate([out[:-xf], out[-xf:] * (1 - rmp) + arr[:xf] * rmp, arr[xf:]])
+        if len(out) > n + SR:  # enough; avoid unbounded growth
+            break
+    mus = out[:n]
+    fi = int(min(fade_in, total / 4.0) * SR)
+    fo = int(min(fade_out, max(0.2, total / 3.0)) * SR)
+    if fi > 0:
+        mus[:fi] *= np.linspace(0, 1, fi, dtype=np.float32)[:, None]
+    if fo > 0:
+        mus[-fo:] *= np.linspace(1, 0, fo, dtype=np.float32)[:, None]
+    pk = float(np.max(np.abs(mus))) or 1.0
+    return mus / pk * 0.89
+
+
+def mixdown(total, voice_events, sfx_events, out_wav, music_gain=0.32, duck=0.45, seed=3, require_library=True):
+    """voice_events: [(t, wav_path)], sfx_events: [(t, np.array)].
+    Music is a no-attribution YouTube Audio Library track from KR_MUSIC, looped/trimmed and ducked under the voice.
+    require_library=True (production default): fail if no eligible track; never fall back to procedural.
+    Returns (out_wav, credit_dict)."""
     n = int(total * SR)
     v = np.zeros(n, np.float32); act = np.zeros(n, np.float32)
     for t, p in voice_events:
@@ -162,7 +285,15 @@ def mixdown(total, voice_events, sfx_events, out_wav, music_gain=0.32, duck=0.45
     ker = np.ones(k, np.float32) / k
     env = np.convolve(act, ker, mode="same"); env = np.clip(env * 1.5, 0, 1)
     g = music_gain * (1 - duck * env)
-    mus = music(total, seed=seed)
+    track = pick_library_track(seed)
+    if track:
+        mus = load_library_bed(track["path"], total)
+        credit = credit_of(track)
+    else:
+        if require_library:
+            raise RuntimeError("no eligible YouTube Audio Library track in the music library (need a no-attribution instrumental from the preferred set; Pop tracks are held until vocals are checked)")
+        mus = music(total, seed=seed)
+        credit = credit_of(None, procedural=True)
     if len(mus) < n: mus = np.pad(mus, ((0, n - len(mus)), (0, 0)))
     out = mus[:n] * g[:, None]
     # voice: normalise peak, gentle compression-ish soft clip
@@ -174,16 +305,16 @@ def mixdown(total, voice_events, sfx_events, out_wav, music_gain=0.32, duck=0.45
     out = np.tanh(out * 1.1) / 1.1
     raw = out.astype(np.float32).tobytes()
     tmp = out_wav + ".raw.wav"
-    subprocess.run([_FF, "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", tmp], input=raw, check=True)
+    subprocess.run([_FF, "-y", "-v", "error", "-threads", "2", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", tmp], input=raw, check=True)
     # two-pass loudnorm to -14 LUFS / -1.5 dBTP (YouTube reference)
-    r = subprocess.run([_FF, "-v", "info", "-i", tmp, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+    r = subprocess.run([_FF, "-v", "info", "-threads", "2", "-i", tmp, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
                        capture_output=True, text=True)
     js = json.loads(r.stderr[r.stderr.rfind("{"):r.stderr.rfind("}") + 1])
     af = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={js['input_i']}:measured_TP={js['input_tp']}:"
           f"measured_LRA={js['input_lra']}:measured_thresh={js['input_thresh']}:offset={js['target_offset']}:linear=true")
-    subprocess.run([_FF, "-y", "-v", "error", "-i", tmp, "-af", af, "-ar", str(SR), out_wav], check=True)
+    subprocess.run([_FF, "-y", "-v", "error", "-threads", "2", "-i", tmp, "-af", af, "-ar", str(SR), out_wav], check=True)
     os.remove(tmp)
-    return out_wav
+    return out_wav, credit
 
 
 def loudness(path):

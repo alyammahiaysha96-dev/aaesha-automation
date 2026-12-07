@@ -745,7 +745,7 @@ def _worker(args):
     return out
 
 
-def render_video(cdef, T, W, H, brand, title, out, fps=30, workers=6, workdir=None):
+def render_video(cdef, T, W, H, brand, title, out, fps=30, workers=6, workdir=None, require_library=True):
     workdir = workdir or os.path.join(os.environ.get("KR_TMP") or __import__("tempfile").gettempdir(), "lesson_chunks")
     os.makedirs(workdir, exist_ok=True)
     nf = int(math.ceil(T.total * fps))
@@ -766,8 +766,17 @@ def render_video(cdef, T, W, H, brand, title, out, fps=30, workers=6, workdir=No
     # audio
     sfx = [(t, audio.pop() if n == "pop" else audio.chime()) for t, n in T.sfx]
     wav = f"{workdir}/{tag}_mix.wav"
-    audio.mixdown(T.total, [(v[0], v[1]) for v in T.voice], sfx, wav, music_gain=(0.6 if H > W else 0.32), duck=(0.55 if H > W else 0.45), seed=__import__('zlib').crc32(tag.encode()) % 100)
-    subprocess.run([_FF, "-y", "-v", "error", "-i", silent, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+    _wav, credit = audio.mixdown(T.total, [(v[0], v[1]) for v in T.voice], sfx, wav, music_gain=(0.6 if H > W else 0.32), duck=(0.55 if H > W else 0.45), seed=__import__('zlib').crc32(tag.encode()) % 100, require_library=require_library)
+    rec = dict(credit, video=os.path.basename(out))
+    mf = os.path.join(os.path.dirname(out), "_music.json")
+    try:
+        prev = json.load(open(mf, encoding="utf-8")) if os.path.exists(mf) else []
+        if not isinstance(prev, list): prev = []
+    except Exception:
+        prev = []
+    prev = [x for x in prev if x.get("video") != rec["video"]] + [rec]
+    json.dump(prev, open(mf, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    subprocess.run([_FF, "-y", "-v", "error", "-threads", "2", "-i", silent, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                     "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True)
     for p in parts + [silent, wav, lst]:
         try: os.remove(p)

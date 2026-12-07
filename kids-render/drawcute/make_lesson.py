@@ -16,7 +16,13 @@ ap.add_argument("--shorts", default=",".join(SHORTS))
 ap.add_argument("--next", default=None, help="tomorrow's subject for the outro teaser, e.g. Unicorn")
 ap.add_argument("--workers", type=int, default=8)
 ap.add_argument("--target", default="360,450", help="long lesson length window in seconds (brisker 6–8 min)")
+ap.add_argument("--require-library", dest="require_library", action="store_true", default=None,
+                help="fail if no eligible YouTube Audio Library track (production default)")
+ap.add_argument("--no-require-library", dest="require_library", action="store_false",
+                help="allow procedural music only when no eligible library track exists")
 a = ap.parse_args()
+if a.require_library is None:
+    a.require_library = str(os.environ.get("KR_REQUIRE_LIBRARY", "1")).strip().lower() not in ("0", "false", "no", "off")
 only = set(a.only.split(","))
 want = lambda k: "all" in only or k in only
 cdef = chars.get(a.char)
@@ -90,13 +96,13 @@ if want("thumb"):
     img.save(os.path.join(out, f"thumbnail_{a.char}.jpg"), skia.kJPEG, 92)
 
 if want("long"):
-    lesson.render_video(cdef, T, 1920, 1080, brand.BRAND, title, os.path.join(out, f"lesson_{a.char}.mp4"), workers=a.workers)
+    lesson.render_video(cdef, T, 1920, 1080, brand.BRAND, title, os.path.join(out, f"lesson_{a.char}.mp4"), workers=a.workers, require_library=a.require_library)
 
 if want("shorts"):
     for v in shorts:
         S = lesson.build_short(cdef, cfg, v)
         print(f"short {v}: {S.total:.1f}s")
-        lesson.render_video(cdef, S, 1080, 1920, brand.BRAND, title, os.path.join(out, f"short_{v}_{a.char}.mp4"), workers=a.workers)
+        lesson.render_video(cdef, S, 1080, 1920, brand.BRAND, title, os.path.join(out, f"short_{v}_{a.char}.mp4"), workers=a.workers, require_library=a.require_library)
 
 if want("text"):
     import make_text
