@@ -1,5 +1,5 @@
 """kids-render: local render service for the kids [Line] workflows (127.0.0.1:3942, same pattern as quran-render 3941).
-Lines: drawcute (port of the Draw Cute skia pipeline: 1 long lesson + 5 Shorts + thumbnail per topic). 'sensory' is listed only once
+Lines: drawcute (port of the Draw Cute skia pipeline: 1 long lesson + 5 Shorts + thumbnail per topic). 'sensory' (v2 Episode-1 look, sprites in sensory/assets_pack_*.json) is listed only once
 a renderer is installed in ./sensory (render_episode.py). One job at a time; each job runs ffmpeg with -threads 2.
 GET /health · POST /job {id,line,topic,next} · GET /job/<id> · GET /stock?line= · GET /file/<id>?file= · POST /put {id,file,url,headers}
 POST /cleanup {id,file}"""
@@ -27,7 +27,7 @@ def lines():
     L = []; ff = shutil.which(os.environ.get('FFMPEG', 'ffmpeg')) or os.path.exists(os.environ.get('FFMPEG', '') or '/nonexistent')
     if not ff: return L
     if os.path.exists(os.path.join(HERE, 'drawcute', 'make_lesson.py')) and _has('skia') and _has('numpy'): L.append('drawcute')
-    if os.path.exists(os.path.join(HERE, 'sensory', 'render_episode.py')) and _has('PIL') and _has('numpy'): L.append('sensory')
+    if os.path.exists(os.path.join(HERE, 'sensory', 'render_episode.py')) and os.path.exists(os.path.join(HERE, 'sensory', 'assets_pack_1.json')) and _has('PIL') and _has('numpy'): L.append('sensory')
     return L
 def safe(s): return re.sub(r'[^\w.-]', '_', str(s or ''))
 def files_of(jid):
