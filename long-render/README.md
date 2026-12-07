@@ -43,3 +43,10 @@ Outputs: `<job id>.mp4`, `<job id>.jpg`, `<job id>_music.json` (chosen track + l
 `GET /health` -> `version:"1.2.0"`, `tts` (edge-tts importable), `audio_filters` (ffmpeg has sidechaincompress/loudnorm/amix/alimiter), `music_library`, `music_tracks`.
 `GET /music?platforms=tiktok,instagram` -> eligible and rejected tracks with reasons.
 Optional Piper fallback (English only) is used only when `PIPER_EXE` and `PIPER_MODEL` env vars point to existing files; setup.ps1 does not install it.
+
+## SceneLabs CC0 music pack (TikTok / Instagram / YouTube)
+The 8 YouTube Audio Library tracks already on the VPS are YouTube-only. To add 9 CC0 tracks that `/music?platforms=tiktok,instagram` will accept, run this in an elevated PowerShell on the VPS (it never stops n8n; a test render runs only if free RAM is at least 700 MB):
+
+    powershell -ep bypass -c "iwr https://raw.githubusercontent.com/alyammahiaysha96-dev/aaesha-automation/main/long-render/install-scenelabs-music.ps1 -UseBasicParsing | iex"
+
+The script downloads the official OpenGameArt files, converts them to `sl_*.mp3` under `C:\render\music\library`, and **merges** `manifest.json` (existing YouTube Audio Library entries are kept). Result log: `C:\n8n\long-out\t62-music-install.json`.
