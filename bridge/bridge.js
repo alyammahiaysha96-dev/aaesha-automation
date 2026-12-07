@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.6.0';
+const VERSION = '2.6.1';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -663,7 +663,7 @@ async function challengeOf(p) {
 const SUBMIT_SELS = ['form button[type="submit"]', 'button[type="submit"]', 'input[type="submit"]', 'button:has-text("Log in")', 'button:has-text("Login")', 'button:has-text("Sign in")', 'button:has-text("Continue")', 'button:has-text("تسجيل الدخول")', 'button:has-text("دخول")', 'button:has-text("متابعة")'];
 async function clickSubmit(p, fallbackEl) { const b = await firstVisible(p, SUBMIT_SELS); if (b) await b.click({ timeout: 8000 }).catch(() => {}); else if (fallbackEl) await fallbackEl.press('Enter').catch(() => {}); else await p.keyboard.press('Enter').catch(() => {}); }
 async function googleFlow(p) {
-  const btn = await firstVisible(p, ['a:has-text("Google")', 'button:has-text("Google")', '[role="button"]:has-text("Google")', 'a:has-text("جوجل")', 'button:has-text("جوجل")', 'a[href*="google" i]']);
+  const btn = await firstVisible(p, ['a:has-text("Google")', 'button:has-text("Google")', '[role="button"]:has-text("Google")', 'a:has-text("جوجل")', 'button:has-text("جوجل")', 'a[href*="google" i]', 'text=/سجل دخول بجوجل|الدخول بجوجل|بواسطة جوجل|continue with google|sign in with google|log in with google/i']);
   if (!btn) return { step: 'no_google_button' };
   const popP = p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null);
   await btn.click({ timeout: 10000 }).catch(() => {});
@@ -754,7 +754,7 @@ async function siteReset(name, user) {
   if (!user) throw Object.assign(new Error('user required'), { code: 400 });
   const p = await getSite(); const t0 = Date.now();
   await p.goto(S.login, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {}); await p.waitForTimeout(3000);
-  const fl = await firstVisible(p, ['a:has-text("نسيت")', 'a:has-text("Forgot")', 'a:has-text("forgot")', 'a[href*="forgot" i]', 'a[href*="password/reset" i]', 'a[href*="reset" i]']);
+  const fl = await firstVisible(p, ['a:has-text("نسيت")', 'a:has-text("Forgot")', 'a:has-text("forgot")', 'a[href*="forgot" i]', 'a[href*="password/reset" i]', 'a[href*="reset" i]', 'a[href*="lostpassword" i]', 'text=/هل نسيت|نسيت كلمة|نسيت كلمة المرور|forgot (your )?password|lost your password/i']);
   if (!fl) return { ok: true, site: k, reset: false, step: 'no_forgot_link' };
   await fl.click({ timeout: 10000 }).catch(() => {}); await p.waitForTimeout(3500);
   const em = await firstVisible(p, ['input[type="email"]', 'input[name*="email" i]', 'form input[type="text"]']);
