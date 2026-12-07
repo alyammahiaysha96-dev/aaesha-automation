@@ -1,4 +1,4 @@
-// Browser bridge for n8n (v2, 2026-12-07). Listens ONLY on 127.0.0.1:3939. One Chrome profile (C:\n8n\chrome-profile).
+// Browser bridge for n8n (v2, 2026-12-07; 2.3.2: reply detection via 'ChatGPT said:' turn headings). Listens ONLY on 127.0.0.1:3939. One Chrome profile (C:\n8n\chrome-profile).
 // ChatGPT:   POST /ask {prompt, timeoutMs?} -> {ok, engine:"chatgpt", text, via}
 //            GET /health -> {ok, loggedIn, url, version}   GET /login -> opens ChatGPT login in the visible Chrome
 //            GET /debug[?shot=1][&tab=chat|site] -> last failure diagnostics (+ optional JPEG screenshot, base64)
@@ -21,7 +21,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.3.1';
+const VERSION = '2.3.2';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -128,12 +128,31 @@ async function uiState(p) {
     let nodes = [];
     for (const s of sels) { nodes = Array.from(document.querySelectorAll(s)); if (nodes.length) break; }
     if (!nodes.length) nodes = Array.from(document.querySelectorAll('.markdown')); // last resort
+    // 2.3.2 (2026-12-07): ChatGPT dropped data-message-author-role / data-turn; turns now carry screen-reader headings
+    // "You said:" / "ChatGPT said:". Find those text nodes and use their turn container.
+    const AS_RX = /^(ChatGPT said:|قال ChatGPT:|ChatGPT قال:)$/i, US_RX = /^(You said:|قلت:|أنت قلت:)$/i;
+    const headEls = (rx) => { const out = []; const w = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) { if (rx.test((t.nodeValue || '').trim()) && t.parentElement) out.push(t.parentElement); } return out; };
+    const turnOf = (h) => { let c = h.closest('article, section, [data-testid^="conversation-turn-"], [data-turn]'); if (c) return c; c = h.parentElement; const hl = (h.innerText || h.textContent || '').trim().length; while (c && c !== document.body && ((c.innerText || '').trim().length <= hl + 1)) c = c.parentElement; return c; };
+    const clean = (s) => String(s || '').replace(/^\s*(ChatGPT said:|قال ChatGPT:|ChatGPT قال:)\s*/i, '').replace(/^\s*(Thought for [^\n]*|Thinking[^\n]*)\n+/i, '').trim();
+    let headTxt = null;
+    if (!nodes.length) {
+      const hs = headEls(AS_RX);
+      if (hs.length) { nodes = hs.map(turnOf).filter(Boolean); const lt = nodes[nodes.length - 1]; const md = lt.querySelector('.markdown, [class*="markdown"], .prose'); if (md) headTxt = clean(md.innerText || ''); else { const cl = lt.cloneNode(true); cl.querySelectorAll('button, svg, [role="button"], h1, h2, h3, h4, h5, h6, .sr-only').forEach(x => x.remove()); headTxt = clean(cl.textContent || ''); } }
+    }
+    let bodyN = 0, bodyTxt = '';
+    if (!nodes.length) { // final fallback: parse the visible page text
+      const bt = ((document.querySelector('main') || document.body).innerText || '');
+      const parts = bt.split(/(?:^|\s)(?:ChatGPT said:|قال ChatGPT:)\s*/i); bodyN = parts.length - 1;
+      if (bodyN) bodyTxt = parts[parts.length - 1].split(/\s*(?:ChatGPT can make mistakes|Latest response|You said:|يمكن أن يرتكب ChatGPT أخطاء)/i)[0].trim();
+    }
     const last = nodes.length ? nodes[nodes.length - 1] : null;
-    const txt = last ? ((last.querySelector('.markdown') || last).innerText || '').trim() : '';
-    const users = document.querySelectorAll('[data-message-author-role="user"], [data-turn="user"]').length;
-    const generating = !!(document.querySelector('[data-testid="stop-button"]') || document.querySelector('button[aria-label*="Stop"]') || document.querySelector('button[aria-label*="إيقاف"]'));
+    const txt = headTxt !== null ? headTxt : (last ? ((last.querySelector('.markdown') || last).innerText || '').trim() : bodyTxt);
+    if (!nodes.length && bodyN) nodes = new Array(bodyN).fill(null);
+    let users = document.querySelectorAll('[data-message-author-role="user"], [data-turn="user"]').length;
+    if (!users) users = headEls(US_RX).length;
+    const generating = !!(document.querySelector('[data-testid="stop-button"]') || document.querySelector('button[aria-label*="Stop"]') || document.querySelector('button[aria-label*="stop"]') || document.querySelector('button[aria-label*="إيقاف"]'));
     const turns = document.querySelectorAll('[data-testid^="conversation-turn-"]');
-    const lastTurn = turns.length ? turns[turns.length - 1] : (last && last.closest('article'));
+    const lastTurn = turns.length ? turns[turns.length - 1] : (last && (last.closest('article, section') || last));
     const copied = !!(lastTurn && lastTurn.querySelector('[data-testid="copy-turn-action-button"], button[aria-label*="Copy"], button[aria-label*="نسخ"]'));
     const ae = document.activeElement; const comp = (ae && ae.matches && ae.matches('[contenteditable="true"], textarea')) ? ae : document.querySelector('#prompt-textarea, #pending-home-input, [data-testid="prompt-textarea"], main [contenteditable="true"], form [contenteditable="true"], main textarea');
     const compText = comp ? (comp.innerText || comp.value || '').trim() : null;
