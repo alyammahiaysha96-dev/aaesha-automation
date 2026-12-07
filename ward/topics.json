@@ -11,7 +11,10 @@
 "months": null,
 "weekend": false,
 "official": "http://dubaimuseum.net",
-"uae": true
+"uae": true,
+"aliases": [
+"al-fahidi"
+]
 },
 {
 "key": "dubai-creek",
@@ -23,7 +26,10 @@
 "months": null,
 "weekend": false,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"dubai-abra"
+]
 },
 {
 "key": "etihad-museum",
@@ -35,7 +41,10 @@
 "months": null,
 "weekend": false,
 "official": "https://etihadmuseum.dubaiculture.gov.ae/en/pages/default.aspx",
-"uae": true
+"uae": true,
+"aliases": [
+"etihad-museum"
+]
 },
 {
 "key": "museum-future",
@@ -47,7 +56,8 @@
 "months": null,
 "weekend": true,
 "official": "https://museumofthefuture.ae/",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "dubai-frame",
@@ -59,7 +69,10 @@
 "months": null,
 "weekend": true,
 "official": "https://www.thedubaiframe.com/",
-"uae": true
+"uae": true,
+"aliases": [
+"dubai-frame"
+]
 },
 {
 "key": "burj-khalifa",
@@ -71,7 +84,8 @@
 "months": null,
 "weekend": true,
 "official": "http://www.burjkhalifa.ae",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "dubai-miracle-garden",
@@ -90,7 +104,8 @@
 ],
 "weekend": true,
 "official": "https://www.dubaimiraclegarden.com/",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "global-village",
@@ -109,7 +124,8 @@
 ],
 "weekend": true,
 "official": "http://www.globalvillage.ae/",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "hatta-dam",
@@ -129,7 +145,10 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"hatta"
+]
 },
 {
 "key": "hatta-heritage",
@@ -149,7 +168,10 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"hatta"
+]
 },
 {
 "key": "al-qudra",
@@ -168,7 +190,10 @@
 ],
 "weekend": true,
 "official": "https://www.dm.gov.ae/dubai-protected-areas/wildlife/#1575364574583-2dce9941-cf0717f3-8bda",
-"uae": true
+"uae": true,
+"aliases": [
+"al-qudra-lakes"
+]
 },
 {
 "key": "ras-al-khor",
@@ -187,7 +212,10 @@
 ],
 "weekend": false,
 "official": "https://www.dm.gov.ae/discover-dubai/ras-al-khor/",
-"uae": true
+"uae": true,
+"aliases": [
+"ras-al-khor"
+]
 },
 {
 "key": "jumeirah-mosque",
@@ -199,7 +227,8 @@
 "months": null,
 "weekend": false,
 "official": "https://www.jumeirahmosque.ae/",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "dubai-safari",
@@ -220,7 +249,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "expo-city",
@@ -232,7 +262,8 @@
 "months": null,
 "weekend": true,
 "official": "http://www.expo2020dubai.ae/fr/",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "shindagha",
@@ -244,7 +275,10 @@
 "months": null,
 "weekend": false,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"al-shindagha"
+]
 },
 {
 "key": "zabeel-park",
@@ -264,7 +298,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "mushrif-park",
@@ -284,7 +319,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "sheikh-zayed-mosque",
@@ -296,7 +332,10 @@
 "months": null,
 "weekend": true,
 "official": "https://www.szgmc.gov.ae/",
-"uae": true
+"uae": true,
+"aliases": [
+"szgm-tips"
+]
 },
 {
 "key": "qasr-al-hosn",
@@ -308,7 +347,10 @@
 "months": null,
 "weekend": false,
 "official": "https://qasralhosn.ae/",
-"uae": true
+"uae": true,
+"aliases": [
+"qasr-al-hosn"
+]
 },
 {
 "key": "louvre-ad",
@@ -320,7 +362,8 @@
 "months": null,
 "weekend": true,
 "official": "https://www.louvreabudhabi.ae/",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "qasr-al-watan",
@@ -332,7 +375,8 @@
 "months": null,
 "weekend": true,
 "official": "https://www.qasralwatan.ae/",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "mangrove-np",
@@ -352,7 +396,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "corniche-ad",
@@ -372,7 +417,10 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"abu-dhabi-corniche"
+]
 },
 {
 "key": "saadiyat-beach",
@@ -392,7 +440,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "liwa-oasis",
@@ -411,7 +460,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "sir-bani-yas",
@@ -431,7 +481,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "jebel-hafeet",
@@ -450,7 +501,10 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"jebel-hafeet"
+]
 },
 {
 "key": "al-ain-oasis",
@@ -462,7 +516,8 @@
 "months": null,
 "weekend": false,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "al-jahili-fort",
@@ -474,7 +529,10 @@
 "months": null,
 "weekend": false,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"al-jahili-fort"
+]
 },
 {
 "key": "al-ain-zoo",
@@ -494,7 +552,8 @@
 ],
 "weekend": true,
 "official": "http://www.alainzoo.com",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "hili-archaeological",
@@ -513,7 +572,10 @@
 ],
 "weekend": false,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"hili-park"
+]
 },
 {
 "key": "green-mubazzarah",
@@ -532,7 +594,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "sharjah-museum-islamic",
@@ -544,7 +607,10 @@
 "months": null,
 "weekend": false,
 "official": "https://www.sharjahmuseums.ae/Our-Museums/Sharjah-Museum-of-Islamic-Civilization.aspx",
-"uae": true
+"uae": true,
+"aliases": [
+"sharjah-islamic-museum"
+]
 },
 {
 "key": "al-noor-island",
@@ -564,7 +630,10 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"al-noor-island"
+]
 },
 {
 "key": "al-majaz",
@@ -584,7 +653,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "heart-of-sharjah",
@@ -596,7 +666,10 @@
 "months": null,
 "weekend": false,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"heart-of-sharjah"
+]
 },
 {
 "key": "al-qasba",
@@ -608,7 +681,10 @@
 "months": null,
 "weekend": true,
 "official": "https://www.sharjah.ae/",
-"uae": true
+"uae": true,
+"aliases": [
+"al-qasba"
+]
 },
 {
 "key": "mleiha",
@@ -627,7 +703,10 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"mleiha"
+]
 },
 {
 "key": "sharjah-fort",
@@ -639,7 +718,8 @@
 "months": null,
 "weekend": false,
 "official": "https://www.sharjahmuseums.ae/Our-Museums/Sharjah-Hisn-Museum.aspx?lang=en-US",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "khor-fakkan",
@@ -659,7 +739,8 @@
 ],
 "weekend": true,
 "official": "http://khorcouncil.gov.ae/en",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "ajman-museum",
@@ -671,7 +752,10 @@
 "months": null,
 "weekend": false,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"ajman-museum"
+]
 },
 {
 "key": "uaq-fort",
@@ -683,7 +767,10 @@
 "months": null,
 "weekend": false,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"uaq-fort"
+]
 },
 {
 "key": "jebel-jais",
@@ -703,7 +790,10 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"jebel-jais-reopen"
+]
 },
 {
 "key": "dhayah-fort",
@@ -722,7 +812,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "rak-national-museum",
@@ -734,7 +825,10 @@
 "months": null,
 "weekend": false,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"rak-national-museum"
+]
 },
 {
 "key": "fujairah-fort",
@@ -746,7 +840,10 @@
 "months": null,
 "weekend": false,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"fujairah-fort"
+]
 },
 {
 "key": "al-bidya-mosque",
@@ -758,7 +855,8 @@
 "months": null,
 "weekend": false,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "wadi-wurayah",
@@ -777,7 +875,10 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"wadi-wurayah"
+]
 },
 {
 "key": "snoopy-island",
@@ -798,7 +899,10 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": [
+"snoopy-island"
+]
 },
 {
 "key": "masafi",
@@ -817,7 +921,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "dibba",
@@ -837,7 +942,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "yas-island",
@@ -849,7 +955,8 @@
 "months": null,
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "abu-dhabi-falcon-hospital",
@@ -861,7 +968,8 @@
 "months": null,
 "weekend": false,
 "official": "http://www.falconhospital.com",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "dubai-mall-aquarium",
@@ -873,7 +981,8 @@
 "months": null,
 "weekend": true,
 "official": "https://www.thedubaiaquarium.com/",
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "dubai-fountain",
@@ -885,7 +994,8 @@
 "months": null,
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "al-seef",
@@ -905,7 +1015,10 @@
 ],
 "weekend": true,
 "official": "https://alseef.ae/",
-"uae": true
+"uae": true,
+"aliases": [
+"al-seef"
+]
 },
 {
 "key": "sheikh-zayed-festival",
@@ -923,7 +1036,8 @@
 ],
 "weekend": true,
 "official": null,
-"uae": true
+"uae": true,
+"aliases": []
 },
 {
 "key": "dubai-shopping-festival",
@@ -938,7 +1052,8 @@
 ],
 "weekend": true,
 "official": "http://www.mydsf.com/",
-"uae": true
+"uae": true,
+"aliases": []
 }
 ]
 }
