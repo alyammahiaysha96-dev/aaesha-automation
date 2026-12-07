@@ -488,8 +488,8 @@ async function selfUpdate(j) {
   const files = {};
   for (const f of ['bridge.js', 'slides.js']) files[f] = await get(f);
   const { execFileSync } = require('child_process');
-  for (const [f, src] of Object.entries(files)) { const tmp = path.join(__dirname, f + '.new'); fs.writeFileSync(tmp, src); execFileSync(process.execPath, ['--check', tmp]); }
-  for (const f of Object.keys(files)) { const cur = path.join(__dirname, f); if (fs.existsSync(cur)) fs.copyFileSync(cur, cur + '.bak'); fs.renameSync(cur + '.new', cur); }
+  for (const [f, src] of Object.entries(files)) { const tmp = path.join(__dirname, f.replace(/\.js$/, '') + '.new.js'); fs.writeFileSync(tmp, src); execFileSync(process.execPath, ['--check', tmp]); }
+  for (const f of Object.keys(files)) { const cur = path.join(__dirname, f); if (fs.existsSync(cur)) fs.copyFileSync(cur, cur + '.bak'); fs.renameSync(path.join(__dirname, f.replace(/\.js$/, '') + '.new.js'), cur); }
   const nv = (files['bridge.js'].match(/const VERSION = '([^']+)'/) || [])[1];
   setTimeout(() => process.exit(0), 800);
   return { ok: true, from: VERSION, to: nv, restarting: true };
