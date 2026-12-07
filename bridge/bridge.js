@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.6.3';
+const VERSION = '2.6.4';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -544,6 +544,8 @@ async function otpFromGmail(c, st, t0) {
           const txt = (String(meta.subject || '') + '\n' + body).replace(/\b(19|20)\d{2}\b/g, ' ');
           const rx = st.pattern ? new RegExp(st.pattern, 'i') : /(?:code|otp|pin|verification|verify|passcode|رمز|كود)[^0-9]{0,80}?(\d{4,8})\b/i;
           let m = txt.match(rx); if (!m) m = txt.match(/\b(\d{6})\b/);
+          // 2.6.4: alphanumeric codes (e.g. Contra «Verification code VX3NNJ»)
+          if (!m) m = txt.match(/(?:verification code|confirmation code|your code|login code|رمز التحقق)[^A-Za-z0-9]{0,40}([A-Z0-9]{5,8})\b/);
           if (m) return { code: m[1] || m[0], info: Object.assign(info, { codeLen: (m[1] || m[0]).length }) };
           info.parse = 'no code in newest matching email';
         } else info.parse = isNaN(ts) ? 'could not read email time' : 'newest matching email is older than ' + Math.round(maxAgeMs / 60000) + ' min';
