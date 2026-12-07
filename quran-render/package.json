@@ -1,0 +1,1 @@
+{ "name": "quran-render", "version": "1.0.0", "private": true, "main": "server.js", "description": "CPU-only Quran video renderer (ffmpeg + libass) for n8n", "license": "MIT", "dependencies": {} }
