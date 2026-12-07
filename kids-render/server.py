@@ -2,12 +2,54 @@
 Lines: drawcute (port of the Draw Cute skia pipeline: 1 long lesson + 5 Shorts + thumbnail per topic). 'sensory' (v2 Episode-1 look, sprites in sensory/assets_pack_*.json) is listed only once
 a renderer is installed in ./sensory (render_episode.py). One job at a time; each job runs ffmpeg with -threads 2.
 GET /health · POST /job {id,line,topic,next} · GET /job/<id> · GET /stock?line= · GET /file/<id>?file= · POST /put {id,file,url,headers}
-POST /cleanup {id,file}"""
+POST /cleanup {id,file}
+Asset library (v3): POST /asset {kind:'char'|'world', key, url|b64, meta} -> saves the generated image under ASSETS/sensory/<kind>/,
+  makes a transparent cutout for characters (rembg if installed, else light-background key + soft edge), writes provenance.json.
+  GET /assets -> list with provenance. POST /music {file, url|b64, title, artist, license, attribution, source} -> MUSIC_LIB + manifest.json;
+  GET /music -> manifest (YouTube Audio Library tracks only; use on YouTube)."""
 import http.server, json, os, sys, threading, subprocess, queue, time, re, urllib.request, urllib.parse, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get('KR_PORT', '3942')); HOST = os.environ.get('KR_HOST', '127.0.0.1')
 OUT = os.environ.get('KR_OUT') or os.path.join(HERE, 'out'); os.makedirs(OUT, exist_ok=True)
 PY = sys.executable
+ASSETS = os.environ.get('KR_ASSETS') or os.path.join(os.path.dirname(OUT), 'assets'); MUSIC_LIB = os.environ.get('KR_MUSIC') or os.path.join(os.path.dirname(OUT), 'music', 'library')
+def _fetch(b):
+    import base64
+    if b.get('b64'): return base64.b64decode(b['b64'])
+    u = str(b.get('url') or '')
+    if not u.startswith('https://'): raise ValueError('https url or b64 required')
+    with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'kids-render/3'}), timeout=120) as r: return r.read()
+def cutout(src, dst):
+    from PIL import Image, ImageFilter
+    im = Image.open(src).convert('RGB')
+    try:
+        if os.environ.get('KR_REMBG') != '1': raise RuntimeError('rembg off')   # VPS RAM is tight: opt-in only, small u2netp model
+        import rembg; a = rembg.remove(im, session=rembg.new_session('u2netp'), only_mask=True); how = 'rembg-u2netp'
+    except Exception:
+        import numpy as np
+        from PIL import ImageDraw
+        x = np.asarray(im).astype(np.float32); h, w = x.shape[:2]
+        # background model: per-channel quadratic surface fitted to the border pixels (handles the studio gradient / lighter floor)
+        bw = 8; ys, xs = np.mgrid[0:h, 0:w]; bm = np.zeros((h, w), bool); bm[:bw] = bm[-bw:] = True; bm[:, :bw] = bm[:, -bw:] = True
+        X = lambda yy, xx: np.stack([np.ones_like(xx), xx, yy, xx * xx, yy * yy, xx * yy], -1) / 1.0
+        yn, xn = ys / h, xs / w; A = X(yn[bm], xn[bm]); bg = np.stack([(X(yn, xn) @ np.linalg.lstsq(A, x[..., c][bm], rcond=None)[0]) for c in range(3)], -1)
+        d = np.sqrt(((x - bg) ** 2).sum(2))
+        mx, mn = x.max(2), x.min(2); sat = (mx - mn) / np.maximum(mx, 1); lum = x.mean(2); blum = bg.mean(2)
+        shadow = (sat < 0.10) & (lum < blum - 4) & (d < 75)                   # neutral grey floor shadow, darker than the backdrop
+        cand = Image.fromarray(np.where((d < 26) | shadow, 255, 0).astype('uint8')).copy()   # bg-like pixels (copy: writable for floodfill)
+        for k in range(0, w, 12):
+            for yy in (0, h - 1):
+                if cand.getpixel((k, yy)) == 255: ImageDraw.floodfill(cand, (k, yy), 128)
+        for k in range(0, h, 12):
+            for xx in (0, w - 1):
+                if cand.getpixel((xx, k)) == 255: ImageDraw.floodfill(cand, (xx, k), 128)
+        bgc = np.asarray(cand) == 128                                         # only bg CONNECTED to the border is removed (eye sparkles, gloves stay)
+        soft = np.clip((d - 14) / 16, 0, 1); a = np.where(bgc, 0, 255).astype(np.float32)
+        a = np.where(bgc, soft * 255 * (d > 22), a)                            # soft edge band
+        a = Image.fromarray(a.astype('uint8')).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(0.8)); how = 'bg-key'
+    rgba = im.copy(); rgba.putalpha(a); bb = rgba.getbbox()
+    if bb: rgba = rgba.crop(bb)
+    rgba.save(dst); return how
 JOBS = {}; Q = queue.Queue()
 def unpack_topics():   # topic drawings ship as one JSON pack (fewer repo files); written into drawcute/lib/topics on start
     pk = os.path.join(HERE, 'drawcute', 'topics_pack.json'); td = os.path.join(HERE, 'drawcute', 'lib', 'topics')
@@ -75,7 +117,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if p == '/health':
             ff = shutil.which(os.environ.get('FFMPEG', 'ffmpeg')) or (os.environ.get('FFMPEG') if os.path.exists(os.environ.get('FFMPEG', '')) else None)
             L = lines()
-            return self.send(200, {'ok': bool(L), 'ffmpeg': bool(ff), 'skia': _has('skia'), 'pil': _has('PIL'), 'python': sys.version.split()[0], 'lines': L, 'queue': Q.qsize(), 'busy': any(j['status'] == 'rendering' for j in JOBS.values())})
+            return self.send(200, {'ok': bool(L), 'ffmpeg': bool(ff), 'skia': _has('skia'), 'pil': _has('PIL'), 'python': sys.version.split()[0], 'lines': L, 'v': 3, 'assets': len(json.load(open(os.path.join(ASSETS, 'sensory', 'provenance.json'), encoding='utf-8'))) if os.path.exists(os.path.join(ASSETS, 'sensory', 'provenance.json')) else 0, 'music_tracks': len(json.load(open(os.path.join(MUSIC_LIB, 'manifest.json'), encoding='utf-8'))) if os.path.exists(os.path.join(MUSIC_LIB, 'manifest.json')) else 0, 'queue': Q.qsize(), 'busy': any(j['status'] == 'rendering' for j in JOBS.values())})
         m = re.match(r'^/job/([\w.-]+)$', p)
         if m: j = JOBS.get(m[1]); return self.send(200 if j else 404, dict(j, ok=j['status'] != 'error') if j else {'ok': False, 'error': 'no job'})
         if p == '/stock':
@@ -85,6 +127,12 @@ class H(http.server.BaseHTTPRequestHandler):
                 for f in files_of(jid):
                     if not q.get('line') or f['line'] == q['line']: items.append(f)
             return self.send(200, {'ok': True, 'items': items})
+        if p == '/assets':
+            pf = os.path.join(ASSETS, 'sensory', 'provenance.json')
+            return self.send(200, {'ok': True, 'items': json.load(open(pf, encoding='utf-8')) if os.path.exists(pf) else []})
+        if p == '/music':
+            mf = os.path.join(MUSIC_LIB, 'manifest.json')
+            return self.send(200, {'ok': True, 'dir': MUSIC_LIB, 'tracks': json.load(open(mf, encoding='utf-8')) if os.path.exists(mf) else []})
         m = re.match(r'^/file/([\w.-]+)$', p)
         if m:
             f = os.path.join(OUT, safe(m[1]), safe(q.get('file')))
@@ -112,6 +160,27 @@ class H(http.server.BaseHTTPRequestHandler):
                 try:
                     with urllib.request.urlopen(rq, timeout=1800) as r: return self.send(200, {'ok': 200 <= r.status < 300, 'status': r.status, 'size': size})
                 except urllib.error.HTTPError as e: return self.send(200, {'ok': False, 'status': e.code, 'size': size})
+        if p == '/asset':
+            try:
+                kind = 'char' if b.get('kind') == 'char' else 'world'; key = safe(b.get('key')); d = os.path.join(ASSETS, 'sensory', kind); os.makedirs(d, exist_ok=True)
+                raw = _fetch(b); ver = time.strftime('%Y%m%d_%H%M%S'); src = os.path.join(d, '%s_%s_raw.img' % (key, ver)); open(src, 'wb').write(raw)
+                from PIL import Image; im = Image.open(src); w, h = im.size; out = {'kind': kind, 'key': key, 'raw': os.path.basename(src), 'size': [w, h], 'saved': time.strftime('%Y-%m-%dT%H:%M:%S'), 'meta': b.get('meta') or {}}
+                if kind == 'char': cp = os.path.join(d, '%s_%s.png' % (key, ver)); out['cutout'] = os.path.basename(cp); out['cutout_method'] = cutout(src, cp)
+                else: wp = os.path.join(d, '%s_%s.jpg' % (key, ver)); im.convert('RGB').save(wp, quality=92); out['plate'] = os.path.basename(wp)
+                pf = os.path.join(ASSETS, 'sensory', 'provenance.json'); L = json.load(open(pf, encoding='utf-8')) if os.path.exists(pf) else []
+                L.append(out); json.dump(L, open(pf, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+                return self.send(200, dict(out, ok=True))
+            except Exception as e: return self.send(200, {'ok': False, 'error': str(e)[:300]})
+        if p == '/music':
+            try:
+                fn = safe(b.get('file')); 
+                if not fn.lower().endswith('.mp3'): return self.send(400, {'ok': False, 'error': 'mp3 file name required'})
+                if str(b.get('source', '')).lower() != 'youtube audio library': return self.send(400, {'ok': False, 'error': 'only YouTube Audio Library tracks'})
+                os.makedirs(MUSIC_LIB, exist_ok=True); open(os.path.join(MUSIC_LIB, fn), 'wb').write(_fetch(b))
+                mf = os.path.join(MUSIC_LIB, 'manifest.json'); L = [t for t in (json.load(open(mf, encoding='utf-8')) if os.path.exists(mf) else []) if t.get('file') != fn]
+                L.append({k: b.get(k) for k in ('file', 'title', 'artist', 'license', 'attribution', 'source', 'mood', 'bpm')}); L[-1]['file'] = fn; L[-1]['added'] = time.strftime('%Y-%m-%d')
+                json.dump(L, open(mf, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); return self.send(200, {'ok': True, 'tracks': len(L)})
+            except Exception as e: return self.send(200, {'ok': False, 'error': str(e)[:300]})
         if p == '/cleanup':
             d = os.path.join(OUT, safe(b.get('id'))); f = os.path.join(d, safe(b.get('file'))); n = 0
             if b.get('file') and os.path.isfile(f): os.remove(f); n = 1

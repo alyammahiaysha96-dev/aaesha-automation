@@ -283,21 +283,45 @@ class Sprite:
         if len(self.cache) > 40: self.cache.pop(next(iter(self.cache)))
         return res
 
-def pose(bt, move):
-    """8-beat signature dance: hop, hop (squash & stretch), spin (2 beats), clap, sway x3. returns hop, sx, sy, rot, mirror, clap"""
-    hop = 0.0; sx = sy = 1.0; rot = 0.0; mir = False; clap = -1.0
+class Clock:
+    """music-driven beat clock (v3): beat position aligned so bar starts (downbeats) are multiples of 4, energy 0..1, accents"""
+    def __init__(self, an):
+        b = np.array(an['beats'], dtype=np.float64); ph = int(an.get('downbeat_phase', 0)); self.b = b
+        self.idx0 = -ph                                              # beat index of b[0] so that b[ph] is index 0 (a bar start)
+        self.e = np.array(an['energy'], dtype=np.float32); self.tempo = an['tempo']
+        gap = 2.0 * 60.0 / max(60.0, self.tempo); acc = []                # thin accents: at most one clap-sparkle per 2 beats
+        for x in sorted(an['accents'] or []):
+            if not acc or x - acc[-1] >= gap: acc.append(x)
+        self.acc = np.array(acc or [-99.0])
+    def beat(self, t):
+        b = self.b
+        if t <= b[0]: return self.idx0 - (b[0] - t) / (b[1] - b[0])
+        if t >= b[-1]: return self.idx0 + len(b) - 1 + (t - b[-1]) / (b[-1] - b[-2])
+        k = int(np.searchsorted(b, t) - 1); return self.idx0 + k + (t - b[k]) / (b[k + 1] - b[k])
+    def energy(self, t): i = int(t * 10); return float(self.e[min(max(i, 0), len(self.e) - 1)])
+    def accent(self, t):
+        """phase 0..1 over ~0.45 s after the most recent strong accent, or -1"""
+        k = int(np.searchsorted(self.acc, t)) - 1
+        if k < 0: return -1.0
+        d = t - self.acc[k]; return d / 0.45 if d < 0.45 else -1.0
+CLOCK = None
+def pose(bt, move, energy=0.6):
+    """8-beat (2-bar) signature dance, bar-aligned when music drives it: spin starts on the bar (beats 0-2), two hops landing ON
+    beats 2 and 3, clap on beat 4, sway + small bounces 5-8. Hop height and sway scale with the music energy (0..1).
+    returns hop, sx, sy, rot, mirror, clap"""
+    hop = 0.0; sx = sy = 1.0; rot = 0.0; mir = False; clap = -1.0; g = 0.65 + 0.6 * energy
     if move == 'dance':
         if bt < 2:
-            ph = bt % 1.0; hop = math.sin(ph * math.pi) * 0.13
+            ph = ease(bt / 2.0); c = math.cos(ph * 2 * math.pi); sx = max(0.22, abs(c)); mir = c < 0
+            hop = 0.04 * g * math.sin((bt / 2.0) * math.pi)
+        elif bt < 4:
+            ph = bt % 1.0; hop = math.sin(ph * math.pi) * 0.13 * g
             land = math.exp(-((ph if ph < 0.5 else ph - 1.0) / 0.075) ** 2)
             sy = 1 + 0.05 * math.sin(ph * math.pi) - 0.11 * land; sx = 1 - 0.03 * math.sin(ph * math.pi) + 0.09 * land
-        elif bt < 4:
-            ph = ease((bt - 2) / 2.0); c = math.cos(ph * 2 * math.pi); sx = max(0.22, abs(c)); mir = c < 0
-            hop = 0.05 * math.sin(((bt - 2) / 2.0) * math.pi)
         elif bt < 5:
             ph = bt - 4; sy = 1 - 0.07 * abs(math.sin(ph * 2 * math.pi)); sx = 1 + 0.05 * abs(math.sin(ph * 2 * math.pi)); clap = ph
         else:
-            ph = (bt - 5) / 3.0; rot = math.sin(ph * 2 * math.pi) * 8.0; hop = 0.025 * abs(math.sin(ph * 3 * math.pi))
+            ph = (bt - 5) / 3.0; rot = math.sin(ph * 2 * math.pi) * 8.0 * g; hop = 0.03 * g * abs(math.sin(ph * 3 * math.pi))
     elif move == 'bow':
         sy = 1 - 0.1 * math.sin(min(1.0, bt / 2.0) * math.pi); sx = 1 + 0.04 * math.sin(min(1.0, bt / 2.0) * math.pi)
     elif move == 'land':
@@ -306,8 +330,12 @@ def pose(bt, move):
 
 def put(im, spr, x, yf, h, t, beat_off=0.0, move='dance', alpha=1.0, land=0.0, fx=None):
     if alpha <= 0.01 or h < 10: return
-    base, pad = spr.get(h); bt = (t / BEAT + beat_off) % 8.0
-    hop, sx, sy, rot, mir, clap = pose(land if move == 'land' else bt, move)
+    base, pad = spr.get(h); en = CLOCK.energy(t) if CLOCK else 0.6
+    bt = ((CLOCK.beat(t) if CLOCK else t / BEAT) + beat_off) % 8.0
+    hop, sx, sy, rot, mir, clap = pose(land if move == 'land' else bt, move, en)
+    if CLOCK and move == 'dance' and clap < 0:                      # clap sparkles + a little squash on strong musical accents
+        ac = CLOCK.accent(t)
+        if ac >= 0: clap = ac; sy *= 1 - 0.05 * math.sin(ac * math.pi); sx *= 1 + 0.035 * math.sin(ac * math.pi)
     sh = h * (1 - min(1.0, hop * 3)) ; d = ImageDraw.Draw(im, 'RGBA')           # ground shadow
     sw = base.size[0] * 0.36 * (1 - hop * 2.2)
     d.ellipse([x - sw, yf - h * 0.035, x + sw, yf + h * 0.035], fill=(80, 60, 120, int(55 * alpha)))
@@ -528,6 +556,24 @@ def thumbnail(path, world, title, star_i=2):
         d.text((40, 30 + j * 155), txt, font=font(fs), fill=col, stroke_width=14, stroke_fill=(100, 50, 170))
     im.convert('RGB').save(path, quality=92)
 
+def pick_tracks(spec, seed):
+    """spec.music: list of paths | 'library' (default) | 'code'. Library = KR_MUSIC (or <out>/../music/library)/manifest.json,
+    YouTube Audio Library tracks only; tracks needing attribution are allowed only when their attribution text is stored."""
+    m = spec.get('music', 'library')
+    if m == 'code': return []
+    if isinstance(m, list): return [{'path': p, 'file': os.path.basename(p)} for p in m if os.path.exists(p)]
+    lib = os.environ.get('KR_MUSIC') or os.path.join(os.path.dirname(os.environ.get('KR_OUT') or os.path.join(HERE, '..', 'out')), 'music', 'library')
+    mf = os.path.join(lib, 'manifest.json')
+    if not os.path.exists(mf): return []
+    out = []
+    for t in json.load(open(mf, encoding='utf-8')):
+        p = os.path.join(lib, t.get('file') or '')
+        if not os.path.exists(p) or str(t.get('source', '')).lower() != 'youtube audio library': continue
+        if 'attribution' in str(t.get('license', '')).lower() and 'not' not in str(t.get('license', '')).lower() and not t.get('attribution'): continue
+        if spec.get('mood') and t.get('mood') and spec['mood'] not in str(t['mood']): continue
+        out.append(dict(t, path=p))
+    return out
+
 if __name__ == '__main__':
     spec = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}
     outd = sys.argv[2] if len(sys.argv) > 2 else '.'; os.makedirs(outd, exist_ok=True)
@@ -544,9 +590,21 @@ if __name__ == '__main__':
     if only in ('all', 'shorts', 'sample'):
         for i in range(nsh if only != 'sample' else 1): jobs.append((f'short_{i + 1}_{k}.mp4', 1080, 1920, short_s if only != 'sample' else float(spec.get('sampleSeconds') or 12), True, seed + 101 * (i + 1)))
     hook = spec.get('hook') or 'Dance with the Fruit Band'
+    tracks = pick_tracks(spec, seed)                                 # YouTube Audio Library tracks from the VPS library (manifest)
+    credits = []
     for name, W, H, T, vert, sd in jobs:
-        wav = os.path.join(tmp, name + '.wav'); write_wav(wav, music(T, sd, fade_in=0.05 if vert else 2.0))
+        wav = os.path.join(tmp, name + '.wav')
+        if tracks:
+            import beats as BT
+            order = tracks[(sd % len(tracks)):] + tracks[:(sd % len(tracks))]
+            audio = BT.load_playlist([t['path'] for t in order], T, fade_in=0.05 if vert else 2.0); an = BT.analyze(audio)
+            CLOCK = Clock(an); BEAT = 60.0 / an['tempo']; write_wav(wav, audio)
+            used = order[:max(1, int(math.ceil(T / 150.0)))]; credits.append({'video': name, 'tempo': round(an['tempo'], 1), 'beats': len(an['beats']), 'accents': len(an['accents']), 'tracks': [{k: t.get(k) for k in ('file', 'title', 'artist', 'license', 'attribution')} for t in used]})
+        else:
+            if spec.get('requireLibrary'): raise RuntimeError('no YouTube Audio Library tracks in the music library')
+            CLOCK = None; BEAT = 60.0 / BPM; write_wav(wav, music(T, sd, fade_in=0.05 if vert else 2.0)); credits.append({'video': name, 'tracks': [], 'music': 'procedural (code)'})
         render(os.path.join(outd, name), W, H, T, fps, world, sd, vert, wav, (star_i + (1 if vert and sd != seed + 101 else 0) * 2) % 6 if vert else star_i, hook if vert else None)
         os.remove(wav); print('rendered', name, T, 's', flush=True)
+    json.dump(credits, open(os.path.join(outd, '_music.json'), 'w'), ensure_ascii=False, indent=1)
     try: os.rmdir(tmp)
     except OSError: pass

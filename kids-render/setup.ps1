@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Continue'; $ProgressPreference = 'SilentlyContinue'
 $dir = 'C:\n8n\kids-render'; $out = 'C:\n8n\kids-out'; $tmpRoot = 'C:\render\tmp'; $tmp = "$tmpRoot\kids-setup"
 $py = 'C:\render\venv\Scripts\python.exe'
 if (-not (Test-Path $py)) { Write-Host "shared venv missing: $py"; exit 2 }
-New-Item -ItemType Directory -Force $dir, $out, $tmp, "$tmpRoot\kids" | Out-Null
+New-Item -ItemType Directory -Force $dir, $out, $tmp, "$tmpRoot\kids", 'C:\render\assets', 'C:\render\music\library' | Out-Null
 Write-Host '1/4 extra packages in the shared venv (only if missing)'
 foreach ($m in @(@('skia','skia-python'), @('numpy','numpy'), @('scipy','scipy'), @('PIL','pillow'), @('edge_tts','edge-tts'))) {
   & $py -c "import $($m[0])" 2>$null; if ($LASTEXITCODE -ne 0) { Write-Host "  installing $($m[1])"; & $py -m pip install -q $m[1] }
@@ -24,7 +24,7 @@ Write-Host '4/4 pm2 kids-render'
 $ff = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source; if (-not $ff) { $ff = 'C:\n8n\ffmpeg\bin\ffmpeg.exe' }
 $env:FFMPEG = $ff; $env:FFPROBE = $ff -replace 'ffmpeg\.exe$', 'ffprobe.exe'
 $env:PATH = "C:\render\venv\Scripts;$(Split-Path $ff);$env:PATH"
-$env:KR_FONTS = "$dir\fonts"; $env:KR_OUT = $out; $env:KR_TMP = "$tmpRoot\kids"; $env:KR_PORT = '3942'; $env:PYTHONIOENCODING = 'utf-8'
+$env:KR_FONTS = "$dir\fonts"; $env:KR_OUT = $out; $env:KR_TMP = "$tmpRoot\kids"; $env:KR_PORT = '3942'; $env:KR_ASSETS = 'C:\render\assets'; $env:KR_MUSIC = 'C:\render\music\library'; $env:PYTHONIOENCODING = 'utf-8'
 pm2 delete kids-render 2>$null | Out-Null
 pm2 start "$dir\server.py" --name kids-render --interpreter "$py" --update-env
 pm2 save | Out-Null; Start-Sleep 6
