@@ -8,6 +8,7 @@
 //            GET  /site/inbox?site=mostaql       -> {ok, loggedIn, threads:[{url, text, unread}]}
 //            POST /site/thread {url}             -> {ok, loggedIn, title, text}
 //            POST /site/send {url, text, dryRun} -> {ok, sent, verified, shot}
+// Image:     POST /image {prompt, refs:[{b64}|{url}], folder, name, returnB64} (ChatGPT session)   GET /asset/get?folder&name
 // Agent:     POST /browser/act {steps[],shot,approved}  POST /admin/selfupdate {ref}
 // Web:       POST /web/read {url} -> {ok,title,url,text,links[[text,href]],ogImage} (read-only, for official sources)
 // Slides:    POST /slides {id, slides:[{kind:cover|info, photoUrl, series, title|heading, kicker, sub, rows:[[label,value]], note, credit, focus:[x,y]}]} -> files in ASSET_DIR/slides
@@ -20,7 +21,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -385,6 +386,57 @@ async function webRead(j) {
 }
 
 
+
+// ---------------- ChatGPT image generation with reference images (Layla Hart and others) ----------------
+// POST /image {prompt, refs:[{b64, name?, mime?}|{url}], folder?, name?, timeoutMs?} -> {ok, file, bytes, b64?, src}
+// Uses the logged-in ChatGPT session: attaches the reference images, sends the prompt, waits for the generated image,
+// downloads it with the session and saves it to ASSET_DIR/<folder>/<name>. returnB64:true also returns the bytes.
+async function fetchBuf(u) { return new Promise((ok, bad) => { const g = (x, n) => https.get(x, { headers: { 'User-Agent': 'Mozilla/5.0' } }, (r) => { if ([301, 302, 303, 307, 308].includes(r.statusCode) && r.headers.location && n < 4) return g(new URL(r.headers.location, x).href, n + 1); if (r.statusCode !== 200) return bad(new Error('ref http ' + r.statusCode)); const c = []; r.on('data', d => c.push(d)); r.on('end', () => ok({ buf: Buffer.concat(c), mime: String(r.headers['content-type'] || 'image/png').split(';')[0] })); }).on('error', bad); g(u, 0); }); }
+async function imageGen(j) {
+  const prompt = String(j.prompt || ''); if (!prompt) throw Object.assign(new Error('prompt required'), { code: 400 });
+  const limitMs = Math.max(60000, Math.min(Number(j.timeoutMs) || 240000, 290000));
+  const files = [];
+  for (const [i, r] of (j.refs || []).slice(0, 8).entries()) {
+    if (r.b64) files.push({ name: safeName(r.name || ('ref' + i + '.png')), mimeType: r.mime || 'image/png', buffer: Buffer.from(String(r.b64), 'base64') });
+    else if (/^https:\/\//.test(String(r.url || ''))) { const f = await fetchBuf(r.url); files.push({ name: safeName(r.name || ('ref' + i + '.' + (f.mime.split('/')[1] || 'png'))), mimeType: f.mime, buffer: f.buf }); }
+  }
+  const p = await getChat();
+  await p.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  if (!(await loggedIn(p))) throw Object.assign(new Error('not_logged_in'), { code: 503 });
+  await dismissOverlays(p);
+  const seen = new Set(await p.evaluate(() => [...document.querySelectorAll('img')].map(i => i.src)));
+  if (files.length) {
+    const inp = p.locator('input[type="file"]').first();
+    await inp.setInputFiles(files, { timeout: 20000 });
+    // wait for the attachments to finish uploading (thumbnails present, send button enabled)
+    for (let t = 0; t < 40; t++) { await p.waitForTimeout(1000); const busy = await p.evaluate(() => !!document.querySelector('[role="progressbar"], .animate-spin')); if (!busy && t > 2) break; }
+  }
+  await typeAndSend(p, prompt);
+  const deadline = Date.now() + limitMs; let src = '', lastSrc = '', stable = 0;
+  while (Date.now() < deadline) {
+    await p.waitForTimeout(2500);
+    const st = await p.evaluate(() => {
+      const turns = [...document.querySelectorAll('[data-message-author-role="assistant"], article')];
+      const last = turns[turns.length - 1]; const imgs = last ? [...last.querySelectorAll('img')] : [];
+      const big = imgs.filter(i => (i.naturalWidth || 0) >= 512 && /oaiusercontent|backend-api\/(estuary|files)|files\.oaiusercontent|sdmntpr/.test(i.src)).map(i => i.src);
+      const gen = !!document.querySelector('button[data-testid="stop-button"], [aria-label*="Stop"]');
+      return { big, gen, txt: last ? (last.innerText || '').slice(-300) : '' };
+    }).catch(() => ({ big: [], gen: true }));
+    const cand = (st.big || []).filter(u => !seen.has(u)).pop() || '';
+    if (cand && !st.gen) { if (cand === lastSrc && ++stable >= 2) { src = cand; break; } lastSrc = cand; } else stable = 0;
+    if (!st.gen && !cand && /can't|cannot|unable|policy|limit|لا أستطيع/i.test(st.txt || '') && Date.now() > deadline - limitMs + 30000) throw Object.assign(new Error('chatgpt_refused: ' + st.txt.slice(-200)), { code: 422 });
+  }
+  if (!src) { await shot(p, 'last_image.jpg'); throw Object.assign(new Error('image_timeout'), { code: 504 }); }
+  const b64 = await p.evaluate(async (u) => { const r = await fetch(u, { credentials: 'include' }); const b = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); }, src);
+  const dir = path.join(ASSET_DIR, safeName(j.folder || 'images')); fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, safeName(j.name || ('img-' + Date.now() + '.png'))); fs.writeFileSync(f, Buffer.from(b64, 'base64'));
+  const out = { ok: true, file: f, folder: safeName(j.folder || 'images'), name: path.basename(f), bytes: fs.statSync(f).size, src, chat: p.url() };
+  if (j.returnB64) out.b64 = b64;
+  return out;
+}
+// GET /asset/get?folder=&name= -> {ok, b64, bytes}  (lets n8n pull a saved file, e.g. to upload to BulkPublish)
+function assetGet(q) { const f = path.join(ASSET_DIR, safeName(q.folder || 'images'), safeName(q.name)); if (!fs.existsSync(f)) throw Object.assign(new Error('no file'), { code: 404 }); const b = fs.readFileSync(f); return { ok: true, bytes: b.length, b64: b.toString('base64') }; }
+
 // ---------------- agent browser (persistent logged-in profile) ----------------
 // POST /browser/act {steps:[{do:goto,url}|{do:click,text|sel}|{do:fill,sel|label,value}|{do:press,key}|{do:wait,ms}|{do:upload,sel,file}], shot?:bool}
 // Money/destructive clicks (pay, buy, checkout, withdraw, delete...) are refused unless approved:true (only set after Aaesha's approval card).
@@ -482,6 +534,8 @@ http.createServer((req, res) => {
   if (req.method === 'GET' && u.pathname === '/asset/list') { try { return send(res, 200, assetList(q.folder)); } catch (e) { return send(res, 500, { ok: false, error: String(e.message || e) }); } }
   if (req.method === 'POST' && u.pathname === '/asset/upload') return readBody(req, (j) => job(res, () => assetUpload(j)));
   if (req.method === 'GET' && u.pathname === '/asset/login') return job(res, async () => { const U = UPLOAD[q.site]; if (!U) throw Object.assign(new Error('unknown site'), { code: 400 }); const p = await getSite(); await p.bringToFront(); await p.goto(U.url, { timeout: 45000 }); return { ok: true, site: q.site, msg: 'Log in inside the Chrome window on the VPS desktop (one time).' }; });
+  if (req.method === 'POST' && u.pathname === '/image') return readBody(req, (j) => job(res, () => imageGen(j)));
+  if (req.method === 'GET' && u.pathname === '/asset/get') { try { return send(res, 200, assetGet(q)); } catch (e) { return send(res, e.code || 500, { ok: false, error: String(e.message || e) }); } }
   if (req.method === 'POST' && u.pathname === '/browser/act') return readBody(req, (j) => job(res, () => browserAct(j)));
   if (req.method === 'POST' && u.pathname === '/admin/selfupdate') return readBody(req, (j) => job(res, () => selfUpdate(j)));
   if (req.method === 'POST' && u.pathname === '/web/read') return readBody(req, (j) => job(res, () => webRead(j)));
