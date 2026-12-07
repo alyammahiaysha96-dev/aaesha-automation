@@ -1,0 +1,13 @@
+{
+ "note": "Evergreen official/reputable sources for وين نروح facts. Prefer row 1 (official). A fact is used only if an official page states it; if two sources disagree, drop the fact. Checked 2026-12-07.",
+ "federal": ["moccae.gov.ae/en/knowledge/ecotourism/* (ecotourism sheets: fees, access, season)", "culturalmap.gov.ae (National Cultural Map)", "moc.gov.ae (Ministry of Culture sites)", "whc.unesco.org"],
+ "abu_dhabi": ["visitabudhabi.ae", "visitalain.ae", "dct.gov.ae", "abudhabiculture.ae", "tickets.abudhabiculture.ae", "qasralhosn.ae", "ead.gov.ae (Environment Agency places)", "szgmc.gov.ae", "jubailmangrovepark.ae"],
+ "dubai": ["visitdubai.com", "dubaiculture.gov.ae (+ museum subdomains, museumtickets)", "rta.ae (transport, abra, metro)", "dm.gov.ae (parks, beaches, Ras Al Khor)", "visithatta.com", "dubaiframe.ae", "soukalseef.ae"],
+ "sharjah": ["visitsharjah.com", "sharjahmuseums.ae", "alnoorisland.ae", "discovermleiha.ae"],
+ "ajman": ["visit-ajman.ae", "ajman.ae"],
+ "umm_al_quwain": ["visituaq.ae / uaqtourism.gov.ae", "culturalmap.gov.ae"],
+ "ras_al_khaimah": ["visitrasalkhaimah.com", "rakheritage.rak.ae", "visitjebeljais.com"],
+ "fujairah": ["tourism.fujairah.ae", "fujairahtourism.ae"],
+ "reputable_news_for_time_sensitive": ["thenationalnews.com", "khaleejtimes.com", "gulfnews.com", "wam.ae"],
+ "images": ["commons.wikimedia.org API (CC0, PD, CC BY, CC BY-SA only)", "api.unsplash.com (Unsplash License)", "api.pexels.com (Pexels License)"]
+}
