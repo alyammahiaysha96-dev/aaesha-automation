@@ -9,6 +9,16 @@ PORT = int(os.environ.get('KR_PORT', '3942')); HOST = os.environ.get('KR_HOST', 
 OUT = os.environ.get('KR_OUT') or os.path.join(HERE, 'out'); os.makedirs(OUT, exist_ok=True)
 PY = sys.executable
 JOBS = {}; Q = queue.Queue()
+def unpack_topics():   # topic drawings ship as one JSON pack (fewer repo files); written into drawcute/lib/topics on start
+    pk = os.path.join(HERE, 'drawcute', 'topics_pack.json'); td = os.path.join(HERE, 'drawcute', 'lib', 'topics')
+    if not os.path.exists(pk): return 0
+    os.makedirs(td, exist_ok=True); n = 0
+    if not os.path.exists(os.path.join(td, '__init__.py')): open(os.path.join(td, '__init__.py'), 'w').write('')
+    for name, src in json.load(open(pk, encoding='utf-8')).items():
+        p = os.path.join(td, os.path.basename(name))
+        if not os.path.exists(p) or open(p, encoding='utf-8').read() != src: open(p, 'w', encoding='utf-8').write(src); n += 1
+    return n
+unpack_topics()
 SHORTS = ['colors', 'coloring', 'speed', 'vary', 'recap']
 def _has(mod):
     try: __import__(mod); return True
