@@ -21,14 +21,15 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.3.0';
+const VERSION = '2.3.1';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const DIAG_DIR = process.env.BRIDGE_DIAG || 'C:\\n8n\\bridge\\diag';
 const ASK_TIMEOUT = Number(process.env.BRIDGE_ASK_TIMEOUT || 105000);
 const TEMP_CHAT = process.env.BRIDGE_TEMP_CHAT !== '0';
-const COMPOSERS = ['#prompt-textarea', '[data-testid="prompt-textarea"]', 'div.ProseMirror[contenteditable="true"]', 'textarea[name="prompt-textarea"]', 'main [contenteditable="true"]', 'main textarea'];
+const COMPOSERS = ['#prompt-textarea', '#pending-home-input', '[data-testid="prompt-textarea"]', '[data-testid="pending-home-input"]', 'div.ProseMirror[contenteditable="true"]', 'textarea[name="prompt-textarea"]', 'main [contenteditable="true"]', 'main textarea', 'form [contenteditable="true"]', '[contenteditable="true"][role="textbox"]', 'form textarea'];
+const COMPOSER_Q = '#prompt-textarea, #pending-home-input, [data-testid="prompt-textarea"], [data-testid="pending-home-input"], main [contenteditable="true"], form [contenteditable="true"], [contenteditable="true"][role="textbox"], main textarea, form textarea';
 const SEND_BTNS = ['[data-testid="send-button"]:not([disabled])', '#composer-submit-button:not([disabled])', 'button[aria-label*="Send"]:not([disabled])', 'button[aria-label*="إرسال"]:not([disabled])'];
 const SITES = {
   mostaql: { host: /(^|\.)mostaql\.com$/i, inbox: 'https://mostaql.com/messages', login: 'https://mostaql.com/login', thread: /mostaql\.com\/message\/\d+/i },
@@ -66,7 +67,7 @@ async function loggedIn(p) {
     await p.waitForFunction(() => {
       const loginBtn = document.querySelector('[data-testid="login-button"]');
       const loginText = [...document.querySelectorAll('button, a')].some(b => /^(log in|sign in|تسجيل الدخول)$/i.test((b.innerText || '').trim()));
-      const composer = document.querySelector('#prompt-textarea, [data-testid="prompt-textarea"], [contenteditable="true"], textarea');
+      const composer = document.querySelector('#prompt-textarea, #pending-home-input, [data-testid="prompt-textarea"], [contenteditable="true"], textarea');
       return !loginBtn && !loginText && !!composer;
     }, { timeout: 20000 });
     return true;
@@ -134,7 +135,7 @@ async function uiState(p) {
     const turns = document.querySelectorAll('[data-testid^="conversation-turn-"]');
     const lastTurn = turns.length ? turns[turns.length - 1] : (last && last.closest('article'));
     const copied = !!(lastTurn && lastTurn.querySelector('[data-testid="copy-turn-action-button"], button[aria-label*="Copy"], button[aria-label*="نسخ"]'));
-    const comp = document.querySelector('#prompt-textarea, [data-testid="prompt-textarea"], main [contenteditable="true"], main textarea');
+    const ae = document.activeElement; const comp = (ae && ae.matches && ae.matches('[contenteditable="true"], textarea')) ? ae : document.querySelector('#prompt-textarea, #pending-home-input, [data-testid="prompt-textarea"], main [contenteditable="true"], form [contenteditable="true"], main textarea');
     const compText = comp ? (comp.innerText || comp.value || '').trim() : null;
     const body = ((document.body && document.body.innerText) || '').replace(/\s+/g, ' ');
     const limit = /(you've reached|you have reached|usage cap|limit reached|try again later|لقد وصلت|وصلت إلى الحد)/i.test(body.slice(-3000));
@@ -157,6 +158,9 @@ async function typeAndSend(p, prompt) {
   }
   if (!box) throw Object.assign(new Error('no_composer'), { code: 500 });
   await box.click({ timeout: 10000 });
+  await p.waitForTimeout(600);
+  for (const s of COMPOSERS) { const l = p.locator(s).first(); if (await l.count().catch(() => 0) && await l.isVisible().catch(() => false)) { box = l; break; } } // home placeholder (#pending-home-input) can swap into the real composer after focus
+  await box.click({ timeout: 5000 }).catch(() => {});
   await p.keyboard.insertText(prompt);
   await p.waitForTimeout(500);
   let st = await uiState(p).catch(() => ({}));
@@ -411,21 +415,31 @@ async function imageGen(j) {
     // wait for the attachments to finish uploading (thumbnails present, send button enabled)
     for (let t = 0; t < 40; t++) { await p.waitForTimeout(1000); const busy = await p.evaluate(() => !!document.querySelector('[role="progressbar"], .animate-spin')); if (!busy && t > 2) break; }
   }
+  const netImgs = []; const onResp = async (r) => { try { const u = r.url(); const ct = (r.headers()['content-type'] || ''); if (/^image\//.test(ct) && /oaiusercontent|backend-api\/(estuary|files)|sdmntpr|files\.oai/.test(u)) { const len = Number(r.headers()['content-length'] || 0); if (!len || len > 150000) netImgs.push({ u, t: Date.now(), len }); } } catch {} };
+  p.on('response', onResp);
+  let src = '', lastSrc = '', stable = 0;
+  try {
   await typeAndSend(p, prompt);
-  const deadline = Date.now() + limitMs; let src = '', lastSrc = '', stable = 0;
+  const t0 = Date.now(); const deadline = t0 + limitMs;
   while (Date.now() < deadline) {
     await p.waitForTimeout(2500);
-    const st = await p.evaluate(() => {
-      const turns = [...document.querySelectorAll('[data-message-author-role="assistant"], article')];
-      const last = turns[turns.length - 1]; const imgs = last ? [...last.querySelectorAll('img')] : [];
-      const big = imgs.filter(i => (i.naturalWidth || 0) >= 512 && /oaiusercontent|backend-api\/(estuary|files)|files\.oaiusercontent|sdmntpr/.test(i.src)).map(i => i.src);
-      const gen = !!document.querySelector('button[data-testid="stop-button"], [aria-label*="Stop"]');
+    const st = await p.evaluate((seenArr) => {
+      const seen = new Set(seenArr);
+      const turns = [...document.querySelectorAll('[data-message-author-role="assistant"], [data-turn="assistant"], article')];
+      const last = turns[turns.length - 1];
+      const scope = [...(last ? last.querySelectorAll('img') : []), ...document.querySelectorAll('main img')];
+      const big = scope.filter(i => !seen.has(i.src) && i.complete && (i.naturalWidth || 0) >= 512 && /oaiusercontent|backend-api\/(estuary|files)|sdmntpr|files\.oai|^blob:/.test(i.src)).map(i => i.src);
+      const body = (document.body.innerText || '');
+      const gen = !!document.querySelector('button[data-testid="stop-button"], [aria-label*="Stop"], [aria-label*="إيقاف"]') || /(Creating image|Generating image|جارٍ إنشاء الصورة|جاري إنشاء الصورة)/i.test(body.slice(-2000));
       return { big, gen, txt: last ? (last.innerText || '').slice(-300) : '' };
-    }).catch(() => ({ big: [], gen: true }));
-    const cand = (st.big || []).filter(u => !seen.has(u)).pop() || '';
+    }, [...seen]).catch(() => ({ big: [], gen: true }));
+    const cand = (st.big || []).pop() || '';
     if (cand && !st.gen) { if (cand === lastSrc && ++stable >= 2) { src = cand; break; } lastSrc = cand; } else stable = 0;
-    if (!st.gen && !cand && /can't|cannot|unable|policy|limit|لا أستطيع/i.test(st.txt || '') && Date.now() > deadline - limitMs + 30000) throw Object.assign(new Error('chatgpt_refused: ' + st.txt.slice(-200)), { code: 422 });
+    // network fallback: a large generated image arrived and the page stopped generating for a few polls
+    if (!src && !st.gen && netImgs.length && Date.now() - netImgs[netImgs.length - 1].t > 6000) { src = netImgs[netImgs.length - 1].u; break; }
+    if (!st.gen && !cand && /can't|cannot|unable|policy|limit|لا أستطيع/i.test(st.txt || '') && Date.now() > t0 + 30000) throw Object.assign(new Error('chatgpt_refused: ' + st.txt.slice(-200)), { code: 422 });
   }
+  } finally { p.off('response', onResp); }
   if (!src) { await shot(p, 'last_image.jpg'); throw Object.assign(new Error('image_timeout'), { code: 504 }); }
   const b64 = await p.evaluate(async (u) => { const r = await fetch(u, { credentials: 'include' }); const b = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); }, src);
   const dir = path.join(ASSET_DIR, safeName(j.folder || 'images')); fs.mkdirSync(dir, { recursive: true });
