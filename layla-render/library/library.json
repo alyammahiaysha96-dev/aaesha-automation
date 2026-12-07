@@ -1,0 +1,11 @@
+{ "note": "Approved stills, same face (Layla Hart, EP1 aqua mukhawar + pale-blue shayla), indoor beach-house hall, modest. Source: box ep1_v2/ep1_v3 LOCK stills (Grok Imagine, 720x1280).",
+  "stills": [
+  { "file": "ep1v2_shot1.jpg", "tags": ["layla", "welcome", "hook", "smile"], "focusY": 0.30 },
+  { "file": "ep1v2_shot3.jpg", "tags": ["layla", "husband", "welcome"], "focusY": 0.30 },
+  { "file": "ep1v3_shot2.jpg", "tags": ["umkhalifa", "gahwa", "neighbour"], "focusY": 0.28 },
+  { "file": "ep1v2_shot6.jpg", "tags": ["dates", "hands", "detail"], "focusY": 0.45 },
+  { "file": "ep1v2_shot4.jpg", "tags": ["layla", "box", "gift"], "focusY": 0.30 },
+  { "file": "ep1v2_shot5.jpg", "tags": ["layla", "box", "neighbour"], "focusY": 0.30 },
+  { "file": "ep1v2_shot7.jpg", "tags": ["layla", "closeup", "react"], "focusY": 0.32 },
+  { "file": "ep1v2_shot8.jpg", "tags": ["layla", "closeup", "payoff"], "focusY": 0.32 }
+ ] }

@@ -1,0 +1,1 @@
+{ "name": "layla-render", "version": "1.0.0", "private": true, "main": "server.js", "description": "Layla Hart line: ffmpeg motion fallback renderer (127.0.0.1:3944)", "license": "MIT", "dependencies": {} }
