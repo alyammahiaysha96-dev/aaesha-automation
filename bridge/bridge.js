@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.6.5';
+const VERSION = '2.6.6';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -587,7 +587,7 @@ async function browserAct(j) {
           const btn = [...root.querySelectorAll('button, input[type=submit], a.btn, [role=button]')].filter(vis).slice(0, 40).map(e => ({ tag: e.tagName.toLowerCase(), type: e.type || '', text: (e.innerText || e.value || '').trim().slice(0, 40), id: e.id || '', cls: String(e.className || '').slice(0, 60) }));
           const rx = scope && /^\//.test(scope) ? null : null; const lk = [...document.querySelectorAll('a[href], [onclick]')].filter(vis).map(e => ({ text: (e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 50), href: (e.getAttribute('href') || '').slice(0, 160), tag: e.tagName.toLowerCase() })).filter(x => x.text || x.href).slice(0, 120);
           let detail = null;
-          if (st.detail) { const e = document.querySelector(String(st.detail)); if (e) { const attrs = {}; for (const at of e.attributes) attrs[at.name] = String(at.value).slice(0, 80);
+          if (arg && arg.detail) { const e = document.querySelector(String(arg.detail)); if (e) { const attrs = {}; for (const at of e.attributes) attrs[at.name] = String(at.value).slice(0, 80);
             const wrap = e.closest('.form-group, .select-wrapper, .input-group, div') || e.parentElement;
             const opts = [...(wrap || document).querySelectorAll('option, li, [role=option], .dropdown-item, .select-option')].slice(0, 30).map(o => ({ tag: o.tagName.toLowerCase(), text: (o.innerText || '').trim().slice(0, 40), value: o.value !== undefined ? String(o.value).slice(0, 40) : '', selected: !!o.selected }));
             detail = { tag: e.tagName.toLowerCase(), attrs, readonly: !!e.readOnly, disabled: !!e.disabled, value: String(e.value || '').slice(0, 60), options: e.tagName === 'SELECT' ? [...e.options].map(o => ({ text: o.text.trim(), value: o.value, selected: o.selected })) : opts, wrapperHtml: String((wrap || e).outerHTML || '').replace(/\s+/g, ' ').slice(0, 1800) }; } }
