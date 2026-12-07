@@ -21,7 +21,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.3.2';
+const VERSION = '2.4.0';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -474,10 +474,60 @@ function assetGet(q) { const f = path.join(ASSET_DIR, safeName(q.folder || 'imag
 // POST /browser/act {steps:[{do:goto,url}|{do:click,text|sel}|{do:fill,sel|label,value}|{do:press,key}|{do:wait,ms}|{do:upload,sel,file}], shot?:bool}
 // Money/destructive clicks (pay, buy, checkout, withdraw, delete...) are refused unless approved:true (only set after Aaesha's approval card).
 const RISKY = /(pay|purchase|buy now|checkout|place order|withdraw|transfer|delete|remove account|close account|ادفع|دفع|شراء|اشتر|سحب|تحويل|حذف|إغلاق الحساب)/i;
+
+// ---------------- agent-browser lease (mutex across calls) ----------------
+// POST /browser/lock {owner, ttlMs<=900000} -> {ok, owner, expiresAt} or 423 {busy, holder}; POST /browser/unlock {owner}; GET /browser/lock.
+// While a lease is held, /browser/act from another owner (or with no owner) waits up to waitMs (default 60s, max 120s) then gets 423 browser_busy.
+let lease = null; // { owner, expiresAt }
+function leaseLive() { if (lease && Date.now() > lease.expiresAt) lease = null; return lease; }
+function leaseTake(owner, ttlMs) {
+  owner = String(owner || '').slice(0, 80); if (!owner) return { ok: false, error: 'owner required' };
+  const L = leaseLive(); if (L && L.owner !== owner) return { ok: false, busy: true, holder: L.owner, expiresInMs: L.expiresAt - Date.now() };
+  lease = { owner, expiresAt: Date.now() + Math.min(Math.max(Number(ttlMs) || 900000, 10000), 900000) };
+  return { ok: true, owner, expiresAt: new Date(lease.expiresAt).toISOString() };
+}
+async function leaseWait(owner, waitMs) {
+  const end = Date.now() + Math.min(Number(waitMs) || 60000, 120000);
+  for (;;) { const L = leaseLive(); if (!L || (owner && L.owner === owner)) return null; if (Date.now() > end) return L; await new Promise(r => setTimeout(r, 2000)); }
+}
+// ---------------- OTP from Gmail (same browser context, separate tab; the code is never returned or logged) ----------------
+async function otpFromGmail(c, st, t0) {
+  const maxAgeMs = Math.min(Number(st.maxAgeMin) || 10, 4320) * 60000, waitMs = Math.min(Number(st.waitMs) || 90000, 180000);
+  const terms = ['newer_than:' + Math.max(1, Math.ceil(maxAgeMs / 86400000)) + 'd'];
+  if (st.from) terms.push('from:(' + String(st.from).replace(/[()]/g, ' ') + ')');
+  if (st.subject) terms.push('subject:(' + String(st.subject).replace(/[()]/g, ' ') + ')');
+  if (st.query) terms.push(String(st.query));
+  const url = 'https://mail.google.com/mail/u/' + (Number(st.gmailUser) || 0) + '/#search/' + encodeURIComponent(terms.join(' '));
+  const notBefore = st.notBeforeStart ? t0 - 120000 : 0;
+  const tab = await c.newPage(); const end = Date.now() + waitMs; let info = { searched: terms.join(' ') };
+  try {
+    for (let i = 0; ; i++) {
+      await tab.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }); await tab.waitForTimeout(6000);
+      const row = tab.locator('div[role=main] tr.zA').first();
+      if (await row.count()) {
+        const meta = await row.evaluate(r => { const d = r.querySelector('td.xW span[title], span[title][aria-label]'); const s = r.querySelector('span.bog'); const f = r.querySelector('span[email]'); return { when: d ? d.getAttribute('title') : '', subject: s ? s.innerText : '', from: f ? f.getAttribute('email') : '' }; }).catch(() => ({}));
+        const ts = Date.parse(String(meta.when || '').replace(/[\u202f\u00a0]/g, ' ').replace(/^\w{3},\s*/, '').replace(/ at /, ' '));
+        info = Object.assign(info, { from: meta.from, subject: String(meta.subject || '').slice(0, 120), when: meta.when, ageSec: isNaN(ts) ? null : Math.round((Date.now() - ts) / 1000) });
+        const fresh = !isNaN(ts) && Date.now() - ts <= maxAgeMs && ts >= notBefore - 60000;
+        if (fresh) {
+          await row.click({ timeout: 10000 }); await tab.waitForTimeout(3500);
+          const body = await tab.evaluate(() => { const els = document.querySelectorAll('div.a3s'); return els.length ? els[els.length - 1].innerText : ''; }).catch(() => '');
+          const txt = (String(meta.subject || '') + '\n' + body).replace(/\b(19|20)\d{2}\b/g, ' ');
+          const rx = st.pattern ? new RegExp(st.pattern, 'i') : /(?:code|otp|pin|verification|verify|passcode|رمز|كود)[^0-9]{0,80}?(\d{4,8})\b/i;
+          let m = txt.match(rx); if (!m) m = txt.match(/\b(\d{6})\b/);
+          if (m) return { code: m[1] || m[0], info: Object.assign(info, { codeLen: (m[1] || m[0]).length }) };
+          info.parse = 'no code in newest matching email';
+        } else info.parse = isNaN(ts) ? 'could not read email time' : 'newest matching email is older than ' + Math.round(maxAgeMs / 60000) + ' min';
+      } else info.parse = 'no matching email';
+      if (Date.now() > end) return { code: '', info };
+      await tab.waitForTimeout(10000);
+    }
+  } finally { await tab.close().catch(() => {}); }
+}
 let agentPage = null;
 async function browserAct(j) {
   const c = await context(); if (!agentPage || agentPage.isClosed()) agentPage = await c.newPage();
-  const p = agentPage; const log = [];
+  const p = agentPage; const log = []; const t0 = Date.now(); const otpInfo = [];
   for (const st of (j.steps || []).slice(0, 25)) {
     const d = String(st.do || '');
     try {
@@ -492,11 +542,19 @@ async function browserAct(j) {
       else if (d === 'press') { await p.keyboard.press(String(st.key || 'Enter')); await p.waitForTimeout(1500); log.push('press ' + st.key); }
       else if (d === 'wait') { await p.waitForTimeout(Math.min(30000, st.ms || 2000)); log.push('wait'); }
       else if (d === 'upload') { const f = path.join(ASSET_DIR, safeName(st.folder || 'slides'), safeName(st.file)); if (!fs.existsSync(f)) throw new Error('no file ' + st.file); await p.locator(st.sel || 'input[type=file]').first().setInputFiles(f, { timeout: 15000 }); await p.waitForTimeout(3000); log.push('upload ' + st.file); }
+      else if (d === 'otp_gmail') {
+        const r = await otpFromGmail(c, st, t0); await p.bringToFront().catch(() => {}); otpInfo.push(r.info);
+        if (!r.code) throw new Error('otp not found: ' + (r.info.parse || '?'));
+        if (st.fill === false) log.push('otp found (len ' + r.code.length + ', not typed)');
+        else { const loc = st.sel ? p.locator(st.sel).first() : (st.label ? p.getByLabel(String(st.label)).first() : null);
+          if (loc) await loc.fill(r.code, { timeout: 10000 }); else await p.keyboard.type(r.code, { delay: 60 });
+          await p.waitForTimeout(st.ms || 1000); log.push('otp typed (len ' + r.code.length + ')'); }
+      }
       else log.push('unknown step ' + d);
     } catch (e) { log.push('ERR ' + d + ': ' + String(e.message || e).slice(0, 160)); if (st.stopOnError !== false) break; }
   }
   const page = await p.evaluate(() => ({ title: document.title, url: location.href, text: ((document.querySelector('main') || document.body).innerText || '').replace(/\n{3,}/g, '\n\n').slice(0, 12000) })).catch(() => ({}));
-  const out = Object.assign({ ok: !log.some(x => /^(ERR|REFUSED)/.test(x)), log }, page);
+  const out = Object.assign({ ok: !log.some(x => /^(ERR|REFUSED)/.test(x)), log }, page); if (otpInfo.length) out.otp = otpInfo;
   if (j.shot) out.shot = await shot(p);
   return out;
 }
@@ -569,7 +627,10 @@ http.createServer((req, res) => {
   if (req.method === 'GET' && u.pathname === '/asset/login') return job(res, async () => { const U = UPLOAD[q.site]; if (!U) throw Object.assign(new Error('unknown site'), { code: 400 }); const p = await getSite(); await p.bringToFront(); await p.goto(U.url, { timeout: 45000 }); return { ok: true, site: q.site, msg: 'Log in inside the Chrome window on the VPS desktop (one time).' }; });
   if (req.method === 'POST' && u.pathname === '/image') return readBody(req, (j) => job(res, () => imageGen(j)));
   if (req.method === 'GET' && u.pathname === '/asset/get') { try { return send(res, 200, assetGet(q)); } catch (e) { return send(res, e.code || 500, { ok: false, error: String(e.message || e) }); } }
-  if (req.method === 'POST' && u.pathname === '/browser/act') return readBody(req, (j) => job(res, () => browserAct(j)));
+  if (req.method === 'GET' && u.pathname === '/browser/lock') { const L = leaseLive(); return send(res, 200, { ok: true, held: !!L, holder: L ? L.owner : null, expiresInMs: L ? L.expiresAt - Date.now() : 0 }); }
+  if (req.method === 'POST' && u.pathname === '/browser/lock') return readBody(req, async (j) => { let r = leaseTake(j.owner, j.ttlMs); const end = Date.now() + Math.min(Number(j.waitMs) || 0, 120000); while (!r.ok && r.busy && Date.now() < end) { await new Promise(x => setTimeout(x, 2000)); r = leaseTake(j.owner, j.ttlMs); } send(res, r.ok ? 200 : (r.busy ? 423 : 400), r); });
+  if (req.method === 'POST' && u.pathname === '/browser/unlock') return readBody(req, (j) => { const L = leaseLive(); if (L && L.owner === String(j.owner || '')) lease = null; send(res, 200, { ok: true, released: !!L && !leaseLive(), holder: leaseLive() ? lease.owner : null }); });
+  if (req.method === 'POST' && u.pathname === '/browser/act') return readBody(req, async (j) => { const L = await leaseWait(j.owner, j.waitMs); if (L) return send(res, 423, { ok: false, error: 'browser_busy', holder: L.owner, expiresInMs: L.expiresAt - Date.now() }); job(res, () => browserAct(j)); });
   if (req.method === 'POST' && u.pathname === '/admin/selfupdate') return readBody(req, (j) => job(res, () => selfUpdate(j)));
   if (req.method === 'POST' && u.pathname === '/web/read') return readBody(req, (j) => job(res, () => webRead(j)));
   if (req.method === 'POST' && u.pathname === '/slides') return readBody(req, (j) => job(res, async () => SL.renderSlides(await context(), ASSET_DIR, j)));
