@@ -1,0 +1,19 @@
+{
+  "library": "C:\\\\render\\\\music\\\\library",
+  "policy": "YouTube Audio Library only. Licence must not require attribution (the standard YouTube Audio Library licence, confirmed in YouTube Studio). No Pixabay, no CC0-from-elsewhere, no CC-BY, no CC-BY-NC. Do not claim free-forever unless the Studio terms say so. Off-YouTube use is not covered.",
+  "tracks": [
+    {
+      "file": "toys_are_us.mp3",
+      "title": "Toys Are Us",
+      "artist": "Blue Deer Studio",
+      "source": "YouTube Audio Library",
+      "page": "https://studio.youtube.com/channel/CHANNEL_ID/music",
+      "studio_link": "https://studio.youtube.com/channel/CHANNEL_ID/music",
+      "license": "YouTube Audio Library standard licence — no attribution required (confirm the exact wording shown in Studio at download time)",
+      "attribution": "none — licence does not require attribution",
+      "download_date": "2026-12-07",
+      "mood": "happy",
+      "bpm": null
+    }
+  ]
+}

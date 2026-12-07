@@ -91,7 +91,12 @@ def worker():
         json.dump({k: j.get(k) for k in ('id', 'line', 'topic', 'episode')}, open(os.path.join(d, '_job.json'), 'w'))
         env = dict(os.environ, KR_OUT=OUT, KR_JOB=safe(j['id']))
         if j['line'] == 'drawcute':
-            cmd = [PY, os.path.join(HERE, 'drawcute', 'make_lesson.py'), j['topic'], '--workers', '2', '--only', 'long,shorts,thumb'] + (['--next', j['next']] if j.get('next') else [])
+            spec = j.get('spec') or j
+            only = str(spec.get('only') or 'long,shorts,thumb')
+            allowed = {'long','shorts','thumb','stills','text','all'}
+            parts = [x.strip() for x in only.split(',') if x.strip() in allowed]
+            if not parts: parts = ['long','shorts','thumb']
+            cmd = [PY, os.path.join(HERE, 'drawcute', 'make_lesson.py'), j['topic'], '--workers', '2', '--only', ','.join(parts)] + (['--next', j['next']] if j.get('next') else [])
         else:
             cmd = [PY, os.path.join(HERE, 'sensory', 'render_episode.py'), json.dumps(j.get('spec') or {}), d]
             env['PYTHONIOENCODING'] = 'utf-8'
@@ -117,7 +122,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if p == '/health':
             ff = shutil.which(os.environ.get('FFMPEG', 'ffmpeg')) or (os.environ.get('FFMPEG') if os.path.exists(os.environ.get('FFMPEG', '')) else None)
             L = lines()
-            return self.send(200, {'ok': bool(L), 'ffmpeg': bool(ff), 'skia': _has('skia'), 'pil': _has('PIL'), 'python': sys.version.split()[0], 'lines': L, 'v': 3, 'assets': len(json.load(open(os.path.join(ASSETS, 'sensory', 'provenance.json'), encoding='utf-8'))) if os.path.exists(os.path.join(ASSETS, 'sensory', 'provenance.json')) else 0, 'music_tracks': len(json.load(open(os.path.join(MUSIC_LIB, 'manifest.json'), encoding='utf-8'))) if os.path.exists(os.path.join(MUSIC_LIB, 'manifest.json')) else 0, 'queue': Q.qsize(), 'busy': any(j['status'] == 'rendering' for j in JOBS.values())})
+            return self.send(200, {'ok': bool(L), 'ffmpeg': bool(ff), 'skia': _has('skia'), 'pil': _has('PIL'), 'python': sys.version.split()[0], 'lines': L, 'v': '3.1', 'assets': len(json.load(open(os.path.join(ASSETS, 'sensory', 'provenance.json'), encoding='utf-8'))) if os.path.exists(os.path.join(ASSETS, 'sensory', 'provenance.json')) else 0, 'music_tracks': len(json.load(open(os.path.join(MUSIC_LIB, 'manifest.json'), encoding='utf-8'))) if os.path.exists(os.path.join(MUSIC_LIB, 'manifest.json')) else 0, 'queue': Q.qsize(), 'busy': any(j['status'] == 'rendering' for j in JOBS.values())})
         m = re.match(r'^/job/([\w.-]+)$', p)
         if m: j = JOBS.get(m[1]); return self.send(200 if j else 404, dict(j, ok=j['status'] != 'error') if j else {'ok': False, 'error': 'no job'})
         if p == '/stock':
@@ -175,11 +180,20 @@ class H(http.server.BaseHTTPRequestHandler):
             try:
                 fn = safe(b.get('file')); 
                 if not fn.lower().endswith('.mp3'): return self.send(400, {'ok': False, 'error': 'mp3 file name required'})
-                if str(b.get('source', '')).lower() != 'youtube audio library': return self.send(400, {'ok': False, 'error': 'only YouTube Audio Library tracks'})
+                src = str(b.get('source', '')).lower().strip()
+                lic = str(b.get('license') or b.get('licence') or '')
+                if src != 'youtube audio library': return self.send(400, {'ok': False, 'error': 'only YouTube Audio Library tracks'})
+                needs_attr = ('creative commons' in lic.lower() or 'cc-by' in lic.lower() or 'attribution required' in lic.lower() or 'attribution needed' in lic.lower()) and 'no attribution' not in lic.lower() and 'does not require' not in lic.lower()
+                no_attr = ('no attribution' in lic.lower() or 'doesn\'t require attribution' in lic.lower() or 'does not require attribution' in lic.lower() or 'standard youtube' in lic.lower() or 'standard licence' in lic.lower() or 'standard license' in lic.lower())
+                if needs_attr or not no_attr: return self.send(400, {'ok': False, 'error': 'only YouTube Audio Library tracks whose licence does not require attribution (record the exact Studio licence text)'})
+                if not b.get('page') and not b.get('studio_link'): return self.send(400, {'ok': False, 'error': 'page or studio_link (Studio/Audio Library URL) required for the manifest'})
                 os.makedirs(MUSIC_LIB, exist_ok=True); open(os.path.join(MUSIC_LIB, fn), 'wb').write(_fetch(b))
                 mf = os.path.join(MUSIC_LIB, 'manifest.json'); L = [t for t in (json.load(open(mf, encoding='utf-8')) if os.path.exists(mf) else []) if t.get('file') != fn]
-                L.append({k: b.get(k) for k in ('file', 'title', 'artist', 'license', 'attribution', 'source', 'mood', 'bpm')}); L[-1]['file'] = fn; L[-1]['added'] = time.strftime('%Y-%m-%d')
-                json.dump(L, open(mf, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); return self.send(200, {'ok': True, 'tracks': len(L)})
+                rec = {k: b.get(k) for k in ('file', 'title', 'artist', 'license', 'licence', 'attribution', 'source', 'mood', 'bpm', 'page', 'studio_link', 'download_date')}
+                rec['file'] = fn; rec['source'] = 'YouTube Audio Library'; rec['added'] = time.strftime('%Y-%m-%d'); rec['download_date'] = rec.get('download_date') or rec['added']
+                rec['attribution'] = rec.get('attribution') or 'none — licence does not require attribution'
+                L.append({k: v for k, v in rec.items() if v})
+                json.dump(L, open(mf, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); return self.send(200, {'ok': True, 'tracks': len(L), 'file': fn})
             except Exception as e: return self.send(200, {'ok': False, 'error': str(e)[:300]})
         if p == '/cleanup':
             d = os.path.join(OUT, safe(b.get('id'))); f = os.path.join(d, safe(b.get('file'))); n = 0
