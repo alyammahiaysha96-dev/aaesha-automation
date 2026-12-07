@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.6.1';
+const VERSION = '2.6.2';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -579,7 +579,8 @@ async function browserAct(j) {
         const r = await p.evaluate((scope) => { const root = scope ? document.querySelector(scope) || document : document; const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
           const f = [...root.querySelectorAll('input, textarea, select, [contenteditable="true"]')].filter(e => e.type !== 'hidden').slice(0, 60).map(e => ({ tag: e.tagName.toLowerCase(), type: e.type || '', name: e.name || '', id: e.id || '', ph: (e.placeholder || '').slice(0, 60), ml: e.maxLength > 0 ? e.maxLength : null, vis: vis(e), form: e.form ? (e.form.id || e.form.action || '').slice(0, 80) : '' }));
           const btn = [...root.querySelectorAll('button, input[type=submit], a.btn, [role=button]')].filter(vis).slice(0, 40).map(e => ({ tag: e.tagName.toLowerCase(), type: e.type || '', text: (e.innerText || e.value || '').trim().slice(0, 40), id: e.id || '', cls: String(e.className || '').slice(0, 60) }));
-          return { fields: f, buttons: btn }; }, st.scope || '');
+          const rx = scope && /^\//.test(scope) ? null : null; const lk = [...document.querySelectorAll('a[href], [onclick]')].filter(vis).map(e => ({ text: (e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 50), href: (e.getAttribute('href') || '').slice(0, 160), tag: e.tagName.toLowerCase() })).filter(x => x.text || x.href).slice(0, 120);
+          return { fields: f, buttons: btn, links: lk }; }, st.scope || '');
         values.push({ name: 'inspect', ok: true, inspect: r }); log.push('inspect ' + r.fields.length + ' fields');
       }
       else if (d === 'clear') { await p.locator(st.sel).first().fill('', { timeout: 10000 }); log.push('clear ' + (st.name || st.sel)); }
