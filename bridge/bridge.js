@@ -8,10 +8,14 @@
 //            GET  /site/inbox?site=mostaql       -> {ok, loggedIn, threads:[{url, text, unread}]}
 //            POST /site/thread {url}             -> {ok, loggedIn, title, text}
 //            POST /site/send {url, text, dryRun} -> {ok, sent, verified, shot}
+// Slides:    POST /slides {id, slides:[{kind:cover|info, photoUrl, series, title|heading, kicker, sub, rows:[[label,value]], note, credit, focus:[x,y]}]} -> files in ASSET_DIR/slides
+//            POST /asset/put {folder,name,url,headers} streams a file to a presigned URL
 // Assets:    POST /asset/save {folder,name,b64}  GET /asset/list?folder=  POST /asset/upload {site:adobe|dreamstime|vecteezy|redbubble, folder, files[]}  GET /asset/login?site=
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const https = require('https');
+const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
 const VERSION = '2.0.0';
@@ -407,6 +411,18 @@ http.createServer((req, res) => {
   if (req.method === 'GET' && u.pathname === '/asset/list') { try { return send(res, 200, assetList(q.folder)); } catch (e) { return send(res, 500, { ok: false, error: String(e.message || e) }); } }
   if (req.method === 'POST' && u.pathname === '/asset/upload') return readBody(req, (j) => job(res, () => assetUpload(j)));
   if (req.method === 'GET' && u.pathname === '/asset/login') return job(res, async () => { const U = UPLOAD[q.site]; if (!U) throw Object.assign(new Error('unknown site'), { code: 400 }); const p = await getSite(); await p.bringToFront(); await p.goto(U.url, { timeout: 45000 }); return { ok: true, site: q.site, msg: 'Log in inside the Chrome window on the VPS desktop (one time).' }; });
+  if (req.method === 'POST' && u.pathname === '/slides') return readBody(req, (j) => job(res, async () => SL.renderSlides(await context(), ASSET_DIR, j)));
+  if (req.method === 'POST' && u.pathname === '/asset/put') return readBody(req, async (j) => {
+    try {
+      const f = path.join(ASSET_DIR, safeName(j.folder || 'slides'), safeName(j.name));
+      if (!fs.existsSync(f)) return send(res, 404, { ok: false, error: 'no file' });
+      if (!/^https:\/\//.test(String(j.url || ''))) return send(res, 400, { ok: false, error: 'https url required' });
+      const size = fs.statSync(f).size; const U = new URL(j.url);
+      const r = await new Promise((ok, bad) => { const rq = https.request({ method: j.method || 'PUT', hostname: U.hostname, path: U.pathname + U.search, headers: Object.assign({ 'Content-Length': size }, j.headers || {}) }, (x) => { let d = ''; x.on('data', c => d += c); x.on('end', () => ok({ status: x.statusCode, body: d.slice(0, 500) })); }); rq.on('error', bad); fs.createReadStream(f).pipe(rq); });
+      send(res, 200, Object.assign({ ok: r.status >= 200 && r.status < 300, size }, r));
+    } catch (e) { send(res, 500, { ok: false, error: String(e.message || e) }); }
+  });
+  if (req.method === 'POST' && u.pathname === '/asset/clean') return readBody(req, (j) => { let n = 0; try { const d = path.join(ASSET_DIR, safeName(j.folder || 'slides')); for (const f of fs.readdirSync(d)) if (j.prefix && f.startsWith(safeName(j.prefix))) { fs.unlinkSync(path.join(d, f)); n++; } } catch (e) {} send(res, 200, { ok: true, removed: n }); });
   send(res, 404, { ok: false, error: 'not found' });
 }).listen(PORT, '127.0.0.1', () => console.log('browser bridge ' + VERSION + ' on 127.0.0.1:' + PORT));
 
