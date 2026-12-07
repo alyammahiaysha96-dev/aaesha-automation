@@ -1,13 +1,14 @@
 # long-render: (1) low-bitrate 8-10 h still+audio on POST /long, (2) SceneLabs vertical 60s+ Ken Burns + burned English captions on POST /scenelabs.
-# Python stdlib only. 127.0.0.1:3946. Never touches n8n / 3939 / 3940 / 3941 / 3942 / 3944.
+# Python stdlib only (+ optional edge-tts for voiceover, run per job as a subprocess that exits). 127.0.0.1:3946. Never touches n8n / 3939 / 3940 / 3941 / 3942 / 3944.
 # See GET /health (lines includes "scenelabs") and the module docstring in VPS_RENDER_STACK.md.
-import json, os, re, sys, subprocess, threading, time, uuid, urllib.request, urllib.parse, http.server, socketserver, shutil, base64
+import json, os, re, sys, subprocess, threading, time, uuid, urllib.request, urllib.parse, http.server, socketserver, shutil, base64, wave, hashlib, importlib.util
 PORT = int(os.environ.get('LONG_PORT', os.environ.get('LR_LONG_PORT', '3946')))
 FFMPEG = os.environ.get('FFMPEG') or (r'C:\n8n\ffmpeg\bin\ffmpeg.exe' if os.path.isfile(r'C:\n8n\ffmpeg\bin\ffmpeg.exe') else 'ffmpeg')
 FFPROBE = os.environ.get('FFPROBE') or (r'C:\n8n\ffmpeg\bin\ffprobe.exe' if os.path.isfile(r'C:\n8n\ffmpeg\bin\ffprobe.exe') else 'ffprobe')
 WORK = os.environ.get('LONG_WORK', r'C:\render\tmp\long' if os.name == 'nt' else '/tmp/long-render')
 OUT = os.environ.get('LONG_OUT', r'C:\n8n\long-out' if os.name == 'nt' else '/tmp/long-out')
-VERSION = '1.1.1'
+VERSION = '1.2.0'
+MUSIC_LIB = os.environ.get('LONG_MUSIC') or os.environ.get('KR_MUSIC') or (r'C:\render\music\library' if os.name == 'nt' else '/tmp/long-music/library')
 for d in (WORK, OUT): os.makedirs(d, exist_ok=True)
 JOBS = {}; QUEUE = []; QCOND = threading.Condition()
 
@@ -149,6 +150,257 @@ def run_long(j, jd):
     if size > maxb: raise RuntimeError('still too big: %d bytes' % size)
     j.update(status='done', progress=1.0, bytes=size, file=out, duration_s=round(probe_dur(out), 1), abr_k=abr)
 
+
+# ---- v1.2.0: optional voiceover (edge-tts, free, per-job subprocess) + licensed library music with ducking ----
+# New OPTIONAL scenelabs job fields (jobs without any of them render byte-for-byte as before):
+#   voiceover_text  str            one narration starting at voiceover_start (default 0.3 s)
+#   voiceover_lines [str|{text,voice?,start?,rate?}]  one line per scene (line i starts with image i; never overlaps the previous line)
+#   voice           str            edge-tts voice, e.g. en-US-AriaNeural / ar-AE-FatimaNeural (default: Arabic text -> ar-AE-FatimaNeural, else en-US-AriaNeural)
+#   voice_rate      str            "+10%" / "-5%" (default +0%);  voice_required bool (default true: TTS failure fails the job; false = continue without voice)
+#   music           bool|str       true = auto-pick an ELIGIBLE library track, "track-id" (manifest id / file stem / title) = that track, false/absent = none
+#   music_volume    float 0..1     gain of the bed before ducking (default 0.30 with voice, 0.60 without)
+#   ducking         bool           lower the music under the voice (sidechain compressor, default true); duck_ratio float (default 10)
+#   music_platforms [str]          where the video will be posted (default ["tiktok","instagram","youtube"]); a track is used only if its licence allows ALL of them
+#   music_mood      str            optional substring filter on manifest "mood"
+#   audio_url|audio_path           (existing) with the new fields it is treated as a user-supplied music bed; voiceover_url|voiceover_path = ready-made voice
+# Music library = LONG_MUSIC (default C:\render\music\library, shared with kids-render) / manifest.json (list, or {"tracks":[...]}).
+DEFAULT_PLATFORMS = ['tiktok', 'instagram', 'youtube']
+VOICE_RE = re.compile(r'^[a-z]{2,3}-[A-Z]{2}(?:-[A-Za-z]+)?-\w+Neural$')
+RATE_RE = re.compile(r'^[+-]\d{1,3}%$')
+
+_AF = {}
+def audio_filters_ok():
+    if 'v' not in _AF:
+        try:
+            o = subprocess.run([FFMPEG, '-hide_banner', '-filters'], capture_output=True, text=True, timeout=20); t = o.stdout + o.stderr
+            _AF['v'] = all(re.search(r'\b%s\b' % f, t) for f in ('sidechaincompress', 'loudnorm', 'amix', 'alimiter'))
+        except Exception:
+            _AF['v'] = False
+    return _AF['v']
+
+def tts_available():
+    return importlib.util.find_spec('edge_tts') is not None
+
+def has_arabic(t):
+    return bool(re.search(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]', t or ''))
+
+def load_manifest():
+    mf = os.path.join(MUSIC_LIB, 'manifest.json')
+    if not os.path.isfile(mf): return []
+    try:
+        m = json.load(open(mf, encoding='utf-8'))
+    except Exception:
+        return []
+    if isinstance(m, dict): m = m.get('tracks') or []
+    return [t for t in m if isinstance(t, dict)] if isinstance(m, list) else []
+
+def track_ids(t):
+    f = str(t.get('file') or '')
+    return {x.lower() for x in (str(t.get('id') or ''), f, os.path.splitext(f)[0], str(t.get('title') or '')) if x}
+
+def track_platforms(t):
+    """Platforms the track's licence is recorded to cover. Conservative: nothing is inferred except
+    explicit fields, CC0/public domain, or a no-attribution YouTube Audio Library licence (YouTube ONLY)."""
+    lic = (str(t.get('license') or '') + ' ' + str(t.get('licence') or '')).lower()
+    if 'attribution' in lic and not re.search(r'no attribution|not require|does not need|without attribution', lic) and not t.get('allow_attribution_free'):
+        if re.search(r'attribution (required|needed)|cc-by|creative commons', lic): return set(), 'licence requires attribution'
+    if re.search(r'\bnc\b|non-?commercial|\bnd\b|no-?derivs', lic): return set(), 'licence is non-commercial / no-derivatives'
+    ap = t.get('allowed_platforms')
+    if isinstance(ap, list) and ap: return {str(x).lower() for x in ap}, None
+    if t.get('offplatform_ok') is True: return set(DEFAULT_PLATFORMS), None
+    if re.search(r'\bcc0\b|public domain', lic): return set(DEFAULT_PLATFORMS), None
+    if str(t.get('source') or '').lower() == 'youtube audio library': return {'youtube'}, 'YouTube Audio Library licence covers YouTube only'
+    return set(), 'no recorded permission for TikTok/Instagram (add allowed_platforms or offplatform_ok to the manifest entry)'
+
+def eligible_tracks(platforms, mood=None):
+    ok, rejected = [], []
+    need = {str(p).lower() for p in (platforms or DEFAULT_PLATFORMS)}
+    for t in load_manifest():
+        f = str(t.get('file') or ''); p = os.path.join(MUSIC_LIB, f)
+        if not f or not os.path.isfile(p): rejected.append({'file': f, 'reason': 'file missing from library'}); continue
+        allowed, why = track_platforms(t)
+        if not need.issubset(allowed): rejected.append({'file': f, 'title': t.get('title'), 'reason': why or 'licence does not cover %s' % ','.join(sorted(need - allowed))}); continue
+        if mood and t.get('mood') and str(mood).lower() not in str(t['mood']).lower(): rejected.append({'file': f, 'reason': 'mood mismatch'}); continue
+        ok.append(dict(t, path=p))
+    return ok, rejected
+
+def wants_new_audio(j):
+    return bool(j.get('voiceover_text') or j.get('voiceover_lines') or j.get('music') not in (None, False, '', 0))
+
+def tts_synth(text, voice, rate, dst, work):
+    """edge-tts CLI as a short-lived subprocess (no always-on process). Falls back to Piper only if PIPER_EXE + PIPER_MODEL exist."""
+    tf = os.path.join(work, 'tts_%s.txt' % hashlib.md5(('%s|%s' % (voice, text)).encode('utf-8')).hexdigest()[:10])
+    open(tf, 'w', encoding='utf-8').write(text)
+    cmd = [sys.executable, '-m', 'edge_tts', '--voice', voice, '--file', tf, '--write-media', dst, '--no-progress']
+    if rate and rate != '+0%': cmd.append('--rate=%s' % rate)
+    last = ''
+    for attempt in range(3):
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=150)
+            if r.returncode == 0 and os.path.isfile(dst) and os.path.getsize(dst) > 800: return 'edge-tts'
+            last = (r.stderr or r.stdout or '')[-300:]
+        except Exception as e:
+            last = str(e)[:300]
+        time.sleep(2 + attempt * 3)
+    pe, pm = os.environ.get('PIPER_EXE'), os.environ.get('PIPER_MODEL')
+    if pe and pm and os.path.isfile(pe) and os.path.isfile(pm) and not has_arabic(text):
+        try:
+            wav = dst + '.piper.wav'
+            r = subprocess.run([pe, '--model', pm, '--output_file', wav], input=text, capture_output=True, text=True, timeout=150)
+            if r.returncode == 0 and os.path.isfile(wav): shutil.move(wav, dst); return 'piper'
+        except Exception as e:
+            last += ' | piper: %s' % str(e)[:150]
+    raise RuntimeError('TTS failed (%s): %s' % (voice, last))
+
+def to_wav(src, dst):
+    run_ff(['-i', src, '-ac', '1', '-ar', '44100', '-c:a', 'pcm_s16le', dst])
+    return dst
+
+def wav_frames(p):
+    with wave.open(p, 'rb') as w: return w.readframes(w.getnframes()), w.getnframes()
+
+def build_voice_track(j, jd, T, scene_starts):
+    """Returns (wav_path, info). Lines are synthesised one by one, laid on a silent timeline of exactly T seconds (16-bit mono 44.1 kHz)."""
+    default_voice = j.get('voice')
+    rate = str(j.get('voice_rate') or '+0%')
+    if not RATE_RE.match(rate): raise ValueError('voice_rate must look like +10%% or -5%%, got %r' % rate)
+    lines = []
+    if j.get('voiceover_lines'):
+        for i, it in enumerate(j['voiceover_lines']):
+            d = it if isinstance(it, dict) else {'text': it}
+            tx = str(d.get('text') or '').strip()
+            if not tx: continue
+            st = d.get('start')
+            if st is None: st = (scene_starts[i] if i < len(scene_starts) else (lines[-1]['start'] if lines else 0.0)) + 0.25
+            lines.append({'text': tx[:600], 'voice': d.get('voice') or default_voice, 'rate': d.get('rate') or rate, 'start': float(st)})
+    if j.get('voiceover_text'):
+        lines.append({'text': str(j['voiceover_text']).strip()[:3000], 'voice': default_voice, 'rate': rate, 'start': float(j.get('voiceover_start', 0.3))})
+    if not lines: return None, None
+    if sum(len(l['text']) for l in lines) > 4000: raise ValueError('voiceover text too long (max 4000 characters)')
+    SR = 44100; segs = []; engines = set(); voices = set(); cursor = 0.0
+    for i, l in enumerate(lines):
+        v = l['voice'] or ('ar-AE-FatimaNeural' if has_arabic(l['text']) else 'en-US-AriaNeural')
+        if not VOICE_RE.match(str(v)): raise ValueError('bad voice name %r (use e.g. en-US-AriaNeural, ar-AE-FatimaNeural)' % v)
+        mp3 = os.path.join(jd, 'vo_%02d.mp3' % i); engines.add(tts_synth(l['text'], v, l['rate'], mp3, jd)); voices.add(v)
+        wv = to_wav(mp3, os.path.join(jd, 'vo_%02d.wav' % i)); data, n = wav_frames(wv)
+        start = max(l['start'], cursor + 0.25 if i else l['start'])
+        segs.append((start, data, n / float(SR))); cursor = start + n / float(SR)
+    total = segs[-1][0] + segs[-1][2]; note = None
+    buf = bytearray(b'\x00\x00' * int(SR * T))
+    for start, data, dur in segs:
+        off = int(start * SR) * 2
+        end = min(len(buf), off + len(data))
+        if off < len(buf): buf[off:end] = data[:end - off]
+    raw = os.path.join(jd, 'voice_raw.wav')
+    with wave.open(raw, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(bytes(buf))
+    if total > T - 0.3:
+        # too long for the video: lay the lines on a longer timeline, then speed the whole track up (max x1.30) and trim with a short fade
+        long_buf = bytearray(b'\x00\x00' * int(SR * (total + 1)))
+        for start, data, dur in segs:
+            off = int(start * SR) * 2; long_buf[off:off + len(data)] = data
+        lraw = os.path.join(jd, 'voice_long.wav')
+        with wave.open(lraw, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(bytes(long_buf))
+        tempo = min(1.30, max(1.0, (total + 0.3) / max(T - 0.5, 1.0)))
+        out = os.path.join(jd, 'voice.wav')
+        run_ff(['-i', lraw, '-af', 'atempo=%.4f,afade=t=out:st=%.2f:d=0.4' % (tempo, max(0, T - 0.6)), '-t', str(T), '-ac', '1', '-ar', str(SR), '-c:a', 'pcm_s16le', out])
+        note = 'voice %.1fs longer than the %ds video: sped up x%.2f%s' % (total, T, tempo, ' and trimmed at the end' if total / tempo > T - 0.3 else '')
+        raw = out
+    return raw, {'voices': sorted(voices), 'engine': sorted(engines), 'lines': len(lines), 'voice_seconds': round(total, 1), 'note': note}
+
+def pick_music(j, T):
+    """Returns (track|None, info). Never raises: no permitted track -> (None, reason)."""
+    m = j.get('music'); platforms = j.get('music_platforms') or DEFAULT_PLATFORMS
+    if isinstance(platforms, str): platforms = [p.strip() for p in platforms.split(',') if p.strip()]
+    ok, rejected = eligible_tracks(platforms, j.get('music_mood'))
+    info = {'platforms': [str(p).lower() for p in platforms], 'library': MUSIC_LIB, 'eligible': len(ok), 'rejected': rejected[:30]}
+    if isinstance(m, str) and m.strip().lower() not in ('true', '1', 'yes', 'auto'):
+        want = m.strip().lower(); hit = [t for t in ok if want in track_ids(t)]
+        if not hit:
+            info['reason'] = 'requested track %r not found among permitted tracks' % m; return None, info
+        return hit[0], info
+    if not ok:
+        info['reason'] = 'no library track has a recorded licence covering %s' % ','.join(info['platforms']); return None, info
+    k = int(hashlib.md5(str(j.get('music_seed') or j.get('id')).encode()).hexdigest(), 16) % len(ok)
+    return ok[k], info
+
+def write_music_json(j, track, info, voice_info, mixed):
+    rec = {'job': j['id'], 'created': time.strftime('%Y-%m-%d %H:%M:%S'), 'music_used': bool(track and mixed), 'voice': voice_info,
+           'music_platforms': info.get('platforms') if info else None, 'library': MUSIC_LIB}
+    if track:
+        rec['track'] = {k: track.get(k) for k in ('file', 'title', 'artist', 'source', 'page', 'link', 'studio_link', 'license', 'licence', 'attribution', 'allowed_platforms', 'offplatform_ok', 'download_date', 'mood') if track.get(k) is not None}
+    elif info:
+        rec['track'] = None; rec['reason'] = info.get('reason')
+    if info: rec['eligible_tracks'] = info.get('eligible'); rec['rejected_tracks'] = info.get('rejected')
+    p = os.path.join(OUT, j['id'] + '_music.json')
+    json.dump(rec, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return p
+
+def mix_scenelabs_audio(j, jd, T, scene_starts, out_m4a):
+    """New audio path (only when voiceover_*/music fields are present). Returns summary dict."""
+    notes = []; voice_wav = None; voice_info = None
+    vo_src = j.get('voiceover_url') or j.get('voiceover_path')
+    if vo_src and not (j.get('voiceover_text') or j.get('voiceover_lines')):
+        voice_wav = fetch(vo_src, os.path.join(jd, 'voice_in' + (os.path.splitext(urllib.parse.urlparse(vo_src).path)[1] or '.mp3')))
+        voice_info = {'source': 'supplied', 'engine': None}
+    else:
+        try:
+            voice_wav, voice_info = build_voice_track(j, jd, T, scene_starts)
+        except Exception as e:
+            if j.get('voice_required', True) is False or str(j.get('voice_required')).lower() == 'false':
+                notes.append('voice skipped: %s' % str(e)[:200]); voice_wav = None; voice_info = {'error': str(e)[:200]}
+            else:
+                raise
+    if voice_info and voice_info.get('note'): notes.append(voice_info['note'])
+    track = None; minfo = None; bed = None
+    ud = j.get('audio_url') or j.get('audio_path')
+    want_music = j.get('music') not in (None, False, '', 0) and str(j.get('music')).lower() not in ('false', '0', 'no', 'none')
+    if ud:
+        bed = fetch(ud, os.path.join(jd, 'bed' + (os.path.splitext(urllib.parse.urlparse(ud).path)[1] or '.mp3')))
+        track = {'file': os.path.basename(str(ud).split('?')[0]), 'source': 'job-supplied audio_url/audio_path', 'license': 'caller responsible'}
+        minfo = {'platforms': None, 'eligible': None, 'rejected': []}
+    elif want_music:
+        track, minfo = pick_music(j, T)
+        if track: bed = track['path']
+        else: notes.append('music requested but not used: %s' % minfo.get('reason'))
+    mv = j.get('music_volume')
+    mv = float(mv) if mv not in (None, '') else (0.30 if voice_wav else 0.60)
+    mv = max(0.0, min(1.0, mv))
+    duck = j.get('ducking', True); duck = not (duck is False or str(duck).lower() in ('false', '0', 'no'))
+    ratio = max(2.0, min(20.0, float(j.get('duck_ratio', 10))))
+    args = []; fg = []; idx = 0; mi = vi = None
+    if bed:
+        args += ['-stream_loop', '-1', '-i', bed]; mi = idx; idx += 1
+    if voice_wav:
+        args += ['-i', voice_wav]; vi = idx; idx += 1
+    if mi is None and vi is None:
+        run_ff(['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-t', str(T), '-c:a', 'aac', '-b:a', '64k', out_m4a])
+        mixed = False
+    else:
+        norm = 'aresample=44100,aformat=channel_layouts=stereo'
+        if mi is not None:
+            fg.append('[%d:a]%s,volume=%.3f,afade=t=in:d=1.5,afade=t=out:st=%.2f:d=2[m]' % (mi, norm, mv, max(0, T - 2)))
+        if vi is not None:
+            if mi is not None and duck:
+                fg.append('[%d:a]%s,asplit=2[v][sc]' % (vi, norm))
+                fg.append('[m][sc]sidechaincompress=threshold=0.015:ratio=%g:attack=15:release=400:makeup=1[d]' % ratio)
+                fg.append('[d][v]amix=inputs=2:duration=longest:dropout_transition=0,volume=2[mx]')
+            elif mi is not None:
+                fg.append('[%d:a]%s[v]' % (vi, norm)); fg.append('[m][v]amix=inputs=2:duration=longest:dropout_transition=0,volume=2[mx]')
+            else:
+                fg.append('[%d:a]%s[mx]' % (vi, norm))
+        else:
+            fg.append('[m]anull[mx]')
+        fg.append('[mx]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100,alimiter=limit=0.95[a]')
+        run_ff(args + ['-filter_complex', ';'.join(fg), '-map', '[a]', '-t', str(T), '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-ar', '44100', out_m4a])
+        mixed = True
+    mixed_music = bool(bed)
+    mj = write_music_json(j, track, minfo, voice_info, mixed_music)
+    j['music_json'] = mj
+    j['audio'] = {'voice': bool(voice_wav), 'voice_info': voice_info, 'music': bool(bed), 'music_track': (track or {}).get('file') if bed else None,
+                  'music_title': (track or {}).get('title') if bed else None, 'ducking': bool(bed and voice_wav and duck), 'music_volume': mv if bed else None, 'notes': notes}
+    if notes: j['note'] = '; '.join(notes)
+    return j['audio']
+
 # ---- SceneLabs: vertical 60s+ Ken Burns + burned English captions ----
 MOTIONS = [
     ("min(1+0.0012*on,{z})", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),          # zoom in, centre
@@ -257,8 +509,10 @@ def encode_scenelabs(j, jd, out):
     # stretch/shrink so the sum is exactly T
     segs = []
     acc = 0.0
+    scene_starts = []
     for i, img in enumerate(imgs):
         dur = T - acc if i == n - 1 else each
+        scene_starts.append(acc)
         acc += dur
         frames = max(int(round(dur * fps)), 2)
         z, x, y = zoompan_expr(i, frames)
@@ -277,7 +531,9 @@ def encode_scenelabs(j, jd, out):
     open(lst, 'w').write(''.join("file '%s'\n" % s.replace('\\', '/').replace("'", "'\\''") for s in segs))
     silent = os.path.join(jd, 'silent.m4a')
     audio_src = j.get('audio_url') or j.get('audio_path') or j.get('voiceover_url') or j.get('voiceover_path')
-    if audio_src:
+    if wants_new_audio(j):
+        mix_scenelabs_audio(j, jd, T, scene_starts, silent)       # v1.2.0: voiceover + library music (+ ducking); legacy jobs skip this branch
+    elif audio_src:
         ap = fetch(audio_src, os.path.join(jd, 'audio' + (os.path.splitext(urllib.parse.urlparse(audio_src).path)[1] or '.mp3')))
         run_ff(['-stream_loop', '-1', '-i', ap, '-t', str(T), '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-ar', '44100', silent])
     else:
@@ -362,7 +618,12 @@ class H(http.server.BaseHTTPRequestHandler):
             busy = any(x.get('status') == 'running' for x in JOBS.values())
             return self._send(200, {'ok': ffmpeg_ok(), 'ffmpeg': ffmpeg_ok(), 'ffmpeg_path': FFMPEG, 'libass': has_libass(),
                                     'jobs': len(JOBS), 'queue': len(QUEUE), 'version': VERSION,
-                                    'lines': ['long', 'scenelabs'], 'busy': busy})
+                                    'lines': ['long', 'scenelabs'], 'busy': busy,
+                                    'tts': tts_available(), 'audio_filters': audio_filters_ok(), 'tts_engine': 'edge-tts', 'music_library': MUSIC_LIB, 'music_tracks': len(load_manifest())})
+        if p == '/music':
+            plat = [x for x in (q.get('platforms') or ['tiktok,instagram,youtube'])[0].split(',') if x]
+            ok, rej = eligible_tracks(plat)
+            return self._send(200, {'ok': True, 'dir': MUSIC_LIB, 'platforms': plat, 'eligible': [{k: t.get(k) for k in ('file', 'title', 'artist', 'source', 'license', 'mood')} for t in ok], 'rejected': rej})
         m = re.match(r'^/job/([\w-]+)$', p)
         if m:
             j = JOBS.get(m.group(1)); return self._send(200 if j else 404, public_job(j) if j else {'ok': False, 'error': 'not found'})
@@ -371,9 +632,9 @@ class H(http.server.BaseHTTPRequestHandler):
             j = JOBS.get(m.group(1))
             if not j or j.get('status') != 'done': return self._send(404, {'ok': False, 'error': 'not ready'})
             kind = (q.get('kind') or q.get('file') or ['video'])[0]
-            f = j.get('cover') if kind == 'cover' else j.get('file')
+            f = j.get('cover') if kind == 'cover' else (j.get('music_json') if kind == 'music' else j.get('file'))
             if not f or not os.path.isfile(f): return self._send(404, {'ok': False, 'error': 'file missing'})
-            ctype = 'image/jpeg' if f.lower().endswith(('.jpg', '.jpeg', '.png')) else 'video/mp4'
+            ctype = 'application/json' if f.endswith('.json') else 'image/jpeg' if f.lower().endswith(('.jpg', '.jpeg', '.png')) else 'video/mp4'
             self.send_response(200); self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(os.path.getsize(f))); self.end_headers()
             with open(f, 'rb') as fh: shutil.copyfileobj(fh, self.wfile, 1024 * 1024)
             return
@@ -405,7 +666,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if p in ('/delete', '/cleanup'):
             j = JOBS.pop(b.get('id'), None)
             if j:
-                for k in ('file', 'cover'):
+                for k in ('file', 'cover', 'music_json'):
                     if j.get(k) and os.path.isfile(j[k]):
                         try: os.remove(j[k])
                         except Exception: pass
