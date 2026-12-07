@@ -1,0 +1,110 @@
+{
+ "version": "2026-12-07+2026-12-07b (mid-grey backdrop for clean cutouts: white gloves and eye sparkles stay)",
+ "source_look": "Episode 1 'Meet the Fruit Band!' stills (ep01/v3/stills/char_*.jpg): our own art; keep this exact house style in every world",
+ "style": "glossy 3D clay-toy cartoon character, Pixar-like soft studio render, smooth rounded shapes, big round glossy black eyes with a white star-shaped sparkle in each eye, small rosy pink cheeks, sweet gentle closed-mouth smile, white cartoon gloves, small colorful sneakers, full body standing, centered, front view, soft rim light, punchy saturated colors, clean simple background",
+ "cutout_bg": "isolated on a plain flat uniform medium grey (#8a8a8a) studio backdrop, no floor, no horizon, no cast shadow, nothing else in the image",
+ "world_style": "soft pastel 3D cartoon background plate for a toddler sensory video, wide 16:9 landscape, empty stage area in the lower middle with nothing on it, gentle lighting, smooth gradients, no characters, no people, no animals, no text, no logos",
+ "negative": "text, letters, words, logo, watermark, signature, frame, border, multiple characters, extra limbs, extra fingers, scary, angry, teeth, realistic human, photo, dark horror, weapon, blood, lipstick, makeup, eyelashes, high heels, dress, bikini, adult, sexy, nsfw",
+ "kids_rules": "child-safe only: no romance, no kissing, no makeup/glamour, no adult clothing, no scary faces, no weapons, no brands or trademarked characters",
+ "params": {
+  "model_primary": "@cf/black-forest-labs/flux-1-schnell",
+  "model_fallback": "Flux.1-Schnell fp8 (Compact) on AI Horde",
+  "steps": 4,
+  "width": 1024,
+  "height": 1024,
+  "world_width": 1344,
+  "world_height": 768
+ },
+ "characters": {
+  "berry": {
+   "name": "Berry Bop",
+   "role": "band leader",
+   "seed": 41001,
+   "desc": "a cute glossy red strawberry character with tiny golden-yellow seeds all over, a curly green leafy sprout on top and a small shiny gold crown, holding a wooden conductor's baton with a white tip in one gloved hand, pink and white sneakers"
+  },
+  "zippy": {
+   "name": "Zippy Zest",
+   "role": "trumpet",
+   "seed": 41002,
+   "desc": "a cute glossy round orange tangerine character with dimpled peel and one green leaf on top, holding a shiny golden trumpet with both gloved hands, teal sneakers"
+  },
+  "nana": {
+   "name": "Nana Noodle",
+   "role": "maracas",
+   "seed": 41003,
+   "desc": "a cute glossy tall curved yellow banana character with a brown stem tip, holding two colorful striped maracas up in gloved hands, purple and white sneakers"
+  },
+  "melo": {
+   "name": "Melo",
+   "role": "drum",
+   "seed": 41004,
+   "desc": "a cute glossy round watermelon character with a pink-red face area dotted with black seeds and a striped green rind body, a small green stem on top, a little toy drum with a colorful triangle pattern strapped in front, holding two drumsticks, yellow sneakers"
+  },
+  "draco": {
+   "name": "Draco",
+   "role": "xylophone",
+   "seed": 41005,
+   "desc": "a cute glossy dragon fruit character with bright pink skin and green-tipped pink leaf scales, a white face area with tiny black seeds, holding a small rainbow toy xylophone with a mallet, teal sneakers"
+  },
+  "pip": {
+   "name": "Pip",
+   "role": "tambourine",
+   "seed": 41006,
+   "desc": "a small cute glossy round violet-blue blueberry character with a little star-shaped crown on top, holding up a wooden tambourine in one gloved hand, orange sneakers"
+  }
+ },
+ "worlds": {
+  "orchard": {
+   "seed": 52001,
+   "desc": "lilac sky with soft puffy white clouds, floating pastel balloons and tiny stars, rolling bright green grassy hills with small white daisies"
+  },
+  "meadow farm": {
+   "seed": 52002,
+   "desc": "clear light-blue sky, soft clouds, rolling green meadow hills with daisies, a small red toy barn far away on the left, wooden fence"
+  },
+  "ocean": {
+   "seed": 52003,
+   "desc": "bright turquoise underwater scene, soft light rays from above, pastel coral, gentle bubbles, smooth sandy floor"
+  },
+  "space": {
+   "seed": 52004,
+   "desc": "soft violet and navy cartoon outer space, pastel planets with rings, twinkly stars, a smooth lilac moon surface floor"
+  },
+  "jungle": {
+   "seed": 52005,
+   "desc": "friendly bright green cartoon jungle, big round leaves, hanging vines, pastel flowers, soft sunlight, mossy clearing floor"
+  },
+  "candy shop": {
+   "seed": 52006,
+   "desc": "pastel pink candy land, lollipop trees, gumdrop hills, cotton-candy clouds, a smooth pink frosting floor"
+  },
+  "snowy hillside": {
+   "seed": 52007,
+   "desc": "soft blue winter sky, gentle falling snowflakes, snowy white hills, small round snowy pine trees, smooth snow floor"
+  },
+  "glacier": {
+   "seed": 52008,
+   "desc": "icy aqua glacier, pastel pink and mint aurora in the sky, sparkly smooth ice floor, rounded ice blocks"
+  },
+  "kitchen": {
+   "seed": 52009,
+   "desc": "warm cream cartoon toy kitchen, pastel cupboards, round copper pots, checkered countertop stage floor"
+  },
+  "cocoa bakery": {
+   "seed": 52010,
+   "desc": "cozy pastel cartoon bakery, shelves with cupcakes and cookies, warm peach light, smooth caramel floor"
+  },
+  "Christmas hall": {
+   "seed": 52011,
+   "desc": "cozy pastel cartoon hall with a softly glowing Christmas tree, gentle warm fairy lights, wrapped presents, snowy window, smooth wooden floor"
+  },
+  "donut shop": {
+   "seed": 52012,
+   "desc": "pastel pink cartoon donut shop, giant sprinkled donuts, cream counter, smooth checkered floor"
+  },
+  "firefly night": {
+   "seed": 52013,
+   "desc": "soft lavender-navy dusk sky, friendly glowing fireflies, round dark-teal hills, gentle crescent moon, smooth grassy floor"
+  }
+ }
+}
