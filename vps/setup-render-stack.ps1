@@ -1,4 +1,4 @@
-# Shared render + CPU-AI stack for the Hyonix VPS (Windows Server 2022, 4 GB RAM, no GPU).
+﻿# Shared render + CPU-AI stack for the Hyonix VPS (Windows Server 2022, 4 GB RAM, no GPU).
 # Idempotent: every step checks first and skips what exists. Writes C:\render\logs\setup_report.txt.
 # Run in an elevated PowerShell on the VPS:
 #   powershell -ExecutionPolicy Bypass -File C:\render\setup-render-stack.ps1            (core + ai, one tool at a time)
@@ -87,7 +87,9 @@ if ($Phase -in 'all', 'core') {
       if ($m -and (Get-File "https://imagemagick.org/archive/binaries/$m" "$R\dl\im.zip")) { Expand-Archive "$R\dl\im.zip" "$R\bin\imagemagick" -Force; Copy-Item (Get-ChildItem "$R\bin\imagemagick" -Recurse -Filter magick.exe | Select-Object -First 1).FullName "$R\bin\magick.exe" -ErrorAction SilentlyContinue } } catch { Say "ImageMagick optional - skipped: $_" } }
   # 7) tmp auto-cleanup (>24h) daily 04:00 as SYSTEM
   $cmd = "Get-ChildItem 'C:\render\tmp' -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { -not `$_.PSIsContainer -and `$_.LastWriteTime -lt (Get-Date).AddHours(-24) } | Remove-Item -Force -ErrorAction SilentlyContinue"
-  $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -Command `"$cmd`""
+  $cleanup = 'C:\render\tmp-cleanup.ps1'
+  Set-Content -Path $cleanup -Value $cmd -Encoding ASCII
+  $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -WindowStyle Hidden -File ' + $cleanup)
   Register-ScheduledTask -TaskName 'render-tmp-cleanup' -Action $act -Trigger (New-ScheduledTaskTrigger -Daily -At 4am) -User 'SYSTEM' -RunLevel Highest -Force | Out-Null
   Say 'scheduled task render-tmp-cleanup registered (daily 04:00, deletes C:\render\tmp files older than 24h)'
   # 8) node / pm2 verify (no restarts)
@@ -151,7 +153,7 @@ Write-Output "started on 127.0.0.1:$Port (stop with: Get-Process llama-server | 
   $env:U2NET_HOME = "$AI\models\u2net"; & $ps -c "from rembg import remove, new_session; s=new_session('u2netp'); open(r'$T\cut.png','wb').write(remove(open(r'$T\in.png','rb').read(), session=s)); print('rembg ok')" 2>&1 | Select-Object -Last 2 | ForEach-Object { Say "  $_" }
   & $ps -c "import cv2; sr=cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(r'$AI\models\FSRCNN_x2.pb'); sr.setModel('fsrcnn',2); o=sr.upsample(cv2.imread(r'$T\in.png')); print('upscale', o.shape)" 2>&1 | Select-Object -Last 2 | ForEach-Object { Say "  $_" }
   # 3-second Arabic render via the production path (libass/HarfBuzz) + Pillow raqm check
-  $ass = @"
+  $ass = @'
 [Script Info]
 ScriptType: v4.00+
 PlayResX: 1280
@@ -162,7 +164,7 @@ Style: Default,Amiri,72,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 Dialogue: 0,0:00:00.20,0:00:02.80,Default,,0,0,0,,بسم الله الرحمن الرحيم\NArabic text render test
-"@
+'@
   [IO.File]::WriteAllText("$T\t.ass", $ass, (New-Object Text.UTF8Encoding($false)))
   Push-Location $T
   & "$ffdir\ffmpeg.exe" -y -hide_banner -loglevel error -f lavfi -i "color=c=0x14213d:s=1280x720:d=3:r=25" -i "$T\ar.wav" -vf "subtitles=t.ass:fontsdir='C\:/render/fonts'" -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -shortest -t 3 "$T\test_ar.mp4" 2>&1 | Select-Object -Last 5 | ForEach-Object { Say "  ffmpeg: $_" }
@@ -171,4 +173,6 @@ Dialogue: 0,0:00:00.20,0:00:02.80,Default,,0,0,0,,بسم الله الرحمن �
   & $ps -c "from PIL import features; print('pillow raqm (Arabic shaping):', features.check('raqm'))" 2>&1 | Select-Object -Last 1 | ForEach-Object { Say "  $_" }
 }
 Say ("=== done. free disk $(FreeGB) GB, free RAM $(FreeMB) MB ===")
-Say ("pm2: " + ((pm2 jlist 2>$null | ConvertFrom-Json | ForEach-Object { "$($_.name)=$($_.pm2_env.status)" }) -join ', '))
+$pm2status = @()
+try { $pm2status = @(pm2 jlist 2>$null | ConvertFrom-Json | ForEach-Object { $_.name + '=' + $_.pm2_env.status }) } catch { }
+Say ('pm2: ' + ($pm2status -join ', '))

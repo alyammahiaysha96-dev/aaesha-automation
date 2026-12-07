@@ -1,4 +1,4 @@
-# Hyonix VPS one-shot bootstrap. Idempotent. Never stops n8n, claude-bridge (3940), or quran-render (3941).
+﻿# Hyonix VPS one-shot bootstrap. Idempotent. Never stops n8n, claude-bridge (3940), or quran-render (3941).
 # Restarts ONLY chatgpt-bridge (via update-bridge.ps1) and (re)starts kids-render / layla-render / long-render.
 # Run from an elevated PowerShell on the VPS:
 #   powershell -ep bypass -c "iwr https://raw.githubusercontent.com/alyammahiaysha96-dev/aaesha-automation/main/vps/bootstrap.ps1 -UseBasicParsing | iex"
@@ -80,7 +80,8 @@ try { $h = Invoke-RestMethod http://127.0.0.1:3946/health -TimeoutSec 20; $R.lon
 # confirm protected services still running
 $pm = @{}
 try { (pm2 jlist | ConvertFrom-Json) | ForEach-Object { $pm[$_.name] = $_.pm2_env.status } } catch {}
-Say ("pm2: " + (($pm.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ', '))
+$pm2status = @($pm.GetEnumerator() | ForEach-Object { $_.Key + '=' + $_.Value })
+Say ('pm2: ' + ($pm2status -join ', '))
 $summary = "BOOTSTRAP DONE core=$($R.core) ai=$($R.ai) kids=$($R.kids) layla=$($R.layla) bridge=$($R.bridge) stock=$($R.stock) long=$($R.long) disk=$(FreeGB)GB ram=$(FreeMB)MB n8n=$($pm['n8n']) claude=$($pm['claude-bridge']) quran=$($pm['quran-render'])"
 Say $summary
 Write-Host $summary
