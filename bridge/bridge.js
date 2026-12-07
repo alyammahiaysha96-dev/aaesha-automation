@@ -1,32 +1,57 @@
-// ChatGPT browser bridge for n8n. Listens ONLY on 127.0.0.1:3939.
-// POST /ask {prompt} -> {ok, engine:"chatgpt", text}
-// GET /health -> {ok, loggedIn}   GET /login -> opens the login page in the visible Chrome window
+// Browser bridge for n8n (v2, 2026-12-07). Listens ONLY on 127.0.0.1:3939. One Chrome profile (C:\n8n\chrome-profile).
+// ChatGPT:   POST /ask {prompt, timeoutMs?} -> {ok, engine:"chatgpt", text, via}
+//            GET /health -> {ok, loggedIn, url, version}   GET /login -> opens ChatGPT login in the visible Chrome
+//            GET /debug[?shot=1][&tab=chat|site] -> last failure diagnostics (+ optional JPEG screenshot, base64)
+// Freelance sites (mostaql | khamsat | kafiil), read + send on her own logged-in session; nothing is sent unless /site/send is called:
+//            GET  /site/status?site=mostaql      -> {ok, loggedIn, cloudflare, url}
+//            GET  /site/login?site=mostaql       -> opens the site's login page in the visible Chrome (one-time login by Aaesha)
+//            GET  /site/inbox?site=mostaql       -> {ok, loggedIn, threads:[{url, text, unread}]}
+//            POST /site/thread {url}             -> {ok, loggedIn, title, text}
+//            POST /site/send {url, text, dryRun} -> {ok, sent, verified, shot}
+// Assets:    POST /asset/save {folder,name,b64}  GET /asset/list?folder=  POST /asset/upload {site:adobe|dreamstime|vecteezy|redbubble, folder, files[]}  GET /asset/login?site=
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const { chromium } = require('playwright');
 
+const VERSION = '2.0.0';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const ASK_TIMEOUT = 180000;
-const COMPOSER = '#prompt-textarea, [data-testid="prompt-textarea"], [contenteditable="true"], textarea[placeholder], [placeholder*="Ask"]';
+const DIAG_DIR = process.env.BRIDGE_DIAG || 'C:\\n8n\\bridge\\diag';
+const ASK_TIMEOUT = Number(process.env.BRIDGE_ASK_TIMEOUT || 105000);
+const TEMP_CHAT = process.env.BRIDGE_TEMP_CHAT !== '0';
+const COMPOSERS = ['#prompt-textarea', '[data-testid="prompt-textarea"]', 'div.ProseMirror[contenteditable="true"]', 'textarea[name="prompt-textarea"]', 'main [contenteditable="true"]', 'main textarea'];
+const SEND_BTNS = ['[data-testid="send-button"]:not([disabled])', '#composer-submit-button:not([disabled])', 'button[aria-label*="Send"]:not([disabled])', 'button[aria-label*="إرسال"]:not([disabled])'];
+const SITES = {
+  mostaql: { host: /(^|\.)mostaql\.com$/i, inbox: 'https://mostaql.com/messages', login: 'https://mostaql.com/login', thread: /mostaql\.com\/message\/\d+/i },
+  khamsat: { host: /(^|\.)khamsat\.com$/i, inbox: 'https://khamsat.com/messages', login: 'https://khamsat.com/login', thread: /khamsat\.com\/messages?\/[\w-]+/i },
+  kafiil: { host: /(^|\.)kafiil\.com$/i, inbox: 'https://kafiil.com/chat', login: 'https://kafiil.com/login', thread: /kafiil\.com\/chat\/[\w-]+/i },
+};
+try { fs.mkdirSync(DIAG_DIR, { recursive: true }); } catch {}
 
-let ctx = null, page = null, queue = Promise.resolve();
+let ctx = null, chatPage = null, sitePage = null, queue = Promise.resolve(), lastDiag = null;
 
-async function getPage() {
-  if (ctx) {
-    const pages = ctx.pages().filter(x => !x.isClosed());
-    const cg = pages.find(x => /chatgpt\.com/i.test(x.url()));
-    page = cg || pages[0] || null;
-    if (page) return page;
-  }
-  const fs = require('fs');
+async function context() {
+  if (ctx) return ctx;
   const opts = { headless: false, viewport: null, args: ['--disable-blink-features=AutomationControlled', '--start-maximized'] };
   if (fs.existsSync(CHROME)) opts.executablePath = CHROME;
   ctx = await chromium.launchPersistentContext(PROFILE, opts);
-  ctx.on('close', () => { ctx = null; page = null; });
-  const pages = ctx.pages();
-  page = pages.find(x => /chatgpt\.com/i.test(x.url())) || pages[0] || await ctx.newPage();
-  return page;
+  ctx.on('close', () => { ctx = null; chatPage = null; sitePage = null; });
+  return ctx;
+}
+async function getChat() {
+  const c = await context();
+  if (chatPage && !chatPage.isClosed()) return chatPage;
+  const pages = c.pages().filter(x => !x.isClosed());
+  chatPage = pages.find(x => /chatgpt\.com/i.test(x.url())) || pages.find(x => x !== sitePage && /^about:blank|^chrome:/.test(x.url())) || await c.newPage();
+  return chatPage;
+}
+async function getSite() {
+  const c = await context();
+  if (sitePage && !sitePage.isClosed()) return sitePage;
+  sitePage = await c.newPage();
+  return sitePage;
 }
 
 async function loggedIn(p) {
@@ -34,118 +59,355 @@ async function loggedIn(p) {
     await p.waitForFunction(() => {
       const loginBtn = document.querySelector('[data-testid="login-button"]');
       const loginText = [...document.querySelectorAll('button, a')].some(b => /^(log in|sign in|تسجيل الدخول)$/i.test((b.innerText || '').trim()));
-      const composer = document.querySelector('#prompt-textarea, [data-testid="prompt-textarea"], [contenteditable="true"], textarea, [placeholder*="Ask"]');
-      const app = document.body && (/New chat|دردشة جديدة/i.test(document.body.innerText) || !!document.querySelector('nav'));
-      return !loginBtn && !loginText && !!(composer || app);
+      const composer = document.querySelector('#prompt-textarea, [data-testid="prompt-textarea"], [contenteditable="true"], textarea');
+      return !loginBtn && !loginText && !!composer;
     }, { timeout: 20000 });
     return true;
-  } catch {
-    return false;
+  } catch { return false; }
+}
+
+async function dismissOverlays(p) {
+  try {
+    await p.keyboard.press('Escape').catch(() => {});
+    const labels = /^(stay logged out|maybe later|not now|dismiss|close|okay|ok|got it|no thanks|continue|ليس الآن|لاحقًا|لاحقاً|إغلاق|حسنًا|حسنا|فهمت|متابعة)$/i;
+    const btns = p.locator('div[role="dialog"] button, [data-testid="modal"] button');
+    const n = Math.min(await btns.count().catch(() => 0), 12);
+    for (let i = 0; i < n; i++) {
+      const b = btns.nth(i);
+      const t = ((await b.innerText().catch(() => '')) || '').trim();
+      if (labels.test(t) && await b.isVisible().catch(() => false)) { await b.click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(400); }
+    }
+  } catch {}
+}
+
+// Parse ChatGPT's SSE conversation stream (old full-message events and the newer delta/patch encoding).
+function parseSSE(body) {
+  const msgs = {}, order = []; let cur = null, lastP = null;
+  const setMsg = (m) => {
+    if (!m || !m.author) return;
+    const id = m.id || ('m' + order.length);
+    if (!msgs[id]) order.push(id);
+    const parts = m.content && Array.isArray(m.content.parts) ? m.content.parts.filter(x => typeof x === 'string').join('') : '';
+    msgs[id] = { role: m.author.role, ct: m.content && m.content.content_type, text: parts, ch: m.channel || m.recipient || '' };
+    cur = id;
+  };
+  const apply = (op) => {
+    if (!op || typeof op !== 'object') return;
+    if (op.o === 'patch' && Array.isArray(op.v)) { op.v.forEach(apply); return; }
+    const p = op.p !== undefined ? op.p : lastP;
+    if (op.p !== undefined) lastP = op.p;
+    if (op.v && typeof op.v === 'object' && !Array.isArray(op.v) && op.v.message) { setMsg(op.v.message); return; }
+    if (typeof op.v === 'string' && cur && msgs[cur] && /\/message\/content\/parts\/0$/.test(p || '')) {
+      const o = op.o || 'append';
+      if (o === 'append') msgs[cur].text += op.v; else if (o === 'replace' || o === 'add') msgs[cur].text = op.v;
+    }
+  };
+  for (const line of String(body || '').split(/\r?\n/)) {
+    if (!line.startsWith('data:')) continue;
+    const d = line.slice(5).trim();
+    if (!d || d === '[DONE]') continue;
+    let ev; try { ev = JSON.parse(d); } catch { continue; }
+    if (typeof ev === 'string') continue;
+    if (ev.message) setMsg(ev.message); else apply(ev);
   }
+  const a = order.map(id => msgs[id]).filter(m => m.role === 'assistant' && (!m.ct || m.ct === 'text') && m.text.trim());
+  return a.length ? a[a.length - 1].text.trim() : '';
 }
 
 async function uiState(p) {
   return p.evaluate(() => {
-    const assistSels = [
-      '[data-message-author-role="assistant"]',
-      '[data-message-author="assistant"]',
-      '[data-testid="assistant-message"]',
-      '[data-turn="assistant"]',
-      'article[data-turn="assistant"]',
-    ];
+    const sels = ['[data-message-author-role="assistant"]', '[data-turn="assistant"]', 'article[data-turn="assistant"]', '[data-testid="assistant-message"]'];
     let nodes = [];
-    for (const s of assistSels) {
-      nodes = Array.from(document.querySelectorAll(s));
-      if (nodes.length) break;
-    }
-    const txt = nodes.length ? (nodes[nodes.length - 1].innerText || '').trim() : '';
-    const generating = !!(
-      document.querySelector('[data-testid="stop-button"]') ||
-      document.querySelector('button[aria-label*="Stop"]') ||
-      document.querySelector('button[aria-label*="إيقاف"]')
-    );
-    const body = ((document.body && document.body.innerText) || '').replace(/\s+/g, ' ').slice(0, 400);
-    return { n: nodes.length, txt, generating, url: location.href, body };
+    for (const s of sels) { nodes = Array.from(document.querySelectorAll(s)); if (nodes.length) break; }
+    if (!nodes.length) nodes = Array.from(document.querySelectorAll('.markdown')); // last resort
+    const last = nodes.length ? nodes[nodes.length - 1] : null;
+    const txt = last ? ((last.querySelector('.markdown') || last).innerText || '').trim() : '';
+    const users = document.querySelectorAll('[data-message-author-role="user"], [data-turn="user"]').length;
+    const generating = !!(document.querySelector('[data-testid="stop-button"]') || document.querySelector('button[aria-label*="Stop"]') || document.querySelector('button[aria-label*="إيقاف"]'));
+    const turns = document.querySelectorAll('[data-testid^="conversation-turn-"]');
+    const lastTurn = turns.length ? turns[turns.length - 1] : (last && last.closest('article'));
+    const copied = !!(lastTurn && lastTurn.querySelector('[data-testid="copy-turn-action-button"], button[aria-label*="Copy"], button[aria-label*="نسخ"]'));
+    const comp = document.querySelector('#prompt-textarea, [data-testid="prompt-textarea"], main [contenteditable="true"], main textarea');
+    const compText = comp ? (comp.innerText || comp.value || '').trim() : null;
+    const body = ((document.body && document.body.innerText) || '').replace(/\s+/g, ' ');
+    const limit = /(you've reached|you have reached|usage cap|limit reached|try again later|لقد وصلت|وصلت إلى الحد)/i.test(body.slice(-3000));
+    return { n: nodes.length, users, txt, generating, copied, url: location.href, compText, limit, body: body.slice(0, 300), tail: body.slice(-300) };
   });
 }
 
-async function ask(prompt) {
-  const p = await getPage();
-  await p.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 45000 });
-  if (!(await loggedIn(p))) throw Object.assign(new Error('not_logged_in'), { code: 503 });
-  let before = 0;
-  try { before = (await uiState(p)).n; } catch (e) { console.log('uiState before', String(e.message || e)); }
-  let typed = false;
-  for (let i = 0; i < 4 && !typed; i++) {
-    try {
-      const box = p.locator(COMPOSER).first();
-      await box.waitFor({ state: 'visible', timeout: 15000 });
-      await p.waitForTimeout(800);
-      await box.click({ timeout: 10000 });
-      await p.keyboard.insertText(prompt);
-      typed = true;
-    } catch (e) { console.log('composer retry', i, String(e.message || e)); await p.waitForTimeout(1500); }
-  }
-  if (!typed) throw Object.assign(new Error('no_composer'), { code: 500 });
-  await p.waitForTimeout(400);
-  const sendBtn = p.locator('[data-testid="send-button"]').first();
-  if (await sendBtn.count()) await sendBtn.click(); else await p.keyboard.press('Enter');
-  const deadline = Date.now() + ASK_TIMEOUT;
-  let last = '', stable = 0, state = {};
-  while (Date.now() < deadline) {
-    try {
-      state = await uiState(p);
-      if (state.n > before && state.txt) {
-        if (state.txt === last && !state.generating) {
-          if (++stable >= 3) return state.txt;
-        } else stable = 0;
-        last = state.txt;
-      }
-    } catch (e) { console.log('ask poll', String(e.message || e)); }
-    await p.waitForTimeout(1000);
-  }
-  if (last.trim()) return last.trim();
-  console.log('ask timeout', JSON.stringify({ before, last, state }));
-  throw Object.assign(new Error('timeout'), { code: 504 });
+async function shot(p, file) {
+  try { const b = await p.screenshot({ type: 'jpeg', quality: 55 }); if (file) fs.writeFileSync(path.join(DIAG_DIR, file), b); return b.toString('base64'); } catch { return ''; }
 }
 
-function send(res, code, obj) {
-  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
-  res.end(JSON.stringify(obj));
+async function typeAndSend(p, prompt) {
+  let box = null;
+  for (let i = 0; i < 4 && !box; i++) {
+    for (const s of COMPOSERS) {
+      const l = p.locator(s).first();
+      if (await l.count().catch(() => 0) && await l.isVisible().catch(() => false)) { box = l; break; }
+    }
+    if (!box) { await dismissOverlays(p); await p.waitForTimeout(1500); }
+  }
+  if (!box) throw Object.assign(new Error('no_composer'), { code: 500 });
+  await box.click({ timeout: 10000 });
+  await p.keyboard.insertText(prompt);
+  await p.waitForTimeout(500);
+  let st = await uiState(p).catch(() => ({}));
+  if (!st.compText) { // insertText did not land (e.g. hidden textarea focused): try fill
+    try { await box.fill(prompt, { timeout: 8000 }); } catch {}
+    await p.waitForTimeout(400);
+  }
+  const before = await uiState(p).catch(() => ({ users: 0, n: 0 }));
+  let clicked = false;
+  for (let t = 0; t < 10 && !clicked; t++) {
+    for (const s of SEND_BTNS) {
+      const b = p.locator(s).first();
+      if (await b.count().catch(() => 0) && await b.isVisible().catch(() => false)) { await b.click({ timeout: 5000 }).catch(() => {}); clicked = true; break; }
+    }
+    if (!clicked) await p.waitForTimeout(500);
+  }
+  if (!clicked) await box.press('Enter').catch(() => p.keyboard.press('Enter'));
+  // confirm the message left the composer
+  for (let t = 0; t < 12; t++) {
+    await p.waitForTimeout(800);
+    const s2 = await uiState(p).catch(() => ({}));
+    if (s2.users > before.users || s2.generating || /\/c\//.test(s2.url || '') || (s2.compText === '' && before.compText)) return before;
+    if (t === 5) { await dismissOverlays(p); await box.press('Enter').catch(() => {}); }
+  }
+  return before; // unknown; the wait loop will decide
+}
+
+async function ask(prompt, timeoutMs) {
+  const p = await getChat();
+  const limitMs = Math.max(20000, Math.min(Number(timeoutMs) || ASK_TIMEOUT, 280000));
+  const url = TEMP_CHAT ? 'https://chatgpt.com/?temporary-chat=true' : 'https://chatgpt.com/';
+  await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  if (!(await loggedIn(p))) throw Object.assign(new Error('not_logged_in'), { code: 503 });
+  await dismissOverlays(p);
+  const cap = { done: false, text: '', err: '' };
+  const onResp = async (r) => {
+    try {
+      if (r.request().method() !== 'POST' || !/\/backend-api\/(f\/)?conversation(\?|$)/.test(r.url())) return;
+      const body = await r.text();
+      const t = parseSSE(body);
+      if (t) { cap.text = t; cap.done = true; } else cap.err = 'sse_empty:' + body.length;
+    } catch (e) { cap.err = String(e.message || e).slice(0, 200); }
+  };
+  p.on('response', onResp);
+  try {
+    const before = await typeAndSend(p, prompt);
+    const deadline = Date.now() + limitMs;
+    let last = '', stable = 0, st = {};
+    while (Date.now() < deadline) {
+      if (cap.done && cap.text) { await p.waitForTimeout(300); return { text: cap.text, via: 'network' }; }
+      try {
+        st = await uiState(p);
+        if (st.limit && !st.generating && !(st.n > (before.n || 0))) throw Object.assign(new Error('chatgpt_limit'), { code: 429 });
+        if (st.n > (before.n || 0) && st.txt) {
+          if (st.txt === last && !st.generating) { if (st.copied || ++stable >= 3) return { text: st.txt, via: 'dom' }; }
+          else stable = 0;
+          last = st.txt;
+        }
+      } catch (e) { if (e.code) throw e; }
+      await p.waitForTimeout(1000);
+    }
+    if (last.trim()) return { text: last.trim(), via: 'dom-partial' };
+    lastDiag = { at: new Date().toISOString(), what: 'ask_timeout', before, state: st, cap, shot: 'last_ask.jpg' };
+    await shot(p, 'last_ask.jpg');
+    throw Object.assign(new Error('timeout'), { code: 504, diag: lastDiag });
+  } finally { p.off('response', onResp); }
+}
+
+// ---------------- freelance sites ----------------
+function siteOf(name, url) {
+  if (name && SITES[name]) return [name, SITES[name]];
+  try { const h = new URL(url).hostname; for (const k in SITES) if (SITES[k].host.test(h)) return [k, SITES[k]]; } catch {}
+  return [null, null];
+}
+async function pageState(p) {
+  return p.evaluate(() => {
+    const t = document.title || '';
+    const cloudflare = /just a moment|attention required|cloudflare/i.test(t) || !!document.querySelector('#challenge-form, #cf-challenge-running, iframe[src*="challenges.cloudflare"]');
+    const pw = !!document.querySelector('input[type="password"]');
+    return { title: t, url: location.href, cloudflare, password: pw };
+  });
+}
+async function openSite(url) {
+  const p = await getSite();
+  await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await p.waitForTimeout(2500);
+  let s = await pageState(p);
+  if (s.cloudflare) { await p.waitForTimeout(8000); s = await pageState(p); }
+  const loggedIn = !s.password && !/\/(login|signin|sign-in|auth)\b/i.test(s.url);
+  return { p, s, loggedIn };
+}
+async function siteInbox(name) {
+  const [k, S] = siteOf(name);
+  if (!S) throw Object.assign(new Error('unknown site'), { code: 400 });
+  const { p, s, loggedIn } = await openSite(S.inbox);
+  if (!loggedIn || s.cloudflare) return { ok: true, site: k, loggedIn, cloudflare: s.cloudflare, url: s.url, threads: [] };
+  const threads = await p.evaluate((reSrc) => {
+    const re = new RegExp(reSrc, 'i'); const seen = {}; const out = [];
+    for (const a of document.querySelectorAll('a[href]')) {
+      const href = a.href; if (!re.test(href) || seen[href]) continue; seen[href] = 1;
+      const box = a.closest('li, tr, article, .message, [class*="message"], [class*="conversation"], [class*="item"]') || a;
+      const text = (box.innerText || a.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+      const cls = ((box.className || '') + ' ' + (a.className || '')).toString();
+      const unread = /unread|new|غير مقروء/i.test(cls) || !!box.querySelector('.badge, [class*="unread"], [class*="new"]');
+      out.push({ url: href, text, unread });
+      if (out.length >= 25) break;
+    }
+    return out;
+  }, S.thread.source);
+  return { ok: true, site: k, loggedIn: true, url: s.url, threads };
+}
+async function siteThread(url) {
+  const [k] = siteOf(null, url);
+  if (!k) throw Object.assign(new Error('url not allowed'), { code: 400 });
+  const { p, s, loggedIn } = await openSite(url);
+  if (!loggedIn || s.cloudflare) return { ok: true, site: k, loggedIn, cloudflare: s.cloudflare, url: s.url, text: '' };
+  const text = await p.evaluate(() => {
+    const root = document.querySelector('main, #main, .main-content, [role="main"]') || document.body;
+    return (root.innerText || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  });
+  return { ok: true, site: k, loggedIn: true, url: s.url, title: s.title, text: text.slice(-8000) };
+}
+async function siteSend(url, text, dryRun) {
+  const [k] = siteOf(null, url);
+  if (!k) throw Object.assign(new Error('url not allowed'), { code: 400 });
+  if (!text || String(text).trim().length < 2) throw Object.assign(new Error('text required'), { code: 400 });
+  const { p, s, loggedIn } = await openSite(url);
+  if (!loggedIn || s.cloudflare) return { ok: false, site: k, loggedIn, cloudflare: s.cloudflare, error: s.cloudflare ? 'cloudflare' : 'not_logged_in' };
+  // biggest visible textarea / contenteditable = reply box
+  const handle = await p.evaluateHandle(() => {
+    const els = [...document.querySelectorAll('textarea, [contenteditable="true"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 50 && r.height > 15 && getComputedStyle(e).visibility !== 'hidden'; });
+    els.sort((a, b) => (b.getBoundingClientRect().width * b.getBoundingClientRect().height) - (a.getBoundingClientRect().width * a.getBoundingClientRect().height));
+    return els[0] || null;
+  });
+  const box = handle.asElement();
+  if (!box) { await shot(p, 'site_nobox.jpg'); return { ok: false, site: k, error: 'no_reply_box', shot: await shot(p) }; }
+  await box.scrollIntoViewIfNeeded().catch(() => {});
+  const isTA = await box.evaluate(e => e.tagName === 'TEXTAREA');
+  if (isTA) await box.fill(String(text)); else { await box.click(); await p.keyboard.insertText(String(text)); }
+  const btn = await p.evaluateHandle((el) => {
+    const scope = el.closest('form') || el.parentElement.parentElement.parentElement || document;
+    const cands = [...scope.querySelectorAll('button, input[type="submit"]')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 5 && r.height > 5 && !b.disabled; });
+    const byText = cands.find(b => /(إرسال|ارسال|أرسل|ارسل|send|رد|submit)/i.test((b.innerText || b.value || b.getAttribute('aria-label') || '').trim()));
+    return byText || cands.find(b => b.type === 'submit') || null;
+  }, box);
+  const b = btn.asElement();
+  if (dryRun) { const sh = await shot(p); if (isTA) await box.fill(''); return { ok: true, site: k, dryRun: true, foundBox: true, foundButton: !!b, shot: sh }; }
+  if (!b) { const sh = await shot(p, 'site_nobtn.jpg'); return { ok: false, site: k, error: 'no_send_button', shot: sh }; }
+  await b.click({ timeout: 8000 });
+  await p.waitForTimeout(4000);
+  await p.reload({ waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+  await p.waitForTimeout(2500);
+  const probe = String(text).replace(/\s+/g, ' ').trim().slice(0, 40);
+  const verified = await p.evaluate((pr) => (document.body.innerText || '').replace(/\s+/g, ' ').includes(pr), probe);
+  const sh = await shot(p, 'site_sent.jpg');
+  return { ok: true, site: k, sent: true, verified, shot: sh };
+}
+
+
+// ---------------- stock / POD assets on the VPS (no dependency on the Grok box) ----------------
+const ASSET_DIR = process.env.BRIDGE_ASSETS || 'C:\\n8n\\assets';
+const UPLOAD = {
+  adobe: { url: 'https://contributor.stock.adobe.com/en/uploads', open: /^(upload|browse|رفع)$/i },
+  dreamstime: { url: 'https://www.dreamstime.com/upload', open: /^(upload|browse|select files)$/i },
+  vecteezy: { url: 'https://www.vecteezy.com/upload', open: /^(upload|browse|select files)$/i },
+  redbubble: { url: 'https://www.redbubble.com/portfolio/images/new', open: /^(upload|choose file)$/i },
+};
+const safeName = (n) => String(n || '').replace(/[^\w.\-]/g, '_').slice(0, 120);
+function assetSave(j) {
+  const dir = path.join(ASSET_DIR, safeName(j.folder || 'stock')); fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, safeName(j.name)); if (!j.b64) throw Object.assign(new Error('b64 required'), { code: 400 });
+  fs.writeFileSync(f, Buffer.from(String(j.b64), 'base64')); return { ok: true, file: f, bytes: fs.statSync(f).size };
+}
+function assetList(folder) {
+  const dir = path.join(ASSET_DIR, safeName(folder || 'stock')); if (!fs.existsSync(dir)) return { ok: true, files: [] };
+  return { ok: true, dir, files: fs.readdirSync(dir).map(n => ({ name: n, bytes: fs.statSync(path.join(dir, n)).size })) };
+}
+async function assetUpload(j) {
+  const U = UPLOAD[j.site]; if (!U) throw Object.assign(new Error('unknown site'), { code: 400 });
+  const dir = path.join(ASSET_DIR, safeName(j.folder || 'stock'));
+  const files = (j.files || []).map(n => path.join(dir, safeName(n))).filter(f => fs.existsSync(f));
+  if (!files.length) return { ok: false, error: 'no_files_on_vps' };
+  const { p, s, loggedIn } = await openSite(U.url);
+  if (!loggedIn || s.cloudflare) return { ok: false, site: j.site, loggedIn, cloudflare: s.cloudflare, error: s.cloudflare ? 'cloudflare' : 'not_logged_in', url: s.url };
+  let input = p.locator('input[type="file"]').first();
+  if (!(await input.count())) {
+    const btns = p.locator('button, a, [role="button"]'); const n = Math.min(await btns.count(), 60);
+    for (let i = 0; i < n; i++) { const b = btns.nth(i); const t = ((await b.innerText().catch(() => '')) || '').trim(); if (U.open.test(t) && await b.isVisible().catch(() => false)) { await b.click().catch(() => {}); await p.waitForTimeout(2000); break; } }
+    input = p.locator('input[type="file"]').first();
+  }
+  if (!(await input.count())) { const sh = await shot(p, 'upload_noinput.jpg'); return { ok: false, site: j.site, error: 'no_file_input', shot: sh }; }
+  if (j.dryRun) return { ok: true, site: j.site, dryRun: true, files: files.length, foundInput: true };
+  await input.setInputFiles(files);
+  const waitMs = Math.min(600000, 60000 + files.length * 45000); const t0 = Date.now();
+  // wait until the page stops showing upload progress (generic: no progressbar / "uploading" text) or the time budget ends
+  while (Date.now() - t0 < waitMs) {
+    await p.waitForTimeout(5000);
+    const busy = await p.evaluate(() => !!document.querySelector('[role="progressbar"], progress') || /uploading|جار(ي)? الرفع|in progress/i.test(document.body.innerText.slice(0, 20000)));
+    if (!busy && Date.now() - t0 > 20000) break;
+  }
+  const sh = await shot(p, 'upload_' + j.site + '.jpg');
+  return { ok: true, site: j.site, uploaded: files.length, note: 'files handed to the site uploader; titles/keywords/AI flag are set in the next step', shot: sh };
+}
+
+// ---------------- http ----------------
+function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
+function job(res, fn) {
+  queue = queue.then(async () => {
+    try { send(res, 200, await fn()); }
+    catch (e) { send(res, e.code || 500, { ok: false, error: String(e.message || e), diag: e.diag }); }
+  });
+}
+function readBody(req, cb) {
+  let body = ''; req.on('data', c => { body += c; if (body.length > 25000000) req.destroy(); });
+  req.on('end', () => { let j = {}; try { j = JSON.parse(body || '{}'); } catch {} cb(j); });
 }
 
 http.createServer((req, res) => {
-  if (req.method === 'GET' && req.url.startsWith('/health')) {
-    queue = queue.then(async () => {
-      try {
-        const p = await getPage();
-        if (!/chatgpt\.com/i.test(p.url())) await p.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 45000 });
-        send(res, 200, { ok: true, loggedIn: await loggedIn(p), url: p.url() });
-      } catch (e) { send(res, 500, { ok: false, error: String(e.message || e) }); }
-    });
-    return;
-  }
-  if (req.method === 'GET' && req.url.startsWith('/login')) {
-    queue = queue.then(async () => {
-      try { const p = await getPage(); await p.bringToFront(); await p.goto('https://chatgpt.com/auth/login', { timeout: 45000 });
-        send(res, 200, { ok: true, msg: 'Log in inside the Chrome window on the VPS desktop.' }); }
-      catch (e) { send(res, 500, { ok: false, error: String(e.message || e) }); }
-    });
-    return;
-  }
-  if (req.method === 'POST' && req.url.startsWith('/ask')) {
-    let body = '';
-    req.on('data', c => { body += c; if (body.length > 200000) req.destroy(); });
-    req.on('end', () => {
-      let prompt = '';
-      try { prompt = String(JSON.parse(body || '{}').prompt || ''); } catch {}
-      if (!prompt) return send(res, 400, { ok: false, error: 'prompt required' });
-      queue = queue.then(async () => {
-        try { send(res, 200, { ok: true, engine: 'chatgpt', text: await ask(prompt) }); }
-        catch (e) { send(res, e.code || 500, { ok: false, error: String(e.message || e) }); }
-      });
-    });
-    return;
-  }
+  const u = new URL(req.url, 'http://127.0.0.1');
+  const q = Object.fromEntries(u.searchParams);
+  if (req.method === 'GET' && u.pathname === '/health') return job(res, async () => {
+    const p = await getChat();
+    if (!/chatgpt\.com/i.test(p.url())) await p.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+    return { ok: true, version: VERSION, loggedIn: await loggedIn(p), url: p.url() };
+  });
+  if (req.method === 'GET' && u.pathname === '/login') return job(res, async () => {
+    const p = await getChat(); await p.bringToFront(); await p.goto('https://chatgpt.com/auth/login', { timeout: 45000 });
+    return { ok: true, msg: 'Log in inside the Chrome window on the VPS desktop.' };
+  });
+  if (req.method === 'GET' && u.pathname === '/debug') return job(res, async () => {
+    const p = q.tab === 'site' ? await getSite() : await getChat();
+    const out = { ok: true, version: VERSION, lastDiag, url: p.url() };
+    try { out.state = q.tab === 'site' ? await pageState(p) : await uiState(p); } catch (e) { out.stateError = String(e.message || e); }
+    if (q.shot) out.shot = await shot(p);
+    return out;
+  });
+  if (req.method === 'POST' && u.pathname === '/ask') return readBody(req, (j) => {
+    const prompt = String(j.prompt || '');
+    if (!prompt) return send(res, 400, { ok: false, error: 'prompt required' });
+    job(res, async () => { const r = await ask(prompt, j.timeoutMs); return { ok: true, engine: 'chatgpt', text: r.text, via: r.via }; });
+  });
+  if (req.method === 'GET' && u.pathname === '/site/status') return job(res, async () => {
+    const [k, S] = siteOf(q.site); if (!S) throw Object.assign(new Error('unknown site'), { code: 400 });
+    const { s, loggedIn } = await openSite(S.inbox); return { ok: true, site: k, loggedIn, cloudflare: s.cloudflare, url: s.url };
+  });
+  if (req.method === 'GET' && u.pathname === '/site/login') return job(res, async () => {
+    const [k, S] = siteOf(q.site); if (!S) throw Object.assign(new Error('unknown site'), { code: 400 });
+    const p = await getSite(); await p.bringToFront(); await p.goto(S.login, { timeout: 45000 });
+    return { ok: true, site: k, msg: 'Log in inside the Chrome window on the VPS desktop (one time).' };
+  });
+  if (req.method === 'GET' && u.pathname === '/site/inbox') return job(res, () => siteInbox(q.site));
+  if (req.method === 'POST' && u.pathname === '/site/thread') return readBody(req, (j) => job(res, () => siteThread(String(j.url || ''))));
+  if (req.method === 'POST' && u.pathname === '/site/send') return readBody(req, (j) => job(res, () => siteSend(String(j.url || ''), String(j.text || ''), !!j.dryRun)));
+  if (req.method === 'POST' && u.pathname === '/asset/save') return readBody(req, (j) => { try { send(res, 200, assetSave(j)); } catch (e) { send(res, e.code || 500, { ok: false, error: String(e.message || e) }); } });
+  if (req.method === 'GET' && u.pathname === '/asset/list') { try { return send(res, 200, assetList(q.folder)); } catch (e) { return send(res, 500, { ok: false, error: String(e.message || e) }); } }
+  if (req.method === 'POST' && u.pathname === '/asset/upload') return readBody(req, (j) => job(res, () => assetUpload(j)));
+  if (req.method === 'GET' && u.pathname === '/asset/login') return job(res, async () => { const U = UPLOAD[q.site]; if (!U) throw Object.assign(new Error('unknown site'), { code: 400 }); const p = await getSite(); await p.bringToFront(); await p.goto(U.url, { timeout: 45000 }); return { ok: true, site: q.site, msg: 'Log in inside the Chrome window on the VPS desktop (one time).' }; });
   send(res, 404, { ok: false, error: 'not found' });
-}).listen(PORT, '127.0.0.1', () => console.log('chatgpt-bridge on 127.0.0.1:' + PORT));
+}).listen(PORT, '127.0.0.1', () => console.log('browser bridge ' + VERSION + ' on 127.0.0.1:' + PORT));
+
+module.exports = { parseSSE };
