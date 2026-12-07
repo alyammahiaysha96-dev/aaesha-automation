@@ -2,10 +2,15 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), https = require('https');
 const { spawnSync } = require('child_process');
+const crypto = require('crypto');
 const R = require('./render.js'); const A = require('./ambience.js');
 const PORT = +process.env.QR_PORT || 3941, HOST = process.env.QR_HOST || '127.0.0.1', TOKEN = process.env.QR_TOKEN || '';
 const OUTD = process.env.QR_OUT || path.join(__dirname, 'out');
 const jobs = new Map(); const queue = []; let busy = false;
+// signed public links (for Instagram/Pinterest, which fetch media by URL): n8n proxies GET /webhook/media?id&kind&t -> /public/:id
+const SECRET_FILE = path.join(process.env.QR_JOBS || path.join(__dirname, 'jobs'), '.public_secret');
+function secret() { if (process.env.QR_PUBLIC_SECRET) return process.env.QR_PUBLIC_SECRET; try { return fs.readFileSync(SECRET_FILE, 'utf8').trim(); } catch (e) { fs.mkdirSync(path.dirname(SECRET_FILE), { recursive: true }); const k = crypto.randomBytes(24).toString('hex'); fs.writeFileSync(SECRET_FILE, k); return k; } }
+const sign = (id, kind, exp) => crypto.createHmac('sha256', secret()).update(`${id}|${kind || 'video'}|${exp}`).digest('hex').slice(0, 32);
 function send(res, code, obj) { const b = JSON.stringify(obj); res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(b); }
 function body(req) { return new Promise((ok) => { let d = ''; req.on('data', (c) => { d += c; if (d.length > 1e6) req.destroy(); }); req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch (e) { ok({}); } }); }); }
 async function pump() {
@@ -27,8 +32,15 @@ function putFile(f, url, headers, method) {
 }
 const server = http.createServer(async (req, res) => {
   try {
-    if (TOKEN && req.headers['x-qr-token'] !== TOKEN) return send(res, 401, { ok: false, error: 'unauthorized' });
     const u = new URL(req.url, 'http://x'); const p = u.pathname;
+    let pm;
+    if ((pm = p.match(/^\/public\/([\w.-]+)$/))) { // no x-qr-token: protected by an expiring HMAC instead
+      const kind = u.searchParams.get('kind') || 'video', exp = +u.searchParams.get('exp') || 0, t = u.searchParams.get('t') || '';
+      if (!exp || exp < Date.now() / 1000 || t.length !== 32 || !crypto.timingSafeEqual(Buffer.from(t), Buffer.from(sign(pm[1], kind, exp)))) return send(res, 403, { ok: false, error: 'bad or expired link' });
+      const f = fileFor(pm[1], kind); if (!f) return send(res, 404, { ok: false, error: 'no file' });
+      res.writeHead(200, { 'Content-Type': f.endsWith('.jpg') ? 'image/jpeg' : 'video/mp4', 'Content-Length': fs.statSync(f).size }); return fs.createReadStream(f).pipe(res);
+    }
+    if (TOKEN && req.headers['x-qr-token'] !== TOKEN) return send(res, 401, { ok: false, error: 'unauthorized' });
     if (p === '/health') {
       const v = spawnSync(process.env.FFMPEG || 'ffmpeg', ['-hide_banner', '-filters'], { encoding: 'utf8', windowsHide: true });
       const ok = v.status === 0;
@@ -57,6 +69,7 @@ const server = http.createServer(async (req, res) => {
       const f = fileFor(m[1], u.searchParams.get('kind')); if (!f) return send(res, 404, { ok: false, error: 'no file' });
       res.writeHead(200, { 'Content-Type': f.endsWith('.jpg') ? 'image/jpeg' : 'video/mp4', 'Content-Length': fs.statSync(f).size }); return fs.createReadStream(f).pipe(res);
     }
+    if (p === '/sign' && req.method === 'POST') { const b = await body(req); const id = String(b.id || '').replace(/[^\w.-]/g, '_'), kind = b.kind || 'video'; if (!fileFor(id, kind)) return send(res, 404, { ok: false, error: 'no file' }); const exp = Math.floor(Date.now() / 1000) + (+b.ttl || 6 * 3600); return send(res, 200, { ok: true, id, kind, exp, t: sign(id, kind, exp), query: `id=${id}&kind=${kind}&exp=${exp}&t=${sign(id, kind, exp)}` }); }
     if (p === '/put' && req.method === 'POST') { // stream a rendered file to a presigned upload URL (BulkPublish R2 / TikTok upload_url)
       const b = await body(req); const f = fileFor(String(b.id || ''), b.kind); if (!f) return send(res, 404, { ok: false, error: 'no file' });
       if (!/^https:\/\//.test(String(b.url || ''))) return send(res, 400, { ok: false, error: 'https url required' });
