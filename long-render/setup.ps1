@@ -19,4 +19,4 @@ $env:PYTHONIOENCODING = 'utf-8'
 pm2 delete long-render 2>$null | Out-Null
 pm2 start "$dir\server.py" --name long-render --interpreter "$py" --update-env
 pm2 save | Out-Null; Start-Sleep 4
-try { $h = Invoke-RestMethod http://127.0.0.1:3946/health -TimeoutSec 20; Write-Host "long-render ok=$($h.ok) ffmpeg=$($h.ffmpeg) version=$($h.version)" } catch { Write-Host "long-render not answering: $_" }
+try { $h = Invoke-RestMethod http://127.0.0.1:3946/health -TimeoutSec 20; Write-Host "long-render ok=$($h.ok) lines=$($h.lines -join ',') libass=$($h.libass) version=$($h.version)" } catch { Write-Host "long-render not answering: $_" }
