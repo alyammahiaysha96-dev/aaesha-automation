@@ -1,0 +1,4046 @@
+{
+ "generated": "2026-12-07",
+ "count": 35,
+ "avoid_recent": [
+  "Al Ain Oasis",
+  "Dubai free plans 7-13 Dec",
+  "Global Village weekday tickets",
+  "Dubai Metro/Nol",
+  "Dhayah Fort",
+  "Louvre Abu Dhabi free entry",
+  "Al Bidyah Mosque",
+  "fireworks",
+  "weekend roundup",
+  "Qasr Al Watan/Emirates Palace (post-03)",
+  "Sheikh Zayed Grand Mosque fee (post-05/09)"
+ ],
+ "rejected": [
+  {
+   "place": "Al Ain Palace Museum",
+   "why": "closed for renovation since Jul 2024"
+  },
+  {
+   "place": "Al Wathba Wetland Reserve",
+   "why": "closed for development"
+  },
+  {
+   "place": "Ed-Dur (UAQ)",
+   "why": "fenced, not open to public"
+  },
+  {
+   "place": "Tal Moreeb",
+   "why": "height conflicts; few free photos"
+  },
+  {
+   "place": "Umm Al Emarat Park",
+   "why": "no free photos found"
+  },
+  {
+   "place": "Jazirat Al Hamra",
+   "why": "only watermarked/cars photos on Commons"
+  },
+  {
+   "place": "Al Zorah",
+   "why": "no usable free photos"
+  },
+  {
+   "place": "Kite Beach",
+   "why": "only non-official sources"
+  },
+  {
+   "place": "Al Majaz fountain times",
+   "why": "only non-official sources"
+  },
+  {
+   "place": "Saadiyat Public Beach",
+   "why": "now paid Kai Beach; single source"
+  }
+ ],
+ "items": [
+  {
+   "id": "jebel-jais-reopen",
+   "emirate": "Ras Al Khaimah",
+   "series": "guide",
+   "verified_on": "2026-12-07",
+   "status": "queued_in_kv",
+   "time_sensitive": true,
+   "cover": {
+    "title": "جبل جيس رجع\nيفتح للزوار",
+    "kicker": "رأس الخيمة • جبل جيس",
+    "sub": "اللي لازم تعرفونه قبل لا تطلعون"
+   },
+   "info_slides": [
+    {
+     "heading": "شو اللي فتح؟",
+     "rows": [
+      [
+       "من 8 ديسمبر",
+       "حديقة منصة المشاهدة ومطعم Red Rock BBQ"
+      ],
+      [
+       "السبب",
+       "كان مسكّر من ديسمبر 2025 بعد أمطار خربت الطرق"
+      ]
+     ],
+     "note": "باقي الأنشطة تفتح على مراحل"
+    },
+    {
+     "heading": "التذكرة",
+     "rows": [
+      [
+       "الرسوم",
+       "20 درهم للشخص لمنصة المشاهدة"
+      ],
+      [
+       "الحجز",
+       "لازم مسبقاً قبل لا تطلعون"
+      ]
+     ],
+     "note": "خذوا تأكيد الحجز معكم"
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "8 - 13 ديسمبر",
+       "من 8 الصبح لين 5 العصر"
+      ],
+      [
+       "من 14 ديسمبر",
+       "من 8 الصبح لين 7 المسا كل يوم"
+      ]
+     ],
+     "note": "جيس أعلى قمة في الإمارات، فالجو بارد فوق"
+    }
+   ],
+   "caption_hook": "جبل جيس رجع يفتح بعد قرابة سنة! بس فيه شرط 👇",
+   "caption_bullets": [
+    "📅 من الثلاثاء 8 ديسمبر: حديقة منصة المشاهدة ومطعم Red Rock BBQ رجعوا يستقبلون الزوار.",
+    "🎟️ دخول منصة المشاهدة 20 درهم للشخص، والحجز مسبق ولازم.",
+    "⏰ من 8 لين 13 ديسمبر: 8 الصبح لين 5 العصر. ومن 14 ديسمبر: لين 7 المسا كل يوم.",
+    "⚠️ الجبل كان مسكّر من ديسمبر 2025 بعد أمطار غزيرة خربت الطرق والممرات، وباقي الأنشطة تفتح على مراحل.",
+    "🧥 جيس أعلى قمة في الإمارات، فخذوا جاكيت."
+   ],
+   "source_names_ar": "ذا ناشيونال وخليج تايمز وموقع زوروا رأس الخيمة",
+   "hashtags": [
+    "#وين_نروح",
+    "#رأس_الخيمة",
+    "#جبل_جيس",
+    "#الإمارات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Reopening 8 Dec, Viewing Deck Park + Red Rock BBQ, AED 20, book ahead, 8-17 until 13 Dec then to 19:00 daily from 14 Dec, closed since Dec 2025 rain damage: https://www.thenationalnews.com/news/uae/2026/12/04/uae-ras-al-khaimah-jebel-jais-reopen-entrance-fee/",
+    "Same reopening + booking: https://www.khaleejtimes.com/uae/uae-some-jebel-jais-attractions-reope-december-8-advance-booking-needed ; https://whatson.ae/2026/12/jebel-jais-set-to-reopen-on-tuesday-december-8/",
+    "Highest peak in UAE: https://visitrasalkhaimah.com/location/place/jebel-jais/"
+   ],
+   "dropped_conflicts": [
+    "Peak height (1,934 m vs 1,910 m in older reports) - not used",
+    "Zipline/via ferrata status - not used (still closed per The National)"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Jabal_Rahabah_RAK.jpg/1920px-Jabal_Rahabah_RAK.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Jabal_Rahabah_RAK.jpg",
+     "title": "File:Jabal Rahabah RAK.jpg",
+     "artist": "Kprahul2003",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Jebel_Jais_mountain_1.jpg/1920px-Jebel_Jais_mountain_1.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Jebel_Jais_mountain_1.jpg",
+     "title": "File:Jebel Jais mountain 1.jpg",
+     "artist": "Dhruv Malhotra",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Jebel_Jais_mountain_wall.jpg/1920px-Jebel_Jais_mountain_wall.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Jebel_Jais_mountain_wall.jpg",
+     "title": "File:Jebel Jais mountain wall.jpg",
+     "artist": "Angela Manthorpe",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Jebel_Jais_View.jpg/1920px-Jebel_Jais_View.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Jebel_Jais_View.jpg",
+     "title": "File:Jebel Jais View.jpg",
+     "artist": "Dalia.cookie12",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Rock_art_on_Jebel_Jais.jpg/1920px-Rock_art_on_Jebel_Jais.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Rock_art_on_Jebel_Jais.jpg",
+     "title": "File:Rock art on Jebel Jais.jpg",
+     "artist": "Angela Manthorpe",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "qasr-al-hosn",
+   "emirate": "Abu Dhabi",
+   "series": "review",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "أقدم مبنى في\nجزيرة أبوظبي",
+    "kicker": "أبوظبي • قصر الحصن",
+    "sub": "ويش اللي ببلاش فيه؟"
+   },
+   "info_slides": [
+    {
+     "heading": "ليش مميز؟",
+     "rows": [
+      [
+       "البداية",
+       "برج مراقبة سنة 1790 تقريباً"
+      ],
+      [
+       "اليوم",
+       "متحف يحكي قصة أبوظبي من اللؤلؤ لين المدينة الحديثة"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "التذاكر",
+     "rows": [
+      [
+       "الكبار 18+",
+       "31.5 درهم"
+      ],
+      [
+       "تحت 18",
+       "ببلاش"
+      ],
+      [
+       "ببلاش للكل",
+       "بيت الحرفيين والساحات"
+      ]
+     ],
+     "note": "التذكرة تشمل بيت الحرفيين وتجربة بيت القهوة"
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "السبت - الخميس",
+       "9 الصبح لين 8 المسا"
+      ],
+      [
+       "الجمعة",
+       "2 الظهر لين 8 المسا"
+      ]
+     ],
+     "note": "وسط أبوظبي، بين شارع زايد الأول وشارع خالد بن الوليد"
+    }
+   ],
+   "caption_hook": "أقدم مبنى في جزيرة أبوظبي، وجزء منه تدخلونه ببلاش 👇",
+   "caption_bullets": [
+    "🏰 قصر الحصن بدأ ببرج مراقبة حوالي سنة 1790، واليوم متحف يحكي قصة أبوظبي من صيد اللؤلؤ لين المدينة الحديثة.",
+    "🎟️ تذكرة الكبار (18+) 31.5 درهم، وتحت 18 ببلاش. وبيت الحرفيين والساحات دخولها مجاني.",
+    "⏰ السبت للخميس 9 الصبح لين 8 المسا، والجمعة من 2 الظهر لين 8 المسا."
+   ],
+   "source_names_ar": "الموقع الرسمي لقصر الحصن ودائرة الثقافة والسياحة أبوظبي",
+   "hashtags": [
+    "#وين_نروح",
+    "#أبوظبي",
+    "#قصر_الحصن",
+    "#متاحف_الإمارات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Hours Sat-Thu 9-20, Fri 14-20; House of Artisans & landscape free: https://qasralhosn.ae/en/plan-your-visit",
+    "Oldest building on Abu Dhabi Island: https://qasralhosn.ae/en/event/Al_Hosn_Site",
+    "Adult 31.5 AED, under 18 free, includes House of Artisans + Bait Al Gahwa: https://tickets.abudhabiculture.ae/venue/Nzk=/tickets?lang=en",
+    "Watchtower built 1790: https://www.khaleejtimes.com/travel/uae-attractions/uae-heritage-sites-visit-national-day-photos"
+   ],
+   "dropped_conflicts": [
+    "Inner fort construction year (1795 per KT) - not used"
+   ],
+   "photos": [
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Watch_Tower_Al_Hosn.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Watch_Tower_Al_Hosn.jpg",
+     "title": "File:Watch Tower Al Hosn.jpg",
+     "artist": "Ansari M Joshi",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Watch_Tower_at_Qasr_Al_Hosn.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Watch_Tower_at_Qasr_Al_Hosn.jpg",
+     "title": "File:Watch Tower at Qasr Al Hosn.jpg",
+     "artist": "Aeroid",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Al_Hisn_Fort_%282%29.jpg/1920px-Al_Hisn_Fort_%282%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Hisn_Fort_(2).jpg",
+     "title": "File:Al Hisn Fort (2).jpg",
+     "artist": "Marko",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/PSX_20180928_001404.jpg/1920px-PSX_20180928_001404.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:PSX_20180928_001404.jpg",
+     "title": "File:PSX 20180928 001404.jpg",
+     "artist": "Lakshmana Perumal Krishnan",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Qasr-al-Hosn_Night_view.jpg/1920px-Qasr-al-Hosn_Night_view.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Qasr-al-Hosn_Night_view.jpg",
+     "title": "File:Qasr-al-Hosn Night view.jpg",
+     "artist": "Afroza Ayreen Afia",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "dubai-abra",
+   "emirate": "Dubai",
+   "series": "tips",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "أرخص مشوار\nفي دبي؟",
+    "kicker": "دبي • العبرة في الخور",
+    "sub": "بدرهم واحد بس"
+   },
+   "info_slides": [
+    {
+     "heading": "العبرة التقليدية",
+     "rows": [
+      [
+       "السعر",
+       "درهم واحد للراكب"
+      ],
+      [
+       "الدفع",
+       "كاش"
+      ]
+     ],
+     "note": "من هيئة الطرق والمواصلات"
+    },
+    {
+     "heading": "الخط",
+     "rows": [
+      [
+       "من",
+       "محطة عبرة بر دبي"
+      ],
+      [
+       "إلى",
+       "محطة عبرة سوق ديرة القديم"
+      ]
+     ],
+     "note": "تقطعون الخور وتشوفون دبي القديمة من الماي"
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "يومياً",
+       "من 6 الصبح لين نص الليل"
+      ]
+     ],
+     "note": "جيبوا فكة درهم معكم"
+    }
+   ],
+   "caption_hook": "أرخص مشوار في دبي بدرهم واحد بس، وعلى الماي 🚤",
+   "caption_bullets": [
+    "⛵ العبرة التقليدية في خور دبي: درهم واحد للراكب، والدفع كاش.",
+    "📍 الخط بين محطة عبرة بر دبي ومحطة عبرة سوق ديرة القديم.",
+    "⏰ تشتغل يومياً من 6 الصبح لين نص الليل.",
+    "💡 جيبوا فكة، ومنها تمشون في سوق ديرة القديم."
+   ],
+   "source_names_ar": "هيئة الطرق والمواصلات في دبي",
+   "hashtags": [
+    "#وين_نروح",
+    "#دبي",
+    "#خور_دبي",
+    "#ببلاش_تقريبا",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "AED 1 per trip cash, Bur Dubai - Deira Old Souq, 06:00-24:00: https://www.rta.ae/wps/portal/rta/ae/public-transport/marine/about-marine",
+    "Confirmed: https://gulfnews.com/living-in-uae/transport/how-to-take-a-dh1-abra-ride-between-deira-and-bur-dubai-1.500157036"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Dubai_Creek_from_an_abra_3.jpg/1920px-Dubai_Creek_from_an_abra_3.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Dubai_Creek_from_an_abra_3.jpg",
+     "title": "File:Dubai Creek from an abra 3.jpg",
+     "artist": "CT Cooper",
+     "license": "Public domain"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Dubai_Creek_from_an_abra.jpg/1920px-Dubai_Creek_from_an_abra.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Dubai_Creek_from_an_abra.jpg",
+     "title": "File:Dubai Creek from an abra.jpg",
+     "artist": "CT Cooper",
+     "license": "Public domain"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Dubai_Creek_from_an_abra_8.jpg/1920px-Dubai_Creek_from_an_abra_8.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Dubai_Creek_from_an_abra_8.jpg",
+     "title": "File:Dubai Creek from an abra 8.jpg",
+     "artist": "CT Cooper",
+     "license": "Public domain"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Dubai_Creek_from_an_abra_5.jpg/1920px-Dubai_Creek_from_an_abra_5.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Dubai_Creek_from_an_abra_5.jpg",
+     "title": "File:Dubai Creek from an abra 5.jpg",
+     "artist": "CT Cooper",
+     "license": "Public domain"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Dubai_Creek_from_an_abra_4.jpg/1920px-Dubai_Creek_from_an_abra_4.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Dubai_Creek_from_an_abra_4.jpg",
+     "title": "File:Dubai Creek from an abra 4.jpg",
+     "artist": "CT Cooper",
+     "license": "Public domain"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "heart-of-sharjah",
+   "emirate": "Sharjah",
+   "series": "free",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "أقدم سوق\nفي الإمارات",
+    "kicker": "الشارقة • سوق العرصة",
+    "sub": "والمشي فيه ببلاش"
+   },
+   "info_slides": [
+    {
+     "heading": "وين؟",
+     "rows": [
+      [
+       "المكان",
+       "سوق العرصة في منطقة قلب الشارقة"
+      ],
+      [
+       "الدخول",
+       "ببلاش وبدون تذكرة"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "شو تلقون؟",
+     "rows": [
+      [
+       "المحلات",
+       "حوالي 76 محل"
+      ],
+      [
+       "البضاعة",
+       "تحف وحرف وأقمشة وبخور وحلوى"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "نصيحة",
+     "rows": [
+      [
+       "المتاحف",
+       "متاحف المنطقة لها رسوم منفصلة"
+      ],
+      [
+       "الوقت",
+       "العصر والليل أبرد للمشي"
+      ]
+     ],
+     "note": "تأكدوا من المواعيد قبل لا تروحون"
+    }
+   ],
+   "caption_hook": "أقدم سوق في الإمارات... والمشي فيه ببلاش 👇",
+   "caption_bullets": [
+    "🏛️ سوق العرصة في قلب الشارقة يعتبر أقدم سوق في الإمارات.",
+    "🛍️ فيه حوالي 76 محل: تحف وحرف يدوية وأقمشة وبخور وحلوى.",
+    "🎟️ المشي في المنطقة والسوق ببلاش، بس المتاحف اللي حوله لها رسوم منفصلة."
+   ],
+   "source_names_ar": "وزارة التغير المناخي والبيئة وزوروا الشارقة",
+   "hashtags": [
+    "#وين_نروح",
+    "#الشارقة",
+    "#سوق_العرصة",
+    "#أماكن_ببلاش",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Souq Al Arsa oldest market in UAE, ~76 shops, free: https://moccae.gov.ae/en/knowledge/ecotourism/souq-al-arsa",
+    "Heart of Sharjah free walk, museums charge separately: https://uaefrontier.com/destinations/sharjah/attractions/heart-of-sharjah/"
+   ],
+   "dropped_conflicts": [
+    "Souq hours (sources list split shifts; not repeated)"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Sharjah_Heritage.jpg/1920px-Sharjah_Heritage.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sharjah_Heritage.jpg",
+     "title": "File:Sharjah Heritage.jpg",
+     "artist": "Maricar1977",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Al_Hisn_Fort.jpg/1920px-Al_Hisn_Fort.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Hisn_Fort.jpg",
+     "title": "File:Al Hisn Fort.jpg",
+     "artist": "Aleena Varghese",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Old_Lanter_Heart_Of_Sharjah.jpg/1920px-Old_Lanter_Heart_Of_Sharjah.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Old_Lanter_Heart_Of_Sharjah.jpg",
+     "title": "File:Old Lanter Heart Of Sharjah.jpg",
+     "artist": "Ajaysivan",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Old_books_Shop_Heart_of_sharjah.jpg/1920px-Old_books_Shop_Heart_of_sharjah.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Old_books_Shop_Heart_of_sharjah.jpg",
+     "title": "File:Old books Shop Heart of sharjah.jpg",
+     "artist": "Ajaysivan",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Sharjah_Heritage.jpg/1920px-Sharjah_Heritage.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sharjah_Heritage.jpg",
+     "title": "File:Sharjah Heritage.jpg",
+     "artist": "Maricar1977",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "al-jahili-fort",
+   "emirate": "Abu Dhabi (Al Ain)",
+   "series": "free",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "من أكبر قلاع\nالإمارات… ببلاش",
+    "kicker": "العين • قلعة الجاهلي",
+    "sub": "عمرها أكثر من 130 سنة"
+   },
+   "info_slides": [
+    {
+     "heading": "القصة",
+     "rows": [
+      [
+       "البناء",
+       "تسعينات القرن 19"
+      ],
+      [
+       "الدور",
+       "مقر صيفي للأسرة الحاكمة"
+      ]
+     ],
+     "note": "من أكبر القلاع في الإمارات"
+    },
+    {
+     "heading": "شو تشوفون؟",
+     "rows": [
+      [
+       "البرج",
+       "البرج الدائري الأصلي بأربع طبقات"
+      ],
+      [
+       "جوا",
+       "مركز معلومات للزوار ومعارض"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "الزيارة",
+     "rows": [
+      [
+       "الدخول",
+       "ببلاش"
+      ],
+      [
+       "أحلى وقت",
+       "الصبح أو العصر للإضاءة والجو"
+      ]
+     ],
+     "note": "وجنبها حديقة الجاهلي للمشي"
+    }
+   ],
+   "caption_hook": "من أكبر القلاع في الإمارات، ودخولها ببلاش 🏰",
+   "caption_bullets": [
+    "🏰 قلعة الجاهلي في العين بُنيت في تسعينات القرن 19، وكانت مقر صيفي للأسرة الحاكمة.",
+    "🔭 شوفوا البرج الدائري الأصلي بطبقاته الأربع، وداخل القلعة مركز معلومات ومعارض.",
+    "🎟️ الدخول ببلاش، وأحلى وقت الصبح أو العصر."
+   ],
+   "source_names_ar": "زوروا أبوظبي ودائرة الثقافة والسياحة",
+   "hashtags": [
+    "#وين_نروح",
+    "#العين",
+    "#قلعة_الجاهلي",
+    "#أماكن_ببلاش",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Built 1890s, one of largest forts, free entry: https://visitabudhabi.ae/en/things-to-do/culture/heritage/al-jahili-fort",
+    "Four-tiered round tower, visitor centre, gallery: https://visitabudhabi.ae/en/plan-your-trip/article-hub/free-things-to-do-al-ain",
+    "Best time morning/late afternoon: https://visitabudhabi.ae/en/plan-your-trip/article-hub/most-inspiring-cultural",
+    "Free (MOCCAE): https://moccae.gov.ae/en/knowledge/ecotourism/al-jahili-fort"
+   ],
+   "dropped_conflicts": [
+    "Opening hours: Visit AD/DCT daily 9-19 vs MOCCAE 9-17 & Mon closed -> not given"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Al_Jahili_Fort_in_full_sun.jpg/1920px-Al_Jahili_Fort_in_full_sun.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Jahili_Fort_in_full_sun.jpg",
+     "title": "File:Al Jahili Fort in full sun.jpg",
+     "artist": "Okhtyartist",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Al_Jahili_Fort_entrance.jpg/1920px-Al_Jahili_Fort_entrance.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Jahili_Fort_entrance.jpg",
+     "title": "File:Al Jahili Fort entrance.jpg",
+     "artist": "Okhtyartist",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Al_Jahili_Fort%28Side_view%29.jpg/1920px-Al_Jahili_Fort%28Side_view%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Jahili_Fort(Side_view).jpg",
+     "title": "File:Al Jahili Fort(Side view).jpg",
+     "artist": "Zareen2753",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Al_Jahili_Fort_2.jpg/1920px-Al_Jahili_Fort_2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Jahili_Fort_2.jpg",
+     "title": "File:Al Jahili Fort 2.jpg",
+     "artist": "Hanna Orlowski (HSOart)",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Al_Jahili_Fort_%28Front_view%29.jpg/1920px-Al_Jahili_Fort_%28Front_view%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Jahili_Fort_(Front_view).jpg",
+     "title": "File:Al Jahili Fort (Front view).jpg",
+     "artist": "Zareen2753",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "snoopy-island",
+   "emirate": "Fujairah",
+   "series": "guide",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "جزيرة صغيرة\nقدام شاطئ العقة",
+    "kicker": "الفجيرة • جزيرة سنوبي",
+    "sub": "للغوص والسنوركل"
+   },
+   "info_slides": [
+    {
+     "heading": "وين؟",
+     "rows": [
+      [
+       "البعد",
+       "حوالي 200 متر عن شاطئ العقة"
+      ],
+      [
+       "العمق",
+       "لين 7 متر تقريباً"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "شو تحت الماي؟",
+     "rows": [
+      [
+       "الأسماك",
+       "ببغاء وزناد وأسماك شعاب"
+      ],
+      [
+       "وأحياناً",
+       "سلاحف"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "شلون توصلون؟",
+     "rows": [
+      [
+       "الطريقة",
+       "عن طريق مراكز الغوص المرخصة"
+      ],
+      [
+       "الرسوم",
+       "حسب مركز الغوص"
+      ]
+     ],
+     "note": "لا تلمسون المرجان ولا تأكلون الأسماك"
+    }
+   ],
+   "caption_hook": "جزيرة صغيرة قدام شاطئ العقة في الفجيرة… وشو تحت الماي؟ 🐢",
+   "caption_bullets": [
+    "🏝️ جزيرة سنوبي على بعد حوالي 200 متر من شاطئ العقة، والعمق لين 7 متر تقريباً.",
+    "🐠 حولها أسماك ببغاء وزناد وأسماك شعاب، وأحياناً سلاحف.",
+    "🚤 الوصول والأنشطة عن طريق مراكز الغوص المرخصة، والرسوم حسب المركز.",
+    "🌊 احترموا البحر: لا تلمسون المرجان ولا تأكلون الأسماك."
+   ],
+   "source_names_ar": "وزارة التغير المناخي والبيئة",
+   "hashtags": [
+    "#وين_نروح",
+    "#الفجيرة",
+    "#سنوبي",
+    "#غوص",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "200 m from Al Aqah Sandy Beach, max ~7 m, species incl. turtles, via diving centres, fees only via centres: https://moccae.gov.ae/en/knowledge/ecotourism/snoopy-island"
+   ],
+   "dropped_conflicts": [
+    "Best season claims - not used"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Snoopy_Island%2C_Al_Aqaa_-_Fujairah.jpg/1920px-Snoopy_Island%2C_Al_Aqaa_-_Fujairah.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Snoopy_Island,_Al_Aqaa_-_Fujairah.jpg",
+     "title": "File:Snoopy Island, Al Aqaa - Fujairah.jpg",
+     "artist": "Flounder Lee",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Sharm_04.jpg/1920px-Sharm_04.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sharm_04.jpg",
+     "title": "File:Sharm 04.jpg",
+     "artist": "Bjoertvedt",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Snoopy_Island.jpg/1920px-Snoopy_Island.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Snoopy_Island.jpg",
+     "title": "File:Snoopy Island.jpg",
+     "artist": "Ziank-photography",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Pristine_blue_waters_of_Snoopy_Island.jpg/1920px-Pristine_blue_waters_of_Snoopy_Island.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Pristine_blue_waters_of_Snoopy_Island.jpg",
+     "title": "File:Pristine blue waters of Snoopy Island.jpg",
+     "artist": "Wongleejean",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Sharm_01.jpg/1920px-Sharm_01.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sharm_01.jpg",
+     "title": "File:Sharm 01.jpg",
+     "artist": "Bjoertvedt",
+     "license": "CC BY-SA 3.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "etihad-museum",
+   "emirate": "Dubai",
+   "series": "review",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "المكان اللي\nانولد فيه الاتحاد",
+    "kicker": "دبي • متحف الاتحاد",
+    "sub": "التذكرة بأقل من 30 درهم"
+   },
+   "info_slides": [
+    {
+     "heading": "ليش مهم؟",
+     "rows": [
+      [
+       "المكان",
+       "الموقع اللي تأسست فيه الدولة سنة 1971"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "التذاكر",
+     "rows": [
+      [
+       "الكبار",
+       "25 درهم"
+      ],
+      [
+       "الطلاب",
+       "10 دراهم"
+      ],
+      [
+       "الأطفال وأصحاب الهمم",
+       "ببلاش"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "يومياً",
+       "10 الصبح لين 8 المسا"
+      ],
+      [
+       "آخر دخول",
+       "7 المسا"
+      ]
+     ],
+     "note": null
+    }
+   ],
+   "caption_hook": "المكان اللي انولد فيه الاتحاد سنة 1971، وتذكرته 25 درهم بس 🇦🇪",
+   "caption_bullets": [
+    "🏛️ متحف الاتحاد في دبي في الموقع اللي تأسست فيه الدولة سنة 1971.",
+    "🎟️ الكبار 25 درهم، الطلاب 10، والأطفال وأصحاب الهمم ببلاش.",
+    "⏰ يومياً 10 الصبح لين 8 المسا، وآخر دخول 7."
+   ],
+   "source_names_ar": "دبي للثقافة",
+   "hashtags": [
+    "#وين_نروح",
+    "#دبي",
+    "#متحف_الاتحاد",
+    "#متاحف_الإمارات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Prices, hours, founding site 1971: https://etihadmuseum.dubaiculture.gov.ae/en/planyourvisit/pages/default.aspx ; https://dubaiculture.gov.ae/en/e-services/museum-services--Ticket-Services"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/UAE_flat_with_Etihad_Museum_in_background%2C_Dubai%2C_UAE.jpg/1920px-UAE_flat_with_Etihad_Museum_in_background%2C_Dubai%2C_UAE.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:UAE_flat_with_Etihad_Museum_in_background,_Dubai,_UAE.jpg",
+     "title": "File:UAE flat with Etihad Museum in background, Dubai, UAE.jpg",
+     "artist": "Lxs",
+     "license": "CC BY 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/UAE_Constitution.jpg/1920px-UAE_Constitution.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:UAE_Constitution.jpg",
+     "title": "File:UAE Constitution.jpg",
+     "artist": "Lxs",
+     "license": "CC BY 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Inside_the_museum_2.jpg/1920px-Inside_the_museum_2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Inside_the_museum_2.jpg",
+     "title": "File:Inside the museum 2.jpg",
+     "artist": "دانية دروبي",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/A_quote_by_Sheikh_Zayed_bin_Sultan_Alnahyan.jpg/1920px-A_quote_by_Sheikh_Zayed_bin_Sultan_Alnahyan.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:A_quote_by_Sheikh_Zayed_bin_Sultan_Alnahyan.jpg",
+     "title": "File:A quote by Sheikh Zayed bin Sultan Alnahyan.jpg",
+     "artist": "دانية دروبي",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/In_the_museum.jpg/1920px-In_the_museum.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:In_the_museum.jpg",
+     "title": "File:In the museum.jpg",
+     "artist": "دانية دروبي",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "hili-park",
+   "emirate": "Abu Dhabi (Al Ain)",
+   "series": "free",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "قبر عمره\n4000 سنة… ببلاش",
+    "kicker": "العين • حديقة هيلي الأثرية",
+    "sub": "موقع تراث عالمي"
+   },
+   "info_slides": [
+    {
+     "heading": "المدفن الكبير",
+     "rows": [
+      [
+       "العمر",
+       "حوالي 2000 قبل الميلاد"
+      ],
+      [
+       "الحجم",
+       "قطر لين 12 متر وارتفاع 4 تقريباً"
+      ]
+     ],
+     "note": "على مداخله نقوش بشر وحيوانات"
+    },
+    {
+     "heading": "ليش مهم؟",
+     "rows": [
+      [
+       "هيلي 8",
+       "أقدم دليل على الزراعة في الإمارات (حوالي 5000 سنة)"
+      ],
+      [
+       "اليونسكو",
+       "ضمن مواقع العين الثقافية"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "الزيارة",
+     "rows": [
+      [
+       "الدخول",
+       "ببلاش"
+      ],
+      [
+       "المكان",
+       "شمال العين قرب واحة هيلي"
+      ]
+     ],
+     "note": "حديقة عامة وفيها مواقف"
+    }
+   ],
+   "caption_hook": "قبر عمره حوالي 4000 سنة في العين… والدخول ببلاش 😮",
+   "caption_bullets": [
+    "🪨 مدفن هيلي الكبير يعود لحوالي 2000 قبل الميلاد، قطره لين 12 متر، وعلى مداخله نقوش بشر وحيوانات.",
+    "🌾 موقع هيلي 8 القريب كشف أقدم دليل على الزراعة في الإمارات، قبل حوالي 5000 سنة.",
+    "🌍 الحديقة ضمن مواقع العين الثقافية المسجلة في اليونسكو، والدخول ببلاش."
+   ],
+   "source_names_ar": "دائرة الثقافة والسياحة أبوظبي وزوروا العين ووزارة التغير المناخي والبيئة",
+   "hashtags": [
+    "#وين_نروح",
+    "#العين",
+    "#هيلي",
+    "#أماكن_ببلاش",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Grand Tomb ~2000 BCE, 12 m, 4 m, reliefs; Hili 8 earliest agriculture ~5000 yrs: https://dct.gov.ae/en/media.centre/press.releases/hili.archaeological.park.aspx",
+    "UNESCO, free, location: https://visitalain.ae/en/experiences/history/hili-archaeological-park ; https://moccae.gov.ae/en/knowledge/ecotourism/al-hili-archaeological-park"
+   ],
+   "dropped_conflicts": [
+    "Opening hours: MOCCAE/Visit Al Ain 16-23 vs other listings 9:30-18:30 -> not given"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Hili-Grand-Tomb-1.jpg/1920px-Hili-Grand-Tomb-1.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hili-Grand-Tomb-1.jpg",
+     "title": "File:Hili-Grand-Tomb-1.jpg",
+     "artist": "SUNILKUMAR NAIR",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Hili-Grand-Tomb-2.jpg/1920px-Hili-Grand-Tomb-2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hili-Grand-Tomb-2.jpg",
+     "title": "File:Hili-Grand-Tomb-2.jpg",
+     "artist": "SUNILKUMAR NAIR",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Snake_decoration_on_pot_from_Rumeilah%2C_Al_Ain.jpg/1920px-Snake_decoration_on_pot_from_Rumeilah%2C_Al_Ain.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Snake_decoration_on_pot_from_Rumeilah,_Al_Ain.jpg",
+     "title": "File:Snake decoration on pot from Rumeilah, Al Ain.jpg",
+     "artist": "Alexandermcnabb",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Hili_Achaelogical_Park%2C_Al-Ain_-_panoramio_%281%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hili_Achaelogical_Park,_Al-Ain_-_panoramio_(1).jpg",
+     "title": "File:Hili Achaelogical Park, Al-Ain - panoramio (1).jpg",
+     "artist": "Jaseem Hamza",
+     "license": "CC BY 3.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Hili_Achaelogical_Park%2C_Al-Ain_-_panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hili_Achaelogical_Park,_Al-Ain_-_panoramio.jpg",
+     "title": "File:Hili Achaelogical Park, Al-Ain - panoramio.jpg",
+     "artist": "Jaseem Hamza",
+     "license": "CC BY 3.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "al-qudra-lakes",
+   "emirate": "Dubai",
+   "series": "free",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "بحيرات وسط\nالصحرا… ببلاش",
+    "kicker": "دبي • بحيرات القدرة",
+    "sub": "على بعد 55 كم من وسط دبي"
+   },
+   "info_slides": [
+    {
+     "heading": "وين؟",
+     "rows": [
+      [
+       "المكان",
+       "محمية المرموم الصحراوية"
+      ],
+      [
+       "الطريق",
+       "شارع القدرة D63، حوالي 55 كم"
+      ]
+     ],
+     "note": "ما تحتاجون فور ويل"
+    },
+    {
+     "heading": "شو تسوون؟",
+     "rows": [
+      [
+       "الأنشطة",
+       "مراقبة طيور، شوي، تخييم"
+      ],
+      [
+       "الدراجات",
+       "مسار 86 كم"
+      ]
+     ],
+     "note": "ممكن تشوفون غزلان ومها"
+    },
+    {
+     "heading": "قبل لا تروحون",
+     "rows": [
+      [
+       "الدخول",
+       "ببلاش"
+      ],
+      [
+       "أحلى موسم",
+       "أكتوبر لين أبريل"
+      ]
+     ],
+     "note": "خذوا ماي وناظور وأغراض الشوي"
+    }
+   ],
+   "caption_hook": "بحيرات وسط الصحرا في دبي… والدخول ببلاش 🦢",
+   "caption_bullets": [
+    "🏜️ بحيرات القدرة داخل محمية المرموم، على بعد حوالي 55 كم من وسط دبي عن طريق شارع القدرة D63، وما تحتاج فور ويل.",
+    "🚴 فيها مسار دراجات 86 كم، ومكان للشوي والتخييم ومراقبة الطيور، وممكن تشوفون غزلان ومها.",
+    "🎟️ الدخول ببلاش، وأحلى موسم من أكتوبر لين أبريل."
+   ],
+   "source_names_ar": "وزارة التغير المناخي والبيئة",
+   "hashtags": [
+    "#وين_نروح",
+    "#دبي",
+    "#بحيرات_القدرة",
+    "#أماكن_ببلاش",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "All facts: https://moccae.gov.ae/en/knowledge/ecotourism/al-qudra-lakes ; free also per https://www.visitdubai.com/en/places-to-visit/al-qudra-lakes"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Al_Qudra_Lakes_from_Above.jpg/1920px-Al_Qudra_Lakes_from_Above.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Qudra_Lakes_from_Above.jpg",
+     "title": "File:Al Qudra Lakes from Above.jpg",
+     "artist": "Charbel Zakhour",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Al_Qudra_lake%2C_Dubai.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Qudra_lake,_Dubai.jpg",
+     "title": "File:Al Qudra lake, Dubai.jpg",
+     "artist": "Jaiprakashsingh",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Al_Qudra_Lakes_at_Al_Marmoom_Desert_Conservation_Reserve.jpg/1920px-Al_Qudra_Lakes_at_Al_Marmoom_Desert_Conservation_Reserve.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Qudra_Lakes_at_Al_Marmoom_Desert_Conservation_Reserve.jpg",
+     "title": "File:Al Qudra Lakes at Al Marmoom Desert Conservation Reserve.jpg",
+     "artist": "Alexandermcnabb",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Three_Emden_geese_swimming_in_the_Al_Qudra_Lake.png/1920px-Three_Emden_geese_swimming_in_the_Al_Qudra_Lake.png",
+     "page": "https://commons.wikimedia.org/wiki/File:Three_Emden_geese_swimming_in_the_Al_Qudra_Lake.png",
+     "title": "File:Three Emden geese swimming in the Al Qudra Lake.png",
+     "artist": "Nithisha Nantha Kumar",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/An_Emden_Goose_swimming_in_the_Al_Qudra_Lake.png/1920px-An_Emden_Goose_swimming_in_the_Al_Qudra_Lake.png",
+     "page": "https://commons.wikimedia.org/wiki/File:An_Emden_Goose_swimming_in_the_Al_Qudra_Lake.png",
+     "title": "File:An Emden Goose swimming in the Al Qudra Lake.png",
+     "artist": "Nithisha Nantha Kumar",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "uaq-fort",
+   "emirate": "Umm Al Quwain",
+   "series": "review",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "حصن عمره\nأكثر من 250 سنة",
+    "kicker": "أم القيوين • الحصن والمتحف",
+    "sub": "من مقر حكم إلى متحف"
+   },
+   "info_slides": [
+    {
+     "heading": "القصة",
+     "rows": [
+      [
+       "البناء",
+       "سنة 1768"
+      ],
+      [
+       "الدور",
+       "مقر الحكم وسكن الأسرة الحاكمة"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "اليوم",
+     "rows": [
+      [
+       "من سنة 2000",
+       "متحف أم القيوين الوطني"
+      ],
+      [
+       "جواه",
+       "تاريخ وتراث الإمارة"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "قبل لا تروحون",
+     "rows": [
+      [
+       "للاستفسار",
+       "دائرة السياحة والآثار في أم القيوين"
+      ],
+      [
+       "الهاتف",
+       "06 765 6665"
+      ]
+     ],
+     "note": "تأكدوا من المواعيد بالتلفون"
+    }
+   ],
+   "caption_hook": "حصن عمره أكثر من 250 سنة في أم القيوين، وصار متحف 🏰",
+   "caption_bullets": [
+    "🏰 حصن أم القيوين بُني سنة 1768، وكان مقر الحكم وسكن الأسرة الحاكمة.",
+    "🏛️ من سنة 2000 صار متحف أم القيوين الوطني، ويعرض تاريخ وتراث الإمارة.",
+    "☎️ للمواعيد: 06 765 6665."
+   ],
+   "source_names_ar": "الخريطة الثقافية الوطنية ووزارة الثقافة",
+   "hashtags": [
+    "#وين_نروح",
+    "#أم_القيوين",
+    "#متاحف_الإمارات",
+    "#الإمارات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Built 1768, museum since 2000, phone: https://culturalmap.gov.ae/en/facilities/umm-al-quwain-fort ; https://moc.gov.ae/ar/archaeological_site/hsn-am-alkyoyn-alotny/"
+   ],
+   "dropped_conflicts": [
+    "Hours & AED 4 fee - only non-official guides; not used"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Umm_Al_Quwain_Fort_today.jpg/1920px-Umm_Al_Quwain_Fort_today.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Umm_Al_Quwain_Fort_today.jpg",
+     "title": "File:Umm Al Quwain Fort today.jpg",
+     "artist": "Alexandermcnabb",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Umm_Al_Quwain_Wall.jpg/1920px-Umm_Al_Quwain_Wall.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Umm_Al_Quwain_Wall.jpg",
+     "title": "File:Umm Al Quwain Wall.jpg",
+     "artist": "Alexandermcnabb",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Inside_the_fort-_shows_cultural_heritage.jpg/1920px-Inside_the_fort-_shows_cultural_heritage.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Inside_the_fort-_shows_cultural_heritage.jpg",
+     "title": "File:Inside the fort- shows cultural heritage.jpg",
+     "artist": "Josephineagnes.j",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/AMD025U.jpg/1920px-AMD025U.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:AMD025U.jpg",
+     "title": "File:AMD025U.jpg",
+     "artist": "Amdamad",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Umm_Al_Quwain_Fort_today.jpg/1920px-Umm_Al_Quwain_Fort_today.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Umm_Al_Quwain_Fort_today.jpg",
+     "title": "File:Umm Al Quwain Fort today.jpg",
+     "artist": "Alexandermcnabb",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "ras-al-khor",
+   "emirate": "Dubai",
+   "series": "free",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "فلامينجو وسط\nدبي… ببلاش",
+    "kicker": "دبي • محمية رأس الخور",
+    "sub": "من مخابئ مراقبة الطيور"
+   },
+   "info_slides": [
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "الشتا (أكتوبر - مارس)",
+       "7:30 الصبح لين 5:30 العصر"
+      ],
+      [
+       "الصيف (أبريل - سبتمبر)",
+       "6 الصبح لين 6 المسا"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "داخل المخبأ",
+     "rows": [
+      [
+       "الهدوء",
+       "منطقة هادية بدون تلفونات"
+      ],
+      [
+       "ممنوع",
+       "أكل وشرب وحيوانات أليفة"
+      ]
+     ],
+     "note": "15 شخص بس بنفس الوقت"
+    },
+    {
+     "heading": "خذوا معكم",
+     "rows": [
+      [
+       "للمشاهدة",
+       "ناظور وكاميرا"
+      ],
+      [
+       "الدخول",
+       "ببلاش، وممكن يطلبون الهوية"
+      ]
+     ],
+     "note": "المواقف بس في الأماكن المخصصة"
+    }
+   ],
+   "caption_hook": "فلامينجو وسط دبي، وتشوفونه ببلاش 🦩",
+   "caption_bullets": [
+    "🦩 محمية رأس الخور فيها مخابئ لمراقبة الطيور، والفلامينجو موجود طول السنة.",
+    "⏰ الشتا (أكتوبر - مارس) من 7:30 الصبح لين 5:30 العصر.",
+    "🤫 داخل المخبأ: هدوء، بدون تلفون أو أكل، و15 شخص بس بنفس الوقت.",
+    "🔭 خذوا ناظور وكاميرا، والوقوف بس في المواقف المخصصة."
+   ],
+   "source_names_ar": "بلدية دبي",
+   "hashtags": [
+    "#وين_نروح",
+    "#دبي",
+    "#فلامينجو",
+    "#أماكن_ببلاش",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Hours, rules, 15-person limit: https://www.dm.gov.ae/dubai-protected-areas/plan-your-visit/",
+    "Walk-in/registration, flamingos year-round: https://www.dm.gov.ae/dubai-protected-areas/book-a-visit/ ; https://moccae.gov.ae/en/knowledge/ecotourism/ras-al-khor-wildlife-sanctuary"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Flamingos_at_the_Ras_Al_Khor_Wildlife_Sanctuary%2C_Dubai.jpg/1920px-Flamingos_at_the_Ras_Al_Khor_Wildlife_Sanctuary%2C_Dubai.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Flamingos_at_the_Ras_Al_Khor_Wildlife_Sanctuary,_Dubai.jpg",
+     "title": "File:Flamingos at the Ras Al Khor Wildlife Sanctuary, Dubai.jpg",
+     "artist": "Iwona Rege",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Flamingos_having_lunch.jpg/1920px-Flamingos_having_lunch.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Flamingos_having_lunch.jpg",
+     "title": "File:Flamingos having lunch.jpg",
+     "artist": "Sonia Dapic",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Ras_Al_Khor_Flamingo_Hide_Viewing_Area_straw_entrance.jpg/1920px-Ras_Al_Khor_Flamingo_Hide_Viewing_Area_straw_entrance.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Ras_Al_Khor_Flamingo_Hide_Viewing_Area_straw_entrance.jpg",
+     "title": "File:Ras Al Khor Flamingo Hide Viewing Area straw entrance.jpg",
+     "artist": "Sonia Dapic",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Flamingos_Natural_Habitat%2C_Dubai.jpg/1920px-Flamingos_Natural_Habitat%2C_Dubai.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Flamingos_Natural_Habitat,_Dubai.jpg",
+     "title": "File:Flamingos Natural Habitat, Dubai.jpg",
+     "artist": "Lovellajane",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Two_flamingos_in_water.jpg/1920px-Two_flamingos_in_water.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Two_flamingos_in_water.jpg",
+     "title": "File:Two flamingos in water.jpg",
+     "artist": "Sonia Dapic",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "fujairah-fort",
+   "emirate": "Fujairah",
+   "series": "review",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "من أقدم قلاع\nالإمارات",
+    "kicker": "الفجيرة • قلعة الفجيرة",
+    "sub": "من القرن 16"
+   },
+   "info_slides": [
+    {
+     "heading": "القصة",
+     "rows": [
+      [
+       "العمر",
+       "تعود للقرن 16"
+      ],
+      [
+       "التصنيف",
+       "من أقدم وأكبر القلاع في الدولة"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "يومياً",
+       "8 الصبح لين 6 المسا"
+      ]
+     ],
+     "note": "حسب هيئة الفجيرة للسياحة"
+    },
+    {
+     "heading": "نصيحة",
+     "rows": [
+      [
+       "أحلى وقت",
+       "العصر لما تخف الشمس"
+      ],
+      [
+       "الصور",
+       "الجبال وراها تعطي منظر حلو"
+      ]
+     ],
+     "note": null
+    }
+   ],
+   "caption_hook": "قلعة عمرها من القرن 16… من أقدم قلاع الإمارات 🏰",
+   "caption_bullets": [
+    "🏰 قلعة الفجيرة تعود للقرن 16، ومن أقدم وأكبر القلاع في الدولة.",
+    "⏰ المواعيد الرسمية من 8 الصبح لين 6 المسا.",
+    "📸 روحوا العصر، والجبال وراها تعطي أحلى صورة."
+   ],
+   "source_names_ar": "هيئة الفجيرة للسياحة والآثار",
+   "hashtags": [
+    "#وين_نروح",
+    "#الفجيرة",
+    "#قلعة_الفجيرة",
+    "#الإمارات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "16th century, among oldest & largest, hours 8-18: https://tourism.fujairah.ae/destinations/fujairah-fort"
+   ],
+   "dropped_conflicts": [
+    "Entry fee - official page silent; older report says free -> not stated"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Al_Bithnah_Fort%2C_Fujairah%2C_UAE.jpg/1920px-Al_Bithnah_Fort%2C_Fujairah%2C_UAE.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Bithnah_Fort,_Fujairah,_UAE.jpg",
+     "title": "File:Al Bithnah Fort, Fujairah, UAE.jpg",
+     "artist": "Mike \"fasmike\" Che",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Fujairah_Fort_Side_View%2C_Fujairah%2C_UAE.jpg/1920px-Fujairah_Fort_Side_View%2C_Fujairah%2C_UAE.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Fujairah_Fort_Side_View,_Fujairah,_UAE.jpg",
+     "title": "File:Fujairah Fort Side View, Fujairah, UAE.jpg",
+     "artist": "Mike Che",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Fujairah_Fort_UAE.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Fujairah_Fort_UAE.jpg",
+     "title": "File:Fujairah Fort UAE.jpg",
+     "artist": "Aumars",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Fujairah_Fort.jpg/1920px-Fujairah_Fort.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Fujairah_Fort.jpg",
+     "title": "File:Fujairah Fort.jpg",
+     "artist": "Clémence Jacqueri",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Fujairah_Fort_%281%29.jpg/1920px-Fujairah_Fort_%281%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Fujairah_Fort_(1).jpg",
+     "title": "File:Fujairah Fort (1).jpg",
+     "artist": "Marko",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "jubail-mangrove",
+   "emirate": "Abu Dhabi",
+   "series": "guide",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "ممشى 2 كم\nوسط القرم",
+    "kicker": "أبوظبي • منتزه القرم في الجبيل",
+    "sub": "المواعيد والسعر"
+   },
+   "info_slides": [
+    {
+     "heading": "الممشى",
+     "rows": [
+      [
+       "الطول",
+       "حوالي 2 كم"
+      ],
+      [
+       "المسارات",
+       "3 مسارات مع استراحات"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "الأسعار",
+     "rows": [
+      [
+       "الممشى الخشبي",
+       "20 درهم"
+      ],
+      [
+       "المناطق العامة",
+       "ببلاش"
+      ]
+     ],
+     "note": "بعض الأنشطة لها رسوم وحجز"
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "يومياً",
+       "7 الصبح لين 9 المسا"
+      ],
+      [
+       "آخر دخول للممشى",
+       "8 المسا"
+      ]
+     ],
+     "note": "ممنوع السباحة والحيوانات الأليفة"
+    }
+   ],
+   "caption_hook": "ممشى خشبي 2 كم وسط القرم في أبوظبي، وبكم؟ 🌿",
+   "caption_bullets": [
+    "🌿 منتزه القرم في جزيرة الجبيل فيه ممشى خشبي حوالي 2 كم بثلاث مسارات.",
+    "🎟️ الممشى 20 درهم، والمناطق العامة ببلاش.",
+    "⏰ يومياً 7 الصبح لين 9 المسا، وآخر دخول للممشى 8.",
+    "🚫 ممنوع السباحة والحيوانات الأليفة وإطعام الحيوانات."
+   ],
+   "source_names_ar": "الموقع الرسمي لمنتزه القرم في الجبيل",
+   "hashtags": [
+    "#وين_نروح",
+    "#أبوظبي",
+    "#القرم",
+    "#طلعات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Hours 7-21, last entry 20, public areas free, rules: https://www.jubailmangrovepark.ae/",
+    "Boardwalk AED 20, ~2 km, 3 trails: https://www.jubailmangrovepark.ae/en/activities/boardwalk-experience"
+   ],
+   "dropped_conflicts": [
+    "jubailisland.ae lists 7-22 -> park site 7-21 used (official park operator)"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Mangrove_Park.jpg/1920px-Mangrove_Park.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Mangrove_Park.jpg",
+     "title": "File:Mangrove Park.jpg",
+     "artist": "Ronnie Altising",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Jubail_Horizon_at_the_Park.jpg/1920px-Jubail_Horizon_at_the_Park.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Jubail_Horizon_at_the_Park.jpg",
+     "title": "File:Jubail Horizon at the Park.jpg",
+     "artist": "Sendamuse",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Mangrove_Tree_at_Jubail_Mangrove_Park.jpg/1920px-Mangrove_Tree_at_Jubail_Mangrove_Park.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Mangrove_Tree_at_Jubail_Mangrove_Park.jpg",
+     "title": "File:Mangrove Tree at Jubail Mangrove Park.jpg",
+     "artist": "IndonesianMom",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Jubail_Mangrove_Park_14_January.jpg/1920px-Jubail_Mangrove_Park_14_January.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Jubail_Mangrove_Park_14_January.jpg",
+     "title": "File:Jubail Mangrove Park 14 January.jpg",
+     "artist": "IndonesianMom",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Jubail_Mangrove_Park.jpg/1920px-Jubail_Mangrove_Park.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Jubail_Mangrove_Park.jpg",
+     "title": "File:Jubail Mangrove Park.jpg",
+     "artist": "Sendamuse",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "al-shindagha",
+   "emirate": "Dubai",
+   "series": "review",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "بيت العطور\nفي دبي القديمة",
+    "kicker": "دبي • متحف الشندغة",
+    "sub": "التذكرة والمواعيد"
+   },
+   "info_slides": [
+    {
+     "heading": "التذاكر",
+     "rows": [
+      [
+       "الكبار",
+       "50 درهم"
+      ],
+      [
+       "الطلاب (5 - 24)",
+       "20 درهم"
+      ]
+     ],
+     "note": "التذكرة تشمل بيت العطور وكل الأجنحة"
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "يومياً",
+       "10 الصبح لين 8 المسا"
+      ],
+      [
+       "آخر دخول",
+       "7 المسا"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "ليش تروحون؟",
+     "rows": [
+      [
+       "المكان",
+       "على خور دبي في الشندغة"
+      ],
+      [
+       "أشهر جناح",
+       "بيت العطور"
+      ]
+     ],
+     "note": null
+    }
+   ],
+   "caption_hook": "متحف فيه بيت كامل للعطور في دبي القديمة 👃",
+   "caption_bullets": [
+    "🏛️ متحف الشندغة على خور دبي، وتذكرته تشمل بيت العطور وكل الأجنحة.",
+    "🎟️ الكبار 50 درهم، والطلاب (5 - 24 سنة) 20 درهم.",
+    "⏰ يومياً 10 الصبح لين 8 المسا، وآخر دخول 7."
+   ],
+   "source_names_ar": "دبي للثقافة",
+   "hashtags": [
+    "#وين_نروح",
+    "#دبي",
+    "#الشندغة",
+    "#متاحف_الإمارات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Hours: https://alshindagha.dubaiculture.gov.ae/en/PlanYourVisit/Pages/default.aspx",
+    "Prices incl. Perfume House: https://dubaiculture.gov.ae/en/e-services/museum-services--Ticket-Services"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Al_Shindagha_Watchtower_in_perspective_view.jpg/1920px-Al_Shindagha_Watchtower_in_perspective_view.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Shindagha_Watchtower_in_perspective_view.jpg",
+     "title": "File:Al Shindagha Watchtower in perspective view.jpg",
+     "artist": "أمين علوان",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Al_Shindagha_Watchtower_Watch_Tower_From_the_South.jpg/1920px-Al_Shindagha_Watchtower_Watch_Tower_From_the_South.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Shindagha_Watchtower_Watch_Tower_From_the_South.jpg",
+     "title": "File:Al Shindagha Watchtower Watch Tower From the South.jpg",
+     "artist": "Michiel Basson",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/AL_Shindagha_Watchtower.jpg/1920px-AL_Shindagha_Watchtower.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:AL_Shindagha_Watchtower.jpg",
+     "title": "File:AL Shindagha Watchtower.jpg",
+     "artist": "Celia Brock",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Al_Shindagha_Watch_tower.jpg/1920px-Al_Shindagha_Watch_tower.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Shindagha_Watch_tower.jpg",
+     "title": "File:Al Shindagha Watch tower.jpg",
+     "artist": "Ashfahad poochakandy Keezhath",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Al_Shindagha_Watchtower_in_perspective_view.jpg/1920px-Al_Shindagha_Watchtower_in_perspective_view.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Shindagha_Watchtower_in_perspective_view.jpg",
+     "title": "File:Al Shindagha Watchtower in perspective view.jpg",
+     "artist": "أمين علوان",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "mleiha",
+   "emirate": "Sharjah",
+   "series": "review",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "آثار عمرها آلاف\nالسنين وسط الصحرا",
+    "kicker": "الشارقة • مركز مليحة للآثار",
+    "sub": "65 كم من الشارقة"
+   },
+   "info_slides": [
+    {
+     "heading": "شو فيه؟",
+     "rows": [
+      [
+       "مدفن",
+       "من حضارة أم النار حوالي 2300 قبل الميلاد"
+      ],
+      [
+       "أدوات",
+       "من العصر الحجري"
+      ]
+     ],
+     "note": "وقلعة من فترة مليحة"
+    },
+    {
+     "heading": "الدخول",
+     "rows": [
+      [
+       "فوق 12 سنة",
+       "25 درهم"
+      ]
+     ],
+     "note": "الجولات البرية لها حجز ورسوم منفصلة"
+    },
+    {
+     "heading": "شلون توصلون؟",
+     "rows": [
+      [
+       "الطريق",
+       "الشارقة - كلباء E102 ثم E55"
+      ],
+      [
+       "المسافة",
+       "حوالي 65 كم من الشارقة"
+      ]
+     ],
+     "note": "وفيه تخييم ومراقبة نجوم"
+    }
+   ],
+   "caption_hook": "آثار عمرها آلاف السنين وسط صحرا الشارقة 🏜️",
+   "caption_bullets": [
+    "🏺 مركز مليحة فيه مدفن من حضارة أم النار حوالي 2300 قبل الميلاد، وأدوات من العصر الحجري، وقلعة من فترة مليحة.",
+    "🎟️ الدخول 25 درهم لفوق 12 سنة.",
+    "🚗 حوالي 65 كم من الشارقة عن طريق E102 ثم E55، وحوله تخييم ومراقبة نجوم."
+   ],
+   "source_names_ar": "وزارة التغير المناخي والبيئة",
+   "hashtags": [
+    "#وين_نروح",
+    "#الشارقة",
+    "#مليحة",
+    "#آثار",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Facts, AED 25 >12, route 65 km: https://moccae.gov.ae/en/knowledge/ecotourism/mleiha-archaeological-centre"
+   ],
+   "dropped_conflicts": [
+    "Hours (MOCCAE typo vs guides) and child price age bands (3-12 vs 5-10) -> not given"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Mleiha_01.jpg/1920px-Mleiha_01.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Mleiha_01.jpg",
+     "title": "File:Mleiha 01.jpg",
+     "artist": "DonaldEsola",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Mleiha_tomb2.jpg/1920px-Mleiha_tomb2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Mleiha_tomb2.jpg",
+     "title": "File:Mleiha tomb2.jpg",
+     "artist": "Angela Manthorpe",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Detail_Mleiha_01.jpg/1920px-Detail_Mleiha_01.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Detail_Mleiha_01.jpg",
+     "title": "File:Detail Mleiha 01.jpg",
+     "artist": "Angela Manthorpe",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Mleiha%2C_Sharjah-UAE.jpg/1920px-Mleiha%2C_Sharjah-UAE.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Mleiha,_Sharjah-UAE.jpg",
+     "title": "File:Mleiha, Sharjah-UAE.jpg",
+     "artist": "Salimansari99",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Mleiha_03.jpg/1920px-Mleiha_03.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Mleiha_03.jpg",
+     "title": "File:Mleiha 03.jpg",
+     "artist": "DonaldEsola",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "szgm-tips",
+   "emirate": "Abu Dhabi",
+   "series": "tips",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "رايحين جامع\nالشيخ زايد؟",
+    "kicker": "أبوظبي • نصايح قبل الزيارة",
+    "sub": "التذكرة واللبس والمواعيد"
+   },
+   "info_slides": [
+    {
+     "heading": "التذكرة",
+     "rows": [
+      [
+       "حاملي الهوية",
+       "5 دراهم"
+      ],
+      [
+       "الزوار من برا",
+       "10 دراهم"
+      ],
+      [
+       "المصلين",
+       "ببلاش"
+      ]
+     ],
+     "note": "احجزوا التصريح أونلاين مسبقاً"
+    },
+    {
+     "heading": "المواعيد للزوار",
+     "rows": [
+      [
+       "السبت - الخميس",
+       "9 الصبح لين 8:30 المسا"
+      ],
+      [
+       "الجمعة",
+       "9 - 11:30 الصبح، و2:30 - 8:30 المسا"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "اللبس",
+     "rows": [
+      [
+       "الحريم",
+       "لبس واسع لين الكعب، أكمام طويلة، وغطاء شعر"
+      ],
+      [
+       "الرياييل",
+       "بنطلون طويل وبدون ملابس ضيقة"
+      ]
+     ],
+     "note": null
+    }
+   ],
+   "caption_hook": "رايحين جامع الشيخ زايد؟ 3 أشياء لازم تعرفونها قبل 👇",
+   "caption_bullets": [
+    "🎟️ الزيارة بتصريح يتحجز أونلاين: 5 دراهم لحاملي الهوية الإماراتية، 10 للزوار من برا، والمصلين ببلاش.",
+    "⏰ السبت للخميس 9 الصبح لين 8:30 المسا. الجمعة 9 لين 11:30 الصبح ومن 2:30 لين 8:30 المسا.",
+    "👗 اللبس محتشم: للحريم لبس واسع وأكمام طويلة وغطاء شعر، وللرياييل بنطلون طويل."
+   ],
+   "source_names_ar": "مركز جامع الشيخ زايد الكبير",
+   "hashtags": [
+    "#وين_نروح",
+    "#أبوظبي",
+    "#جامع_الشيخ_زايد",
+    "#نصايح",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Fees & booking: https://www.szgmc.gov.ae/en/worshippers/en-v-faqs ; https://www.thenationalnews.com/news/uae/2026/09/17/sheikh-zayed-grand-mosque-abu-dhabi-visitor-entry-fee/",
+    "Hours & dress code: https://szgmc.gov.ae/en/worshippers/en-od-visiting-hours"
+   ],
+   "dropped_conflicts": [
+    "Tour operator price (AED 8) - not used"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Abu_Dhabi_-_The_Ritz-Carlton_Abu_Dhabi%2C_Grand_Canal_-_%D9%81%D9%86%D8%AF%D9%82_%D8%B1%D9%8A%D8%AA%D8%B2_%D9%83%D8%A7%D8%B1%D9%84%D8%AA%D9%88%D9%86_%D8%A3%D8%A8%D9%88_%D8%B8%D8%A8%D9%8A%D8%8C_%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%A9_%D8%A7%D9%84%D9%83%D8%A8%D8%B1%D9%89_-_sunset_-_%D8%BA%D8%B1%D9%88%D8%A8_-_panoramio.jpg/1920px-thumbnail.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Abu_Dhabi_-_The_Ritz-Carlton_Abu_Dhabi,_Grand_Canal_-_%D9%81%D9%86%D8%AF%D9%82_%D8%B1%D9%8A%D8%AA%D8%B2_%D9%83%D8%A7%D8%B1%D9%84%D8%AA%D9%88%D9%86_%D8%A3%D8%A8%D9%88_%D8%B8%D8%A8%D9%8A%D8%8C_%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%A9_%D8%A7%D9%84%D9%83%D8%A8%D8%B1%D9%89_-_sunset_-_%D8%BA%D8%B1%D9%88%D8%A8_-_panoramio.jpg",
+     "title": "File:Abu Dhabi - The Ritz-Carlton Abu Dhabi, Grand Canal - فندق ريتز كارلتون أبو ظبي، القناة الكبرى - sunset - غروب - panoramio.jpg",
+     "artist": "giggel",
+     "license": "CC BY 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Grand_mosque_in_Abu_Dhabi_-_P1030160.jpg/1920px-Grand_mosque_in_Abu_Dhabi_-_P1030160.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Grand_mosque_in_Abu_Dhabi_-_P1030160.jpg",
+     "title": "File:Grand mosque in Abu Dhabi - P1030160.jpg",
+     "artist": "Lars Plougmann",
+     "license": "CC BY-SA 2.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Abu_Dhabi_-_The_Ritz-Carlton_Abu_Dhabi%2C_Grand_Canal_-_%D9%81%D9%86%D8%AF%D9%82_%D8%B1%D9%8A%D8%AA%D8%B2_%D9%83%D8%A7%D8%B1%D9%84%D8%AA%D9%88%D9%86_%D8%A3%D8%A8%D9%88_%D8%B8%D8%A8%D9%8A%D8%8C_%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%A9_%D8%A7%D9%84%D9%83%D8%A8%D8%B1%D9%89_-_Sheikh_Zayed_Mosque_reflected_in_the_windows_-_%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D8%B2%D8%A7%D9%8A_-_panoramio.jpg/1920px-thumbnail.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Abu_Dhabi_-_The_Ritz-Carlton_Abu_Dhabi,_Grand_Canal_-_%D9%81%D9%86%D8%AF%D9%82_%D8%B1%D9%8A%D8%AA%D8%B2_%D9%83%D8%A7%D8%B1%D9%84%D8%AA%D9%88%D9%86_%D8%A3%D8%A8%D9%88_%D8%B8%D8%A8%D9%8A%D8%8C_%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%A9_%D8%A7%D9%84%D9%83%D8%A8%D8%B1%D9%89_-_Sheikh_Zayed_Mosque_reflected_in_the_windows_-_%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D8%B2%D8%A7%D9%8A_-_panoramio.jpg",
+     "title": "File:Abu Dhabi - The Ritz-Carlton Abu Dhabi, Grand Canal - فندق ريتز كارلتون أبو ظبي، القناة الكبرى - Sheikh Zayed Mosque reflected in the windows - مسجد الشيخ زاي - panoramio.jpg",
+     "artist": "Edgar El",
+     "license": "CC BY 3.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Gradens_Sheikh_Zayed_Grand_Mosque_in_Abu_Dhabi_-_panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Gradens_Sheikh_Zayed_Grand_Mosque_in_Abu_Dhabi_-_panoramio.jpg",
+     "title": "File:Gradens Sheikh Zayed Grand Mosque in Abu Dhabi - panoramio.jpg",
+     "artist": "Jaseem Hamza",
+     "license": "CC BY 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Abu_Dhabi_-_The_Ritz-Carlton_Abu_Dhabi%2C_Grand_Canal_-_%D9%81%D9%86%D8%AF%D9%82_%D8%B1%D9%8A%D8%AA%D8%B2_%D9%83%D8%A7%D8%B1%D9%84%D8%AA%D9%88%D9%86_%D8%A3%D8%A8%D9%88_%D8%B8%D8%A8%D9%8A%D8%8C_%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%A9_%D8%A7%D9%84%D9%83%D8%A8%D8%B1%D9%89_-_sunset_-_%D8%BA%D8%B1%D9%88%D8%A8_-_panoramio.jpg/1920px-thumbnail.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Abu_Dhabi_-_The_Ritz-Carlton_Abu_Dhabi,_Grand_Canal_-_%D9%81%D9%86%D8%AF%D9%82_%D8%B1%D9%8A%D8%AA%D8%B2_%D9%83%D8%A7%D8%B1%D9%84%D8%AA%D9%88%D9%86_%D8%A3%D8%A8%D9%88_%D8%B8%D8%A8%D9%8A%D8%8C_%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%A9_%D8%A7%D9%84%D9%83%D8%A8%D8%B1%D9%89_-_sunset_-_%D8%BA%D8%B1%D9%88%D8%A8_-_panoramio.jpg",
+     "title": "File:Abu Dhabi - The Ritz-Carlton Abu Dhabi, Grand Canal - فندق ريتز كارلتون أبو ظبي، القناة الكبرى - sunset - غروب - panoramio.jpg",
+     "artist": "giggel",
+     "license": "CC BY 3.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "al-noor-island",
+   "emirate": "Sharjah",
+   "series": "guide",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "جزيرة فراشات\nفي الشارقة",
+    "kicker": "الشارقة • جزيرة النور",
+    "sub": "الأسعار والمواعيد"
+   },
+   "info_slides": [
+    {
+     "heading": "التذاكر",
+     "rows": [
+      [
+       "دخول عادي",
+       "35 درهم كبار، 20 أطفال (3 - 12)"
+      ],
+      [
+       "مع بيت الفراشات",
+       "50 درهم كبار، 30 أطفال"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "أيام الأسبوع",
+       "9 الصبح لين 11 الليل"
+      ],
+      [
+       "الويكند",
+       "9 الصبح لين 12 نص الليل"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "بيت الفراشات",
+     "rows": [
+      [
+       "المواعيد",
+       "يومياً 9 الصبح لين 6 المسا"
+      ]
+     ],
+     "note": "روحوا قبل 6 إذا تبون الفراشات"
+    }
+   ],
+   "caption_hook": "جزيرة فيها بيت فراشات وسط الشارقة 🦋 كم التذكرة؟",
+   "caption_bullets": [
+    "🎟️ دخول عادي 35 درهم للكبار و20 للأطفال (3 - 12). ومع بيت الفراشات 50 للكبار و30 للأطفال.",
+    "⏰ أيام الأسبوع 9 الصبح لين 11 الليل، والويكند لين نص الليل.",
+    "🦋 بيت الفراشات يسكر 6 المسا، فروحوا بدري."
+   ],
+   "source_names_ar": "الموقع الرسمي لجزيرة النور",
+   "hashtags": [
+    "#وين_نروح",
+    "#الشارقة",
+    "#جزيرة_النور",
+    "#طلعات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Prices: https://alnoorisland.ae/do/",
+    "Hours: https://alnoorisland.ae/contact-us/"
+   ],
+   "dropped_conflicts": [
+    "Explorer Pass - not used"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Noor_Island_from_Above.jpg/1920px-Noor_Island_from_Above.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Noor_Island_from_Above.jpg",
+     "title": "File:Noor Island from Above.jpg",
+     "artist": "Florian Kriechbaumer",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/SHARJAH_NOOR_ISLAND_2.jpg/1920px-SHARJAH_NOOR_ISLAND_2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:SHARJAH_NOOR_ISLAND_2.jpg",
+     "title": "File:SHARJAH NOOR ISLAND 2.jpg",
+     "artist": "SHARON VISHAKHAM",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/SHARJAH_NOOR_ISLAND_3.jpg/1920px-SHARJAH_NOOR_ISLAND_3.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:SHARJAH_NOOR_ISLAND_3.jpg",
+     "title": "File:SHARJAH NOOR ISLAND 3.jpg",
+     "artist": "SHARON VISHAKHAM",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/AL_NOOR_ISLAND_AND_SHARJAH_AL_MAJAZ.jpg/1920px-AL_NOOR_ISLAND_AND_SHARJAH_AL_MAJAZ.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:AL_NOOR_ISLAND_AND_SHARJAH_AL_MAJAZ.jpg",
+     "title": "File:AL NOOR ISLAND AND SHARJAH AL MAJAZ.jpg",
+     "artist": "SHARON VISHAKHAM",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/AL_NOORISLAND_AND_SHARJAH_AL_MAJAZ.jpg/1920px-AL_NOORISLAND_AND_SHARJAH_AL_MAJAZ.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:AL_NOORISLAND_AND_SHARJAH_AL_MAJAZ.jpg",
+     "title": "File:AL NOORISLAND AND SHARJAH AL MAJAZ.jpg",
+     "artist": "SHARON VISHAKHAM",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "masfout",
+   "emirate": "Ajman",
+   "series": "free",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "عجمان فيها\nجبال؟",
+    "kicker": "عجمان • مصفوت",
+    "sub": "قلعة ببلاش ومسارات"
+   },
+   "info_slides": [
+    {
+     "heading": "وين؟",
+     "rows": [
+      [
+       "المكان",
+       "مصفوت، منطقة جبلية تتبع عجمان"
+      ],
+      [
+       "المسافة",
+       "حوالي 90 دقيقة من مدينة عجمان"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "شو تسوون؟",
+     "rows": [
+      [
+       "قلعة مصفوت",
+       "موقع تراثي مفتوح وببلاش"
+      ],
+      [
+       "الأنشطة",
+       "هايكنج ودراجات جبلية وشوي"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "نصيحة",
+     "rows": [
+      [
+       "أحلى موسم",
+       "أكتوبر لين أبريل"
+      ],
+      [
+       "الوقت",
+       "الصبح بدري أو العصر"
+      ]
+     ],
+     "note": "خذوا ماي وحذاء مريح"
+    }
+   ],
+   "caption_hook": "عجمان فيها جبال؟ إي، في مصفوت ⛰️",
+   "caption_bullets": [
+    "⛰️ مصفوت منطقة جبلية تتبع عجمان، حوالي ساعة ونص من مدينة عجمان.",
+    "🏰 قلعة مصفوت موقع تراثي مفتوح والدخول ببلاش.",
+    "🚶 مناسبة للهايكنج والدراجات الجبلية والشوي، وأحلى موسم من أكتوبر لين أبريل."
+   ],
+   "source_names_ar": "زوروا عجمان ووزارة التغير المناخي والبيئة",
+   "hashtags": [
+    "#وين_نروح",
+    "#عجمان",
+    "#مصفوت",
+    "#هايكنج",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Masfout Castle free outdoor site: https://visit-ajman.ae/en/destinations/masfout/masfout-castle",
+    "Route ~90 min, activities: https://visit-ajman.ae/en/destinations/masfout ; season: https://www.moccae.gov.ae/en/knowledge/ecotourism/masfout"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Masfout_Fort.jpg/1920px-Masfout_Fort.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Masfout_Fort.jpg",
+     "title": "File:Masfout Fort.jpg",
+     "artist": "Alexandermcnabb",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Masfut_-_Panoramic_view_-_Wadi_Hadf_and_Al_Hamam_Tower.jpg/1920px-Masfut_-_Panoramic_view_-_Wadi_Hadf_and_Al_Hamam_Tower.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Masfut_-_Panoramic_view_-_Wadi_Hadf_and_Al_Hamam_Tower.jpg",
+     "title": "File:Masfut - Panoramic view - Wadi Hadf and Al Hamam Tower.jpg",
+     "artist": "IbrahimKumar",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Masfut_-_Wadi_Hadf_-_Al_Hamam_Tower.jpg/1920px-Masfut_-_Wadi_Hadf_-_Al_Hamam_Tower.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Masfut_-_Wadi_Hadf_-_Al_Hamam_Tower.jpg",
+     "title": "File:Masfut - Wadi Hadf - Al Hamam Tower.jpg",
+     "artist": "IbrahimKumar",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Masfut_-_Wadi_Hadf-2.jpg/1920px-Masfut_-_Wadi_Hadf-2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Masfut_-_Wadi_Hadf-2.jpg",
+     "title": "File:Masfut - Wadi Hadf-2.jpg",
+     "artist": "IbrahimKumar",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/%28%28Wiki_Loves_Earth_2021AE%29%29.jpg/1920px-%28%28Wiki_Loves_Earth_2021AE%29%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:((Wiki_Loves_Earth_2021AE)).jpg",
+     "title": "File:((Wiki Loves Earth 2021AE)).jpg",
+     "artist": "Zainab Rampurwala",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "jebel-hafeet",
+   "emirate": "Abu Dhabi (Al Ain)",
+   "series": "guide",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "أعلى قمة\nفي أبوظبي",
+    "kicker": "العين • جبل حفيت",
+    "sub": "الطريق 11.7 كم"
+   },
+   "info_slides": [
+    {
+     "heading": "ليش مميز؟",
+     "rows": [
+      [
+       "الترتيب",
+       "أعلى قمة في أبوظبي وثاني أعلى قمة في الدولة"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "الطريق",
+     "rows": [
+      [
+       "الطول",
+       "11.7 كم معبّد ومنور"
+      ],
+      [
+       "المنظر",
+       "العين كاملة من فوق"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "تاريخ",
+     "rows": [
+      [
+       "عند سفحه",
+       "أكثر من 500 قبر عمرها حوالي 5000 سنة"
+      ]
+     ],
+     "note": "أحلى وقت للطلعة الشروق أو الغروب"
+    }
+   ],
+   "caption_hook": "أعلى قمة في أبوظبي، والطريق لها 11.7 كم 🌄",
+   "caption_bullets": [
+    "⛰️ جبل حفيت أعلى قمة في أبوظبي وثاني أعلى قمة في الإمارات.",
+    "🛣️ الطريق للقمة 11.7 كم معبّد ومنور، وفوق تشوفون العين كاملة.",
+    "🪨 عند سفحه أكثر من 500 قبر عمرها حوالي 5000 سنة.",
+    "🌅 أحلى وقت الشروق أو الغروب."
+   ],
+   "source_names_ar": "زوروا أبوظبي وهيئة البيئة أبوظبي",
+   "hashtags": [
+    "#وين_نروح",
+    "#العين",
+    "#جبل_حفيت",
+    "#طلعات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Highest in AD, 2nd UAE, road 11.7 km paved & lit, sunrise/sunset: https://visitabudhabi.ae/en/things-to-do/nature-and-wildlife/natural-wonders/jebel-hafit",
+    "500+ tombs 5,000 years: https://www.ead.gov.ae/en/Experience-Green-Abu-Dhabi/Places-To-Go/Jabal-Hafit-National--Park"
+   ],
+   "dropped_conflicts": [
+    "Height: 1,249 m (Visit AD) vs 1,240 m (EAD) -> not given",
+    "Number of turns (21/22/60) -> not given"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Jabel_Hafeet_National_Park.jpg/1920px-Jabel_Hafeet_National_Park.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Jabel_Hafeet_National_Park.jpg",
+     "title": "File:Jabel Hafeet National Park.jpg",
+     "artist": "Ahmedhassanyassin",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Jebel_hafeet_wide_shot.jpg/1920px-Jebel_hafeet_wide_shot.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Jebel_hafeet_wide_shot.jpg",
+     "title": "File:Jebel hafeet wide shot.jpg",
+     "artist": "Zainmaniyar",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Jebel_Hafeet.jpg/1920px-Jebel_Hafeet.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Jebel_Hafeet.jpg",
+     "title": "File:Jebel Hafeet.jpg",
+     "artist": "Angela Manthorpe",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Jebel_Hafeet%2C_Al_Ain_-_panoramio.jpg/1920px-Jebel_Hafeet%2C_Al_Ain_-_panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Jebel_Hafeet,_Al_Ain_-_panoramio.jpg",
+     "title": "File:Jebel Hafeet, Al Ain - panoramio.jpg",
+     "artist": "Xiaotong Gao",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Jabel_Hafeet_National_Park.jpg/1920px-Jabel_Hafeet_National_Park.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Jabel_Hafeet_National_Park.jpg",
+     "title": "File:Jabel Hafeet National Park.jpg",
+     "artist": "Ahmedhassanyassin",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "al-fahidi",
+   "emirate": "Dubai",
+   "series": "free",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "دبي القديمة\nببلاش",
+    "kicker": "دبي • حي الفهيدي التاريخي",
+    "sub": "بيوت البراجيل"
+   },
+   "info_slides": [
+    {
+     "heading": "شو هو؟",
+     "rows": [
+      [
+       "المكان",
+       "حي تاريخي في بر دبي"
+      ],
+      [
+       "يمثل",
+       "حياة دبي من منتصف القرن 19 لين السبعينات"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "البراجيل",
+     "rows": [
+      [
+       "الفكرة",
+       "أبراج هوا تدخل الهوا البارد للبيوت"
+      ]
+     ],
+     "note": "قبل المكيفات"
+    },
+    {
+     "heading": "الزيارة",
+     "rows": [
+      [
+       "الدخول",
+       "ببلاش"
+      ],
+      [
+       "فيه",
+       "معارض ومقاهي ومراكز ثقافية"
+      ]
+     ],
+     "note": null
+    }
+   ],
+   "caption_hook": "تمشون في دبي القديمة ببلاش؟ إي، في الفهيدي 👇",
+   "caption_bullets": [
+    "🏘️ حي الفهيدي التاريخي في بر دبي يمثل حياة دبي من منتصف القرن 19 لين السبعينات.",
+    "🌬️ شوفوا البراجيل: أبراج هوا كانت تدخل الهوا البارد للبيوت قبل المكيفات.",
+    "🎟️ الدخول ببلاش، وفيه معارض ومقاهي."
+   ],
+   "source_names_ar": "دبي للثقافة وزوروا دبي",
+   "hashtags": [
+    "#وين_نروح",
+    "#دبي",
+    "#الفهيدي",
+    "#أماكن_ببلاش",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Free, wind towers, mid-19th c to 1970s: https://dubaiculture.gov.ae/en/attractions/heritage-sites/al-fahidi-historical-neighbourhood ; https://www.visitdubai.com/en/places-to-visit/al-fahidi-historical-neighbourhood"
+   ],
+   "dropped_conflicts": [
+    "Hours 7-20 (one non-official source) -> not given"
+   ],
+   "photos": [
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Camello_y_campamento%2C_Al_Bastakiya%2C_Dubai%2C_2009-11-23%2C_DD_8878.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Camello_y_campamento,_Al_Bastakiya,_Dubai,_2009-11-23,_DD_8878.jpg",
+     "title": "File:Camello y campamento, Al Bastakiya, Dubai, 2009-11-23, DD 8878.jpg",
+     "artist": "Diego Delso",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Al_Bastakiya-Dubai8888.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Bastakiya-Dubai8888.JPG",
+     "title": "File:Al Bastakiya-Dubai8888.JPG",
+     "artist": "Diego Delso",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/A_quaint_little_alley_in_Al_Bastakiya.jpg/1920px-A_quaint_little_alley_in_Al_Bastakiya.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:A_quaint_little_alley_in_Al_Bastakiya.jpg",
+     "title": "File:A quaint little alley in Al Bastakiya.jpg",
+     "artist": "Shreeamehra",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Bastakiya%2C_Old_Dubai_%288970753529%29.jpg/1920px-Bastakiya%2C_Old_Dubai_%288970753529%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Bastakiya,_Old_Dubai_(8970753529).jpg",
+     "title": "File:Bastakiya, Old Dubai (8970753529).jpg",
+     "artist": "Fabio Achilli from Milano, Italy",
+     "license": "CC BY 2.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Bastakiya%2C_Old_Dubai_%288972028630%29.jpg/1920px-Bastakiya%2C_Old_Dubai_%288972028630%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Bastakiya,_Old_Dubai_(8972028630).jpg",
+     "title": "File:Bastakiya, Old Dubai (8972028630).jpg",
+     "artist": "Fabio Achilli from Milano, Italy",
+     "license": "CC BY 2.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "khor-kalba",
+   "emirate": "Sharjah",
+   "series": "guide",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "أبعد غابة قرم\nشمالاً في العالم",
+    "kicker": "الشارقة • محمية القرم في كلباء",
+    "sub": "على الساحل الشرقي"
+   },
+   "info_slides": [
+    {
+     "heading": "شو فيها؟",
+     "rows": [
+      [
+       "المساحة",
+       "أكثر من 500 هكتار قرم محمي"
+      ],
+      [
+       "الحياة",
+       "طيور نادرة وسلاحف"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "شو تسوون؟",
+     "rows": [
+      [
+       "الأنشطة",
+       "جولات كاياك وبادل بورد مع مرشد"
+      ],
+      [
+       "أو",
+       "ناظور ومراقبة من بعيد"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "وين؟",
+     "rows": [
+      [
+       "المكان",
+       "خور كلباء، جنوب مدينة كلباء"
+      ]
+     ],
+     "note": "ممكن تشوفون طائر الرفراف أبو طوق"
+    }
+   ],
+   "caption_hook": "أبعد غابة قرم شمالاً في العالم… في الشارقة 🌿",
+   "caption_bullets": [
+    "🌿 محمية القرم في خور كلباء فيها أكثر من 500 هكتار قرم محمي، وتوصف بأنها أبعد غابة قرم شمالاً في العالم.",
+    "🐢 فيها طيور نادرة مثل الرفراف أبو طوق، وسلاحف.",
+    "🛶 فيه جولات كاياك وبادل بورد مع مرشد."
+   ],
+   "source_names_ar": "زوروا الشارقة",
+   "hashtags": [
+    "#وين_نروح",
+    "#الشارقة",
+    "#كلباء",
+    "#كاياك",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "All facts: https://www.visitsharjah.com/en/activities/nature-and-wildlife/al-qurm-protected-area/"
+   ],
+   "dropped_conflicts": [
+    "\"Oldest mangrove in Arabia\" (non-official synth) -> not used",
+    "Tour prices/times (operator) -> not used"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Khor_Kalba_01.jpg/1920px-Khor_Kalba_01.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Khor_Kalba_01.jpg",
+     "title": "File:Khor Kalba 01.jpg",
+     "artist": "Angela Manthorpe",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Khor_Kalba_02.jpg/1920px-Khor_Kalba_02.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Khor_Kalba_02.jpg",
+     "title": "File:Khor Kalba 02.jpg",
+     "artist": "Angela Manthorpe",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/%D9%85%D8%AD%D9%85%D9%8A%D8%A9_%D8%A7%D9%84%D9%82%D8%B1%D9%85_%D9%81%D9%8A_%D9%85%D8%AF%D9%8A%D9%86%D8%A9_%D9%83%D9%84%D8%A8%D8%A7%D8%A1.jpg/1920px-%D9%85%D8%AD%D9%85%D9%8A%D8%A9_%D8%A7%D9%84%D9%82%D8%B1%D9%85_%D9%81%D9%8A_%D9%85%D8%AF%D9%8A%D9%86%D8%A9_%D9%83%D9%84%D8%A8%D8%A7%D8%A1.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%AD%D9%85%D9%8A%D8%A9_%D8%A7%D9%84%D9%82%D8%B1%D9%85_%D9%81%D9%8A_%D9%85%D8%AF%D9%8A%D9%86%D8%A9_%D9%83%D9%84%D8%A8%D8%A7%D8%A1.jpg",
+     "title": "File:محمية القرم في مدينة كلباء.jpg",
+     "artist": "Amal Ali Ahmed Elshewihi",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Bridge_crossing_to_Khor_Kalba_nature_reserve.jpg/1920px-Bridge_crossing_to_Khor_Kalba_nature_reserve.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Bridge_crossing_to_Khor_Kalba_nature_reserve.jpg",
+     "title": "File:Bridge crossing to Khor Kalba nature reserve.jpg",
+     "artist": "Lxs",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Avicennia_marina_%28Acanthaceae%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Avicennia_marina_(Acanthaceae).jpg",
+     "title": "File:Avicennia marina (Acanthaceae).jpg",
+     "artist": "Dr. Alexey Yakovlev",
+     "license": "CC BY-SA 2.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "al-sinniyah",
+   "emirate": "Umm Al Quwain",
+   "series": "guide",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "جزيرة فيها 65\nموقع أثري",
+    "kicker": "أم القيوين • جزيرة السينية",
+    "sub": "وطيور مهاجرة"
+   },
+   "info_slides": [
+    {
+     "heading": "الجزيرة",
+     "rows": [
+      [
+       "الحجم",
+       "أكبر جزر أم القيوين، طولها حوالي 8 كم"
+      ],
+      [
+       "الموقع",
+       "1 كم شرق أم القيوين"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "شو فيها؟",
+     "rows": [
+      [
+       "آثار",
+       "65 موقع أثري: قبور وأبراج"
+      ],
+      [
+       "طيور",
+       "فلامينجو ونسور وبلشون"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "شلون توصلون؟",
+     "rows": [
+      [
+       "الطريقة",
+       "رحلات من نادي أم القيوين البحري أو مراكز الكايت"
+      ],
+      [
+       "الدخول",
+       "ببلاش، والرحلة برسوم"
+      ]
+     ],
+     "note": "ما فيها خدمات، خذوا ماي ونعال بحر"
+    }
+   ],
+   "caption_hook": "جزيرة في أم القيوين فيها 65 موقع أثري 🏝️",
+   "caption_bullets": [
+    "🏝️ جزيرة السينية أكبر جزر أم القيوين، طولها حوالي 8 كم.",
+    "🏺 فيها 65 موقع أثري، وتجيها طيور مهاجرة مثل الفلامينجو والبلشون.",
+    "🚤 الوصول برحلات من نادي أم القيوين البحري أو مراكز الكايت: الجزيرة ببلاش والرحلة برسوم.",
+    "⚠️ ما فيها خدمات، فخذوا ماي ونعال مناسبة."
+   ],
+   "source_names_ar": "وزارة التغير المناخي والبيئة",
+   "hashtags": [
+    "#وين_نروح",
+    "#أم_القيوين",
+    "#السينية",
+    "#طلعات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "All facts: https://moccae.gov.ae/en/knowledge/ecotourism/al-sinniyah-island (photos are UAQ mangroves, illustrative)"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Sea_of_Umm_al-Quwain_20111001.jpg/1920px-Sea_of_Umm_al-Quwain_20111001.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sea_of_Umm_al-Quwain_20111001.jpg",
+     "title": "File:Sea of Umm al-Quwain 20111001.jpg",
+     "artist": "Majid Sarmast from Richmond Hill, Canada",
+     "license": "CC BY 2.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Mangroves_near_Umm_Al_Quwwain.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Mangroves_near_Umm_Al_Quwwain.jpg",
+     "title": "File:Mangroves near Umm Al Quwwain.jpg",
+     "artist": "Arjunvsunil",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Umm_Al_Quwain_mangroves_%287267363924%29.jpg/1920px-Umm_Al_Quwain_mangroves_%287267363924%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Umm_Al_Quwain_mangroves_(7267363924).jpg",
+     "title": "File:Umm Al Quwain mangroves (7267363924).jpg",
+     "artist": "Peter Dowley from Dubai, United Arab Emirates",
+     "license": "CC BY 2.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Grey_mangroves_Avicennia_marina_at_Umm_Al_Quwain_Mangrove_Park.jpg/1920px-Grey_mangroves_Avicennia_marina_at_Umm_Al_Quwain_Mangrove_Park.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Grey_mangroves_Avicennia_marina_at_Umm_Al_Quwain_Mangrove_Park.jpg",
+     "title": "File:Grey mangroves Avicennia marina at Umm Al Quwain Mangrove Park.jpg",
+     "artist": "AmethystDreams",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Mangroves%2C_Umm_Al_Quwain.jpg/1920px-Mangroves%2C_Umm_Al_Quwain.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Mangroves,_Umm_Al_Quwain.jpg",
+     "title": "File:Mangroves, Umm Al Quwain.jpg",
+     "artist": "Lovellajane",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "rak-national-museum",
+   "emirate": "Ras Al Khaimah",
+   "series": "review",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "متحف بـ5 دراهم\nفي رأس الخيمة",
+    "kicker": "رأس الخيمة • المتحف الوطني",
+    "sub": "داخل حصن قديم"
+   },
+   "info_slides": [
+    {
+     "heading": "التذاكر",
+     "rows": [
+      [
+       "الكبار",
+       "5 دراهم"
+      ],
+      [
+       "الأطفال (5 - 13)",
+       "2 درهم"
+      ],
+      [
+       "تحت 5",
+       "ببلاش"
+      ]
+     ],
+     "note": "الدفع عند المدخل"
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "الثلاثاء - الأحد",
+       "8 الصبح لين 6 المسا"
+      ],
+      [
+       "آخر دخول",
+       "5:30"
+      ]
+     ],
+     "note": "مسكّر يوم الاثنين"
+    },
+    {
+     "heading": "نصيحة",
+     "rows": [
+      [
+       "خذوا وقتكم",
+       "تاريخ وآثار الإمارة"
+      ]
+     ],
+     "note": null
+    }
+   ],
+   "caption_hook": "متحف تذكرته 5 دراهم بس في رأس الخيمة 🏛️",
+   "caption_bullets": [
+    "🎟️ المتحف الوطني في رأس الخيمة: 5 دراهم للكبار، 2 للأطفال (5 - 13)، وتحت 5 ببلاش.",
+    "⏰ الثلاثاء للأحد 8 الصبح لين 6 المسا، وآخر دخول 5:30. مسكّر الاثنين."
+   ],
+   "source_names_ar": "زوروا رأس الخيمة",
+   "hashtags": [
+    "#وين_نروح",
+    "#رأس_الخيمة",
+    "#متاحف_الإمارات",
+    "#الإمارات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Prices, hours, Mon closed: https://visitrasalkhaimah.com/discover/attractions/national-museum-of-ras-al-khaimah/"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/The_National_Museum_of_Ras_Al_Khaimah.jpg/1920px-The_National_Museum_of_Ras_Al_Khaimah.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:The_National_Museum_of_Ras_Al_Khaimah.jpg",
+     "title": "File:The National Museum of Ras Al Khaimah.jpg",
+     "artist": "Rankin73",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Coins_Museum_%28Building_No_7%29_-_The_building_and_the_entrance_to_the_musseum.jpg/1920px-Coins_Museum_%28Building_No_7%29_-_The_building_and_the_entrance_to_the_musseum.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Coins_Museum_(Building_No_7)_-_The_building_and_the_entrance_to_the_musseum.jpg",
+     "title": "File:Coins Museum (Building No 7) - The building and the entrance to the musseum.jpg",
+     "artist": "أمين علوان",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Boca-de-fogo_de_ferro_inglesa%2C_Museu_Nacional_de_Ras_al_Khaimah%2C_Emirado_de_Ras_al_Khaimah%2C_Emirados_%C3%81rabes_Unidos_-_2021-12_-_Image_203191.jpg/1920px-Boca-de-fogo_de_ferro_inglesa%2C_Museu_Nacional_de_Ras_al_Khaimah%2C_Emirado_de_Ras_al_Khaimah%2C_Emirados_%C3%81rabes_Unidos_-_2021-12_-_Image_203191.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Boca-de-fogo_de_ferro_inglesa,_Museu_Nacional_de_Ras_al_Khaimah,_Emirado_de_Ras_al_Khaimah,_Emirados_%C3%81rabes_Unidos_-_2021-12_-_Image_203191.jpg",
+     "title": "File:Boca-de-fogo de ferro inglesa, Museu Nacional de Ras al Khaimah, Emirado de Ras al Khaimah, Emirados Árabes Unidos - 2021-12 - Image 203191.jpg",
+     "artist": "Rui Carita",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Bocas-de-fogo_de_ferro_inglesas%2C_Museu_Nacional_de_Ras_al_Khaimah%2C_Emirado_de_Ras_al_Khaimah%2C_Emirados_%C3%81rabes_Unidos_-_2021-12_-_Image_203185.jpg/1920px-Bocas-de-fogo_de_ferro_inglesas%2C_Museu_Nacional_de_Ras_al_Khaimah%2C_Emirado_de_Ras_al_Khaimah%2C_Emirados_%C3%81rabes_Unidos_-_2021-12_-_Image_203185.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Bocas-de-fogo_de_ferro_inglesas,_Museu_Nacional_de_Ras_al_Khaimah,_Emirado_de_Ras_al_Khaimah,_Emirados_%C3%81rabes_Unidos_-_2021-12_-_Image_203185.jpg",
+     "title": "File:Bocas-de-fogo de ferro inglesas, Museu Nacional de Ras al Khaimah, Emirado de Ras al Khaimah, Emirados Árabes Unidos - 2021-12 - Image 203185.jpg",
+     "artist": "Rui Carita",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/The_National_Museum_of_Ras_Al_Khaimah.jpg/1920px-The_National_Museum_of_Ras_Al_Khaimah.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:The_National_Museum_of_Ras_Al_Khaimah.jpg",
+     "title": "File:The National Museum of Ras Al Khaimah.jpg",
+     "artist": "Rankin73",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "abu-dhabi-corniche",
+   "emirate": "Abu Dhabi",
+   "series": "free",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "شاطئ بالعلم\nالأزرق… ببلاش",
+    "kicker": "أبوظبي • الكورنيش",
+    "sub": "أي بوابة؟"
+   },
+   "info_slides": [
+    {
+     "heading": "الكورنيش",
+     "rows": [
+      [
+       "الطول",
+       "8 كم واجهة بحرية"
+      ],
+      [
+       "الشاطئ",
+       "حوالي 2 كم بشهادة العلم الأزرق"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "البوابات",
+     "rows": [
+      [
+       "بوابة 4 (الساحل)",
+       "ببلاش"
+      ],
+      [
+       "بوابة 2 و3 (للعائلات)",
+       "10 دراهم كبار، 5 أطفال"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "نصيحة",
+     "rows": [
+      [
+       "المشي",
+       "الممشى على طول الكورنيش"
+      ]
+     ],
+     "note": "أحلى وقت الصبح بدري أو قبل الغروب"
+    }
+   ],
+   "caption_hook": "شاطئ بشهادة العلم الأزرق في أبوظبي… وفيه بوابة ببلاش 🏖️",
+   "caption_bullets": [
+    "🏖️ كورنيش أبوظبي 8 كم، والشاطئ حوالي 2 كم بشهادة العلم الأزرق.",
+    "🚪 بوابة 4 (الساحل) ببلاش. بوابات 2 و3 للعائلات: 10 دراهم للكبار و5 للأطفال."
+   ],
+   "source_names_ar": "زوروا أبوظبي",
+   "hashtags": [
+    "#وين_نروح",
+    "#أبوظبي",
+    "#الكورنيش",
+    "#أماكن_ببلاش",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "8 km, 2 km Blue Flag beach, gates & fees: https://visitabudhabi.ae/en/where-to-go/beaches/abu-dhabi-corniche ; https://visitabudhabi.ae/en/where-to-go/beaches/corniche-beach"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Beach_%40_Corniche_%40_Abu_Dhabi_%2815421876734%29.jpg/1920px-Beach_%40_Corniche_%40_Abu_Dhabi_%2815421876734%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Beach_@_Corniche_@_Abu_Dhabi_(15421876734).jpg",
+     "title": "File:Beach @ Corniche @ Abu Dhabi (15421876734).jpg",
+     "artist": "Guilhem Vellut from Annecy, France",
+     "license": "CC BY 2.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Abu_Dhabi_Corniche_Beach.jpg/1920px-Abu_Dhabi_Corniche_Beach.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Abu_Dhabi_Corniche_Beach.jpg",
+     "title": "File:Abu Dhabi Corniche Beach.jpg",
+     "artist": "Aravind Sivaraj",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Beach_%40_Corniche_%40_Abu_Dhabi_%2815856707648%29.jpg/1920px-Beach_%40_Corniche_%40_Abu_Dhabi_%2815856707648%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Beach_@_Corniche_@_Abu_Dhabi_(15856707648).jpg",
+     "title": "File:Beach @ Corniche @ Abu Dhabi (15856707648).jpg",
+     "artist": "Guilhem Vellut from Annecy, France",
+     "license": "CC BY 2.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Beach_%40_Corniche_%40_Abu_Dhabi_%2815421884334%29.jpg/1920px-Beach_%40_Corniche_%40_Abu_Dhabi_%2815421884334%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Beach_@_Corniche_@_Abu_Dhabi_(15421884334).jpg",
+     "title": "File:Beach @ Corniche @ Abu Dhabi (15421884334).jpg",
+     "artist": "Guilhem Vellut from Annecy, France",
+     "license": "CC BY 2.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Beach_%40_Corniche_%40_Abu_Dhabi_%2815858383037%29.jpg/1920px-Beach_%40_Corniche_%40_Abu_Dhabi_%2815858383037%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Beach_@_Corniche_@_Abu_Dhabi_(15858383037).jpg",
+     "title": "File:Beach @ Corniche @ Abu Dhabi (15858383037).jpg",
+     "artist": "Guilhem Vellut from Annecy, France",
+     "license": "CC BY 2.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "al-rafisah",
+   "emirate": "Sharjah",
+   "series": "free",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "سد بين الجبال\nفي خورفكان",
+    "kicker": "الشارقة • سد الرفيصة",
+    "sub": "كاياك وشلال ومسار"
+   },
+   "info_slides": [
+    {
+     "heading": "شو فيه؟",
+     "rows": [
+      [
+       "الماي",
+       "كاياك وقوارب بدال"
+      ],
+      [
+       "المشي",
+       "ممشى بين النخيل ومسار هايكنج"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "لا تفوتكم",
+     "rows": [
+      [
+       "الشلال",
+       "شلال صناعي وسط الخضرة"
+      ],
+      [
+       "الحصن",
+       "درج للحصن بمنظر بانورامي"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "خدمات",
+     "rows": [
+      [
+       "موجود",
+       "مطعم ومحل وجمعية ومصلى ودورات مياه"
+      ],
+      [
+       "للأطفال",
+       "3 ألعاب خارجية"
+      ]
+     ],
+     "note": "حوالي 45 موقف في المواقف الرئيسية"
+    }
+   ],
+   "caption_hook": "سد بين الجبال في طريق خورفكان، وفيه كاياك وشلال 🛶",
+   "caption_bullets": [
+    "⛰️ سد الرفيصة في طريق خورفكان بين الجبال، فيه كاياك وقوارب بدال ومسار هايكنج.",
+    "💦 لا تفوتون الشلال الصناعي، والدرج اللي يطلعكم للحصن بمنظر بانورامي.",
+    "🧺 فيه مطعم وجمعية ومصلى ودورات مياه، و3 مناطق ألعاب للأطفال."
+   ],
+   "source_names_ar": "زوروا الشارقة",
+   "hashtags": [
+    "#وين_نروح",
+    "#الشارقة",
+    "#خورفكان",
+    "#سد_الرفيصة",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "All facts: https://www.visitsharjah.com/al-rafisah-dam/"
+   ],
+   "dropped_conflicts": [
+    "Free entry (guides only) -> not stated as fact"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Al_Rafisa_Dam.jpg/1920px-Al_Rafisa_Dam.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Rafisa_Dam.jpg",
+     "title": "File:Al Rafisa Dam.jpg",
+     "artist": "Unorganised_Landings",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Al_Rafisah_dam.jpg/1920px-Al_Rafisah_dam.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Rafisah_dam.jpg",
+     "title": "File:Al Rafisah dam.jpg",
+     "artist": "Sivaprakash2004",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/The_beautiful_Al_Rafisah_Dam.jpg/1920px-The_beautiful_Al_Rafisah_Dam.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:The_beautiful_Al_Rafisah_Dam.jpg",
+     "title": "File:The beautiful Al Rafisah Dam.jpg",
+     "artist": "Rithan.100425",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/View_from_Al_Rafisah_Dam.jpg/1920px-View_from_Al_Rafisah_Dam.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:View_from_Al_Rafisah_Dam.jpg",
+     "title": "File:View from Al Rafisah Dam.jpg",
+     "artist": "Sivaprakash2004",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Al_Rafisah_Dam_reservoir_in_Khorfakkan2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Rafisah_Dam_reservoir_in_Khorfakkan2.jpg",
+     "title": "File:Al Rafisah Dam reservoir in Khorfakkan2.jpg",
+     "artist": "Richard Moses Y",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "dubai-frame",
+   "emirate": "Dubai",
+   "series": "review",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "برواز طوله\n150 متر",
+    "kicker": "دبي • برواز دبي",
+    "sub": "كم التذكرة؟"
+   },
+   "info_slides": [
+    {
+     "heading": "التذاكر",
+     "rows": [
+      [
+       "الكبار",
+       "50 درهم"
+      ],
+      [
+       "الأطفال (3 - 12)",
+       "20 درهم"
+      ],
+      [
+       "ببلاش",
+       "تحت 3 وأصحاب الهمم مع مرافقين"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "يومياً",
+       "8 الصبح لين 9 المسا"
+      ]
+     ],
+     "note": "شاملة الويكند والعطل"
+    },
+    {
+     "heading": "شو تشوفون؟",
+     "rows": [
+      [
+       "من جهة",
+       "دبي القديمة"
+      ],
+      [
+       "ومن جهة",
+       "دبي الجديدة"
+      ]
+     ],
+     "note": null
+    }
+   ],
+   "caption_hook": "برواز طوله 150 متر في دبي 🖼️ كم التذكرة؟",
+   "caption_bullets": [
+    "🖼️ برواز دبي ارتفاعه 150 متر، ومن فوق تشوفون دبي القديمة والجديدة.",
+    "🎟️ الكبار 50 درهم، الأطفال (3 - 12) 20 درهم، وتحت 3 وأصحاب الهمم ومرافقين ببلاش.",
+    "⏰ يومياً 8 الصبح لين 9 المسا."
+   ],
+   "source_names_ar": "الموقع الرسمي لبرواز دبي",
+   "hashtags": [
+    "#وين_نروح",
+    "#دبي",
+    "#برواز_دبي",
+    "#طلعات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Height 150 m, hours, prices: https://www.dubaiframe.ae/en/plan-your-visit ; https://www.dubaiframe.ae/en/faq"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/DONIS_Dubai_Frame_Nighttime.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:DONIS_Dubai_Frame_Nighttime.jpg",
+     "title": "File:DONIS Dubai Frame Nighttime.jpg",
+     "artist": "Sachimo",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/190410_Dubai_Frame.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:190410_Dubai_Frame.jpg",
+     "title": "File:190410 Dubai Frame.jpg",
+     "artist": "Rennboot",
+     "license": "CC BY 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Dubai_Frame_%26_Sheik_Zayed_Road.jpg/1920px-Dubai_Frame_%26_Sheik_Zayed_Road.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Dubai_Frame_%26_Sheik_Zayed_Road.jpg",
+     "title": "File:Dubai Frame & Sheik Zayed Road.jpg",
+     "artist": "Sudheeshthulaseedharan",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Old_Dubai_from_the_Dubai_Frame.jpg/960px-Old_Dubai_from_the_Dubai_Frame.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Old_Dubai_from_the_Dubai_Frame.jpg",
+     "title": "File:Old Dubai from the Dubai Frame.jpg",
+     "artist": "HiralH0305",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/DONIS_Dubai_Frame_Nighttime.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:DONIS_Dubai_Frame_Nighttime.jpg",
+     "title": "File:DONIS Dubai Frame Nighttime.jpg",
+     "artist": "Sachimo",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "fujairah-grand-mosque",
+   "emirate": "Fujairah",
+   "series": "guide",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "ثاني أكبر جامع\nفي الإمارات",
+    "kicker": "الفجيرة • جامع الشيخ زايد",
+    "sub": "يتسع لـ28 ألف مصلي"
+   },
+   "info_slides": [
+    {
+     "heading": "ليش مميز؟",
+     "rows": [
+      [
+       "الترتيب",
+       "ثاني أكبر جامع في الدولة"
+      ],
+      [
+       "السعة",
+       "حوالي 28 ألف مصلي"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "الزيارة",
+     "rows": [
+      [
+       "جولات ثقافية",
+       "ببلاش بالعربي والإنجليزي"
+      ],
+      [
+       "الحجز",
+       "مسبقاً من بوابة الزوار"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "اللبس",
+     "rows": [
+      [
+       "محتشم",
+       "مثل كل الجوامع الكبيرة"
+      ]
+     ],
+     "note": "تأكدوا من مواعيد الجولات وقت الحجز"
+    }
+   ],
+   "caption_hook": "ثاني أكبر جامع في الإمارات… مو في أبوظبي 🕌",
+   "caption_bullets": [
+    "🕌 جامع الشيخ زايد في الفجيرة ثاني أكبر جامع في الدولة، ويتسع لحوالي 28 ألف مصلي.",
+    "🧭 فيه جولات ثقافية ببلاش بالعربي والإنجليزي، والحجز مسبق من بوابة الزوار.",
+    "👗 اللبس محتشم."
+   ],
+   "source_names_ar": "هيئة الفجيرة للسياحة ومركز جامع الشيخ زايد الكبير",
+   "hashtags": [
+    "#وين_نروح",
+    "#الفجيرة",
+    "#جوامع",
+    "#الإمارات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "2nd largest, capacity: https://tourism.fujairah.ae/destinations/sheikh-zayed-mosque ; https://en.wikipedia.org/wiki/Sheikh_Zayed_Mosque,_Fujairah",
+    "Free tours, booking portal: https://visit.szgmc.gov.ae/en?landmark=fujairah"
+   ],
+   "dropped_conflicts": [
+    "Visitor hours: 9-18 (Fujairah Tourism) vs 9-12 tours (blog) -> not given"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/1F0A2599.jpg/1920px-1F0A2599.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:1F0A2599.jpg",
+     "title": "File:1F0A2599.jpg",
+     "artist": "Mansour mohsen",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/1F0A2615.jpg/1920px-1F0A2615.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:1F0A2615.jpg",
+     "title": "File:1F0A2615.jpg",
+     "artist": "Mansour mohsen",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/1F0A2599.jpg/1920px-1F0A2599.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:1F0A2599.jpg",
+     "title": "File:1F0A2599.jpg",
+     "artist": "Mansour mohsen",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/1F0A2615.jpg/1920px-1F0A2615.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:1F0A2615.jpg",
+     "title": "File:1F0A2615.jpg",
+     "artist": "Mansour mohsen",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/1F0A2599.jpg/1920px-1F0A2599.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:1F0A2599.jpg",
+     "title": "File:1F0A2599.jpg",
+     "artist": "Mansour mohsen",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "al-seef",
+   "emirate": "Dubai",
+   "series": "free",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "ممشى تراثي على\nخور دبي… ببلاش",
+    "kicker": "دبي • السيف",
+    "sub": "وفيه أكثر من 3000 موقف"
+   },
+   "info_slides": [
+    {
+     "heading": "شو هو؟",
+     "rows": [
+      [
+       "المكان",
+       "واجهة تراثية على خور دبي جهة بر دبي"
+      ],
+      [
+       "الدخول",
+       "ببلاش للمشي"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "المحلات",
+     "rows": [
+      [
+       "الاثنين - الخميس",
+       "10 الصبح لين 10 الليل"
+      ],
+      [
+       "الجمعة - الأحد",
+       "10 الصبح لين 11 الليل"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "المواقف",
+     "rows": [
+      [
+       "العدد",
+       "أكثر من 3000 موقف"
+      ],
+      [
+       "الفاليه",
+       "برسوم"
+      ]
+     ],
+     "note": null
+    }
+   ],
+   "caption_hook": "ممشى تراثي على خور دبي، والمشي فيه ببلاش 🌙",
+   "caption_bullets": [
+    "🏘️ السيف واجهة تراثية على خور دبي جهة بر دبي، والمشي فيه ببلاش.",
+    "🛍️ المحلات: الاثنين للخميس 10 الصبح لين 10 الليل، والجمعة للأحد لين 11.",
+    "🅿️ فيه أكثر من 3000 موقف، والفاليه برسوم."
+   ],
+   "source_names_ar": "الموقع الرسمي لسوق السيف وزوروا دبي",
+   "hashtags": [
+    "#وين_نروح",
+    "#دبي",
+    "#السيف",
+    "#أماكن_ببلاش",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Retail hours, 3,000+ parking, valet paid: https://soukalseef.ae/en/plan-your-visit",
+    "Heritage waterfront: https://www.visitdubai.com/en/places-to-visit/al-seef"
+   ],
+   "dropped_conflicts": [
+    "F&B late hours -> not used"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Al_SEEF.jpg/1920px-Al_SEEF.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_SEEF.jpg",
+     "title": "File:Al SEEF.jpg",
+     "artist": "Poorva90",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Al_Seef.jpg/1920px-Al_Seef.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Seef.jpg",
+     "title": "File:Al Seef.jpg",
+     "artist": "Clémence Jacqueri",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Dubai-_Al_Seef_6.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Dubai-_Al_Seef_6.jpg",
+     "title": "File:Dubai- Al Seef 6.jpg",
+     "artist": "Alan & Flora Botting",
+     "license": "CC BY-SA 2.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Dubai-_Al_Seef_15.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Dubai-_Al_Seef_15.jpg",
+     "title": "File:Dubai- Al Seef 15.jpg",
+     "artist": "Alan & Flora Botting",
+     "license": "CC BY-SA 2.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Al_Seef_Park_Restaurant_Boat.jpg/1920px-Al_Seef_Park_Restaurant_Boat.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Seef_Park_Restaurant_Boat.jpg",
+     "title": "File:Al Seef Park Restaurant Boat.jpg",
+     "artist": "Leakingh",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "ajman-museum",
+   "emirate": "Ajman",
+   "series": "review",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "متحف داخل حصن\nمن القرن 18",
+    "kicker": "عجمان • متحف عجمان",
+    "sub": "المواعيد"
+   },
+   "info_slides": [
+    {
+     "heading": "القصة",
+     "rows": [
+      [
+       "المبنى",
+       "حصن عجمان من القرن 18"
+      ],
+      [
+       "اليوم",
+       "متحف عجمان"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "السبت - الخميس",
+       "8 الصبح لين 8 المسا"
+      ],
+      [
+       "الجمعة",
+       "2:30 الظهر لين 8 المسا"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "نصيحة",
+     "rows": [
+      [
+       "قريب منه",
+       "كورنيش عجمان"
+      ]
+     ],
+     "note": "تأكدوا من رسوم الدخول وقت الزيارة"
+    }
+   ],
+   "caption_hook": "متحف داخل حصن من القرن 18 في عجمان 🏰",
+   "caption_bullets": [
+    "🏰 متحف عجمان داخل حصن عجمان اللي يعود للقرن 18.",
+    "⏰ السبت للخميس 8 الصبح لين 8 المسا، والجمعة من 2:30 الظهر لين 8 المسا."
+   ],
+   "source_names_ar": "زوروا عجمان",
+   "hashtags": [
+    "#وين_نروح",
+    "#عجمان",
+    "#متحف_عجمان",
+    "#متاحف_الإمارات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "18th-century fort, hours: https://visit-ajman.ae/en/destinations/ajman-city/ajman-museum"
+   ],
+   "dropped_conflicts": [
+    "Entry fee (AED 5 vs free through 2026 per guides) -> not given"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Tower_at_ajman_museum_by_ahmed_fouad.jpg/1920px-Tower_at_ajman_museum_by_ahmed_fouad.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Tower_at_ajman_museum_by_ahmed_fouad.jpg",
+     "title": "File:Tower at ajman museum by ahmed fouad.jpg",
+     "artist": "Ahmed1251985",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Barjeel_or_air_tower_at_ajman_museum_by_ahmed_fouad.jpg/1920px-Barjeel_or_air_tower_at_ajman_museum_by_ahmed_fouad.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Barjeel_or_air_tower_at_ajman_museum_by_ahmed_fouad.jpg",
+     "title": "File:Barjeel or air tower at ajman museum by ahmed fouad.jpg",
+     "artist": "Ahmed1251985",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Ajman_Museum_2.jpg/1920px-Ajman_Museum_2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Ajman_Museum_2.jpg",
+     "title": "File:Ajman Museum 2.jpg",
+     "artist": "Aravind Parameswaran",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Ship_at_ajman_museum_by_ahmed_fouad.jpg/1920px-Ship_at_ajman_museum_by_ahmed_fouad.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Ship_at_ajman_museum_by_ahmed_fouad.jpg",
+     "title": "File:Ship at ajman museum by ahmed fouad.jpg",
+     "artist": "Ahmed1251985",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Ajman_Museum.jpg/1920px-Ajman_Museum.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Ajman_Museum.jpg",
+     "title": "File:Ajman Museum.jpg",
+     "artist": "Aravind Parameswaran",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "hatta",
+   "emirate": "Dubai (Hatta)",
+   "series": "free",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "قرية تراثية بين\nجبال حتا… ببلاش",
+    "kicker": "دبي • قرية حتا التراثية",
+    "sub": "وقريب منها سد حتا"
+   },
+   "info_slides": [
+    {
+     "heading": "القرية",
+     "rows": [
+      [
+       "شو هي؟",
+       "بيوت طين وحجر وأبراج قديمة بين الجبال"
+      ],
+      [
+       "الدخول",
+       "ببلاش"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "قريب منها",
+     "rows": [
+      [
+       "سد حتا",
+       "بحيرة بين الجبال وكاياك برسوم"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "نصيحة",
+     "rows": [
+      [
+       "الموسم",
+       "الشتا أحلى وقت لحتا"
+      ],
+      [
+       "خذوا",
+       "ماي وحذاء مريح"
+      ]
+     ],
+     "note": "تأكدوا من المواعيد قبل لا تروحون"
+    }
+   ],
+   "caption_hook": "قرية تراثية بين جبال حتا… والدخول ببلاش ⛰️",
+   "caption_bullets": [
+    "🏘️ قرية حتا التراثية بيوت قديمة وأبراج بين الجبال، والدخول ببلاش.",
+    "🛶 قريب منها سد حتا، بحيرة بين الجبال وفيها كاياك برسوم."
+   ],
+   "source_names_ar": "زوروا حتا",
+   "hashtags": [
+    "#وين_نروح",
+    "#دبي",
+    "#حتا",
+    "#أماكن_ببلاش",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Free entry, attractions incl. dam & kayaking: https://www.visithatta.com/en/explore-hatta/hatta-must-do"
+   ],
+   "dropped_conflicts": [
+    "Hours (single non-official source) -> not given"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Hatta_05.jpg/1920px-Hatta_05.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hatta_05.jpg",
+     "title": "File:Hatta 05.jpg",
+     "artist": "Bjoertvedt",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Hatta_Fort_01.jpg/1920px-Hatta_Fort_01.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hatta_Fort_01.jpg",
+     "title": "File:Hatta Fort 01.jpg",
+     "artist": "Bjoertvedt",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Desert_dwelling_01.jpg/1920px-Desert_dwelling_01.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Desert_dwelling_01.jpg",
+     "title": "File:Desert dwelling 01.jpg",
+     "artist": "Bjoertvedt",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Hatta_Watch_Tower.jpg/1920px-Hatta_Watch_Tower.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hatta_Watch_Tower.jpg",
+     "title": "File:Hatta Watch Tower.jpg",
+     "artist": "Muhammad Tahir Bhatti",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Hatta_Heritage_Village.jpg/1920px-Hatta_Heritage_Village.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hatta_Heritage_Village.jpg",
+     "title": "File:Hatta Heritage Village.jpg",
+     "artist": "CultureArts",
+     "license": "CC BY-SA 3.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "al-hayl-fort",
+   "emirate": "Fujairah",
+   "series": "free",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "حصن مخفي في\nوادي الحيل",
+    "kicker": "الفجيرة • حصن الحيل",
+    "sub": "الدخول ببلاش"
+   },
+   "info_slides": [
+    {
+     "heading": "القصة",
+     "rows": [
+      [
+       "العمر",
+       "من القرن 19"
+      ],
+      [
+       "شو هو؟",
+       "بيت محصن وبرج مراقبة"
+      ]
+     ],
+     "note": "رُمم بين 2006 و2008 بمواد تقليدية"
+    },
+    {
+     "heading": "وين؟",
+     "rows": [
+      [
+       "المكان",
+       "وادي الحيل"
+      ],
+      [
+       "المسافة",
+       "حوالي 13 كم جنوب غرب مدينة الفجيرة"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "الزيارة",
+     "rows": [
+      [
+       "الدخول",
+       "ببلاش"
+      ],
+      [
+       "المواعيد",
+       "8 الصبح لين 6 المسا"
+      ]
+     ],
+     "note": "خذوا حذاء مريح للطلعة"
+    }
+   ],
+   "caption_hook": "حصن مخفي بين جبال الفجيرة… والدخول ببلاش 🏰",
+   "caption_bullets": [
+    "🏰 حصن الحيل من القرن 19: بيت محصن وبرج مراقبة، ورُمم بين 2006 و2008 بمواد تقليدية.",
+    "📍 في وادي الحيل، حوالي 13 كم جنوب غرب مدينة الفجيرة.",
+    "🎟️ الدخول ببلاش، والمواعيد 8 الصبح لين 6 المسا."
+   ],
+   "source_names_ar": "هيئة الفجيرة للسياحة ووزارة التغير المناخي والبيئة",
+   "hashtags": [
+    "#وين_نروح",
+    "#الفجيرة",
+    "#حصن_الحيل",
+    "#أماكن_ببلاش",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "19th c, restored 2006-08, 13 km SW, hours 8-18: https://tourism.fujairah.ae/destinations/al-hayl-fort-and-village",
+    "Free: https://moccae.gov.ae/en/knowledge/ecotourism/wadi-al-hayl-and-al-hayl-fort"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/20160422172507_IMG_0539.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:20160422172507_IMG_0539.jpg",
+     "title": "File:20160422172507 IMG 0539.jpg",
+     "artist": "Odginu",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Al_Hayl_Castle.jpg/1920px-Al_Hayl_Castle.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Hayl_Castle.jpg",
+     "title": "File:Al Hayl Castle.jpg",
+     "artist": "Clémence Jacqueri",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Al_Hayl_Castle_Site.jpg/1920px-Al_Hayl_Castle_Site.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Hayl_Castle_Site.jpg",
+     "title": "File:Al Hayl Castle Site.jpg",
+     "artist": "Clémence Jacqueri",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Al_Hayl_Castle_Entrance.jpg/1920px-Al_Hayl_Castle_Entrance.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Hayl_Castle_Entrance.jpg",
+     "title": "File:Al Hayl Castle Entrance.jpg",
+     "artist": "Clémence Jacqueri",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Hayl_Fort.jpg/1920px-Hayl_Fort.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hayl_Fort.jpg",
+     "title": "File:Hayl Fort.jpg",
+     "artist": "Alexandermcnabb",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "sharjah-islamic-museum",
+   "emirate": "Sharjah",
+   "series": "review",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "قبة فيها خريطة\nالنجوم",
+    "kicker": "الشارقة • متحف الحضارة الإسلامية",
+    "sub": "التذكرة بـ10 دراهم"
+   },
+   "info_slides": [
+    {
+     "heading": "التذاكر",
+     "rows": [
+      [
+       "الكبار (13+)",
+       "10 دراهم"
+      ],
+      [
+       "الأطفال (2 - 12)",
+       "5 دراهم"
+      ],
+      [
+       "تحت 2",
+       "ببلاش"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "السبت - الخميس",
+       "8 الصبح لين 8 المسا"
+      ],
+      [
+       "الجمعة",
+       "4 العصر لين 8 المسا"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "لا تفوتكم",
+     "rows": [
+      [
+       "القبة",
+       "فسيفساء الأبراج والنجوم في القبة الوسطى"
+      ]
+     ],
+     "note": null
+    }
+   ],
+   "caption_hook": "متحف في الشارقة فيه قبة مرسوم فيها النجوم، وتذكرته 10 دراهم ✨",
+   "caption_bullets": [
+    "🎟️ متحف الشارقة للحضارة الإسلامية: الكبار 10 دراهم، الأطفال (2 - 12) 5، وتحت 2 ببلاش.",
+    "⏰ السبت للخميس 8 الصبح لين 8 المسا، والجمعة من 4 العصر لين 8.",
+    "✨ لا تفوتون فسيفساء الأبراج والنجوم في القبة الوسطى."
+   ],
+   "source_names_ar": "هيئة الشارقة للمتاحف",
+   "hashtags": [
+    "#وين_نروح",
+    "#الشارقة",
+    "#متاحف_الإمارات",
+    "#الحضارة_الإسلامية",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Prices & hours: https://www.sharjahmuseums.ae/en-us/museums/sharjah-museum-of-islamic-civilization",
+    "Zodiac dome mosaic: https://www.visitsharjah.com/en/activities/culture/sharjah-museum-of-islamic-civilization/"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Sharjah_Museum_of_Islamic_Civilisation_north-west_facade_%2822025908913%29.jpg/1920px-Sharjah_Museum_of_Islamic_Civilisation_north-west_facade_%2822025908913%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sharjah_Museum_of_Islamic_Civilisation_north-west_facade_(22025908913).jpg",
+     "title": "File:Sharjah Museum of Islamic Civilisation north-west facade (22025908913).jpg",
+     "artist": "SHAHID SIDDIQI from Dubai, United Arab Emirates",
+     "license": "CC0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Sharjah_Museum_of_Islamic_Civilisation-4.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sharjah_Museum_of_Islamic_Civilisation-4.jpg",
+     "title": "File:Sharjah Museum of Islamic Civilisation-4.jpg",
+     "artist": "Saloni Sakhardande",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Sharjah_Museum_of_Islamic_Civilization.jpg/1920px-Sharjah_Museum_of_Islamic_Civilization.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sharjah_Museum_of_Islamic_Civilization.jpg",
+     "title": "File:Sharjah Museum of Islamic Civilization.jpg",
+     "artist": "Alexandermcnabb",
+     "license": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Veil_of_the_door_of_the_Kabah_presented_by_King_Fahd_bin_Abdulaziz%2C_Sharjah_Museum_of_Islamic_Civilization%2C_UAE_%288%29.jpg/1920px-Veil_of_the_door_of_the_Kabah_presented_by_King_Fahd_bin_Abdulaziz%2C_Sharjah_Museum_of_Islamic_Civilization%2C_UAE_%288%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Veil_of_the_door_of_the_Kabah_presented_by_King_Fahd_bin_Abdulaziz,_Sharjah_Museum_of_Islamic_Civilization,_UAE_(8).jpg",
+     "title": "File:Veil of the door of the Kabah presented by King Fahd bin Abdulaziz, Sharjah Museum of Islamic Civilization, UAE (8).jpg",
+     "artist": "Richard Mortel",
+     "license": "CC BY 2.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Veil_of_the_door_of_the_Kabah_presented_by_King_Fahd_bin_Abdulaziz%2C_Sharjah_Museum_of_Islamic_Civilization%2C_UAE_%2810%29.jpg/1920px-Veil_of_the_door_of_the_Kabah_presented_by_King_Fahd_bin_Abdulaziz%2C_Sharjah_Museum_of_Islamic_Civilization%2C_UAE_%2810%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Veil_of_the_door_of_the_Kabah_presented_by_King_Fahd_bin_Abdulaziz,_Sharjah_Museum_of_Islamic_Civilization,_UAE_(10).jpg",
+     "title": "File:Veil of the door of the Kabah presented by King Fahd bin Abdulaziz, Sharjah Museum of Islamic Civilization, UAE (10).jpg",
+     "artist": "Richard Mortel",
+     "license": "CC BY 2.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "al-mamzar",
+   "emirate": "Dubai",
+   "series": "guide",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "شاطئ بـ5 دراهم\nفي دبي",
+    "kicker": "دبي • حديقة شاطئ الممزر",
+    "sub": "المواعيد والرسوم"
+   },
+   "info_slides": [
+    {
+     "heading": "الرسوم",
+     "rows": [
+      [
+       "الشخص",
+       "5 دراهم (تحت سنتين ببلاش)"
+      ],
+      [
+       "السيارة",
+       "30 درهم للسيارة"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "المواعيد",
+     "rows": [
+      [
+       "يومياً",
+       "8 الصبح لين 10 الليل"
+      ],
+      [
+       "الخميس - السبت والعطل",
+       "لين 11 الليل"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "نصيحة",
+     "rows": [
+      [
+       "الشتا",
+       "أحلى وقت للشوي والمشي"
+      ]
+     ],
+     "note": "تأكدوا من أيام الحريم والأطفال من البلدية"
+    }
+   ],
+   "caption_hook": "شاطئ وحديقة في دبي بـ5 دراهم بس 🏖️",
+   "caption_bullets": [
+    "🏖️ حديقة شاطئ الممزر: 5 دراهم للشخص (تحت سنتين ببلاش)، والسيارة 30 درهم.",
+    "⏰ يومياً 8 الصبح لين 10 الليل، والخميس للسبت والعطل لين 11."
+   ],
+   "source_names_ar": "بلدية دبي",
+   "hashtags": [
+    "#وين_نروح",
+    "#دبي",
+    "#الممزر",
+    "#شواطئ_دبي",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "Fees & hours: https://moccae.gov.ae/en/knowledge/ecotourism/al-mamzar-beach-park ; https://www.dm.gov.ae/discover-dubai-beaches/"
+   ],
+   "dropped_conflicts": [],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Al_Mamzar_Beach_Park%2C_Dubai_%289709908265%29.jpg/1920px-Al_Mamzar_Beach_Park%2C_Dubai_%289709908265%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Mamzar_Beach_Park,_Dubai_(9709908265).jpg",
+     "title": "File:Al Mamzar Beach Park, Dubai (9709908265).jpg",
+     "artist": "Fabio Achilli from Milano, Italy",
+     "license": "CC BY 2.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Al_Mamzar_Beach_Park%2C_Dubai_%289709880991%29.jpg/1920px-Al_Mamzar_Beach_Park%2C_Dubai_%289709880991%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Mamzar_Beach_Park,_Dubai_(9709880991).jpg",
+     "title": "File:Al Mamzar Beach Park, Dubai (9709880991).jpg",
+     "artist": "Fabio Achilli from Milano, Italy",
+     "license": "CC BY 2.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Al_Mamzar_Beach_Park%2C_Dubai_%289713309364%29.jpg/1920px-Al_Mamzar_Beach_Park%2C_Dubai_%289713309364%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Mamzar_Beach_Park,_Dubai_(9713309364).jpg",
+     "title": "File:Al Mamzar Beach Park, Dubai (9713309364).jpg",
+     "artist": "Fabio Achilli from Milano, Italy",
+     "license": "CC BY 2.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Al_Mamzar_Beach_Park%2C_Dubai_%289713309502%29.jpg/1920px-Al_Mamzar_Beach_Park%2C_Dubai_%289713309502%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Mamzar_Beach_Park,_Dubai_(9713309502).jpg",
+     "title": "File:Al Mamzar Beach Park, Dubai (9713309502).jpg",
+     "artist": "Fabio Achilli from Milano, Italy",
+     "license": "CC BY 2.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Al_Mamzar_Beach_Park%2C_Dubai_%289709893661%29.jpg/1920px-Al_Mamzar_Beach_Park%2C_Dubai_%289709893661%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Mamzar_Beach_Park,_Dubai_(9709893661).jpg",
+     "title": "File:Al Mamzar Beach Park, Dubai (9709893661).jpg",
+     "artist": "Fabio Achilli from Milano, Italy",
+     "license": "CC BY 2.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "wadi-wurayah",
+   "emirate": "Fujairah",
+   "series": "guide",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "شلال ما يوقف\nطول السنة؟",
+    "kicker": "الفجيرة • وادي الوريعة",
+    "sub": "بس ما تقدرون تروحون بروحكم"
+   },
+   "info_slides": [
+    {
+     "heading": "ليش مميز؟",
+     "rows": [
+      [
+       "الشلال",
+       "حوالي 13 متر ويجري طول السنة"
+      ],
+      [
+       "اليونسكو",
+       "أول موقع طبيعي في الإمارات على القائمة"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "شلون تزورونه؟",
+     "rows": [
+      [
+       "الطريقة",
+       "جولة منظمة مع مرشد بس"
+      ],
+      [
+       "السعر",
+       "من 300 درهم للشخص"
+      ]
+     ],
+     "note": "الأماكن محدودة"
+    },
+    {
+     "heading": "شو فيه؟",
+     "rows": [
+      [
+       "الأنواع",
+       "أكثر من 1000 نوع مسجل"
+      ],
+      [
+       "المساحة",
+       "حوالي 220 كم²"
+      ]
+     ],
+     "note": null
+    }
+   ],
+   "caption_hook": "شلال يجري طول السنة في الإمارات؟ إي، بس ما تقدرون تروحون بروحكم 👇",
+   "caption_bullets": [
+    "💦 وادي الوريعة في الفجيرة فيه شلال حوالي 13 متر يجري طول السنة.",
+    "🌍 صار أول موقع في الإمارات على قائمة اليونسكو لقيمته الطبيعية.",
+    "🧭 الزيارة بس بجولة منظمة مع مرشد، من 300 درهم للشخص، والأماكن محدودة."
+   ],
+   "source_names_ar": "خليج تايمز وهيئة الفجيرة للبيئة",
+   "hashtags": [
+    "#وين_نروح",
+    "#الفجيرة",
+    "#وادي_الوريعة",
+    "#طبيعة",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "All facts: https://www.khaleejtimes.com/travel/uae-attractions/how-to-visit-wadi-wurayah-fujairah",
+    "Protected area/Ramsar background: https://www.emiratesnaturewwf.ae/en/page/helping-establish-the-wadi-wurayah-national-park"
+   ],
+   "dropped_conflicts": [
+    "Tour season wording ambiguous -> not given",
+    "Operator name -> not given (no links/brands)"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Wadi_Wurayah_in_Fujairah_-_United_Arab_Emirates_-_panoramio_%281%29.jpg/1920px-Wadi_Wurayah_in_Fujairah_-_United_Arab_Emirates_-_panoramio_%281%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Wadi_Wurayah_in_Fujairah_-_United_Arab_Emirates_-_panoramio_(1).jpg",
+     "title": "File:Wadi Wurayah in Fujairah - United Arab Emirates - panoramio (1).jpg",
+     "artist": "Bin Al Stroker",
+     "license": "CC BY 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Water_pipe_in_Wadi_Wurayah_Emirate_of_Fujairah_-_United_Arab_Emirates_-_panoramio.jpg/1920px-Water_pipe_in_Wadi_Wurayah_Emirate_of_Fujairah_-_United_Arab_Emirates_-_panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Water_pipe_in_Wadi_Wurayah_Emirate_of_Fujairah_-_United_Arab_Emirates_-_panoramio.jpg",
+     "title": "File:Water pipe in Wadi Wurayah Emirate of Fujairah - United Arab Emirates - panoramio.jpg",
+     "artist": "Bin Al Stroker",
+     "license": "CC BY 3.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Wadi_Wurayah_in_Fujairah_-_United_Arab_Emirates_-_panoramio_%284%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Wadi_Wurayah_in_Fujairah_-_United_Arab_Emirates_-_panoramio_(4).jpg",
+     "title": "File:Wadi Wurayah in Fujairah - United Arab Emirates - panoramio (4).jpg",
+     "artist": "Bin Al Stroker",
+     "license": "CC BY 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Wadi_Wurayah_in_Fujairah_-_United_Arab_Emirates_-_panoramio_%281%29.jpg/1920px-Wadi_Wurayah_in_Fujairah_-_United_Arab_Emirates_-_panoramio_%281%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Wadi_Wurayah_in_Fujairah_-_United_Arab_Emirates_-_panoramio_(1).jpg",
+     "title": "File:Wadi Wurayah in Fujairah - United Arab Emirates - panoramio (1).jpg",
+     "artist": "Bin Al Stroker",
+     "license": "CC BY 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Water_pipe_in_Wadi_Wurayah_Emirate_of_Fujairah_-_United_Arab_Emirates_-_panoramio.jpg/1920px-Water_pipe_in_Wadi_Wurayah_Emirate_of_Fujairah_-_United_Arab_Emirates_-_panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Water_pipe_in_Wadi_Wurayah_Emirate_of_Fujairah_-_United_Arab_Emirates_-_panoramio.jpg",
+     "title": "File:Water pipe in Wadi Wurayah Emirate of Fujairah - United Arab Emirates - panoramio.jpg",
+     "artist": "Bin Al Stroker",
+     "license": "CC BY 3.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  },
+  {
+   "id": "al-qasba",
+   "emirate": "Sharjah",
+   "series": "guide",
+   "verified_on": "2026-12-07",
+   "status": "seed_not_queued",
+   "time_sensitive": false,
+   "cover": {
+    "title": "قناة طولها كيلو\nبين بحيرتين",
+    "kicker": "الشارقة • القصباء",
+    "sub": "للعائلات وبالليل"
+   },
+   "info_slides": [
+    {
+     "heading": "شو هي؟",
+     "rows": [
+      [
+       "القناة",
+       "حوالي كيلو تربط بحيرة خالد بخور الخان"
+      ],
+      [
+       "المكان",
+       "منطقة المجاز"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "شو تسوون؟",
+     "rows": [
+      [
+       "على الماي",
+       "رحلات عبرة"
+      ],
+      [
+       "للأطفال",
+       "منطقة ألعاب ونافورة موسيقية"
+      ]
+     ],
+     "note": null
+    },
+    {
+     "heading": "فن",
+     "rows": [
+      [
+       "مركز مرايا",
+       "معارض فنية"
+      ],
+      [
+       "مسرح القصباء",
+       "عروض وفعاليات"
+      ]
+     ],
+     "note": "وتقدرون توصلون بالقارب من جزيرة النور"
+    }
+   ],
+   "caption_hook": "قناة طولها كيلو في الشارقة تربط بين بحيرتين 🌙",
+   "caption_bullets": [
+    "🌊 القصباء قناة حوالي كيلو تربط بحيرة خالد بخور الخان في منطقة المجاز.",
+    "⛵ فيها رحلات عبرة ونافورة موسيقية ومنطقة ألعاب للأطفال.",
+    "🎨 ومركز مرايا للفنون ومسرح القصباء للعروض."
+   ],
+   "source_names_ar": "زوروا الشارقة",
+   "hashtags": [
+    "#وين_نروح",
+    "#الشارقة",
+    "#القصباء",
+    "#طلعات",
+    "#thingstodouae"
+   ],
+   "sources": [
+    "All facts: https://www.visitsharjah.com/en/regions/sharjah-city/al-qasba/"
+   ],
+   "dropped_conflicts": [
+    "Eye of the Emirates (moved in 2018) - photos with the wheel excluded"
+   ],
+   "photos": [
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Al_Qasba_-_panoramio.jpg/1920px-Al_Qasba_-_panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Qasba_-_panoramio.jpg",
+     "title": "File:Al Qasba - panoramio.jpg",
+     "artist": "Atab",
+     "license": "CC BY-SA 3.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Al-Qasba%2C_Sharjah_-_panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al-Qasba,_Sharjah_-_panoramio.jpg",
+     "title": "File:Al-Qasba, Sharjah - panoramio.jpg",
+     "artist": "Jaseem Hamza",
+     "license": "CC BY 3.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Water_Park_%2C_Sharjah_-_panoramio_%281%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Water_Park_,_Sharjah_-_panoramio_(1).jpg",
+     "title": "File:Water Park , Sharjah - panoramio (1).jpg",
+     "artist": "Jaseem Hamza",
+     "license": "CC BY 3.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Al-Qasba%2C_Sharjah_-_panoramio_%282%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al-Qasba,_Sharjah_-_panoramio_(2).jpg",
+     "title": "File:Al-Qasba, Sharjah - panoramio (2).jpg",
+     "artist": "Jaseem Hamza",
+     "license": "CC BY 3.0"
+    },
+    {
+     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Al_Qasba_-_panoramio.jpg/1920px-Al_Qasba_-_panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Al_Qasba_-_panoramio.jpg",
+     "title": "File:Al Qasba - panoramio.jpg",
+     "artist": "Atab",
+     "license": "CC BY-SA 3.0"
+    }
+   ],
+   "photos_note": "Wikimedia Commons, visually checked on 2026-12-07 for no faces/kids/cars; credit as \"artist, license • الصورة للتوضيح\""
+  }
+ ]
+}
