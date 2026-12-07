@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.5.0';
+const VERSION = '2.6.0';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -575,6 +575,13 @@ async function browserAct(j) {
           if (loc) await loc.fill(r.code, { timeout: 10000 }); else await p.keyboard.type(r.code, { delay: 60 });
           await p.waitForTimeout(st.ms || 1000); log.push('otp typed (len ' + r.code.length + ')'); }
       }
+      else if (d === 'inspect') { // read-only: list visible form fields + buttons so selectors can be proven
+        const r = await p.evaluate((scope) => { const root = scope ? document.querySelector(scope) || document : document; const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+          const f = [...root.querySelectorAll('input, textarea, select, [contenteditable="true"]')].filter(e => e.type !== 'hidden').slice(0, 60).map(e => ({ tag: e.tagName.toLowerCase(), type: e.type || '', name: e.name || '', id: e.id || '', ph: (e.placeholder || '').slice(0, 60), ml: e.maxLength > 0 ? e.maxLength : null, vis: vis(e), form: e.form ? (e.form.id || e.form.action || '').slice(0, 80) : '' }));
+          const btn = [...root.querySelectorAll('button, input[type=submit], a.btn, [role=button]')].filter(vis).slice(0, 40).map(e => ({ tag: e.tagName.toLowerCase(), type: e.type || '', text: (e.innerText || e.value || '').trim().slice(0, 40), id: e.id || '', cls: String(e.className || '').slice(0, 60) }));
+          return { fields: f, buttons: btn }; }, st.scope || '');
+        values.push({ name: 'inspect', ok: true, inspect: r }); log.push('inspect ' + r.fields.length + ' fields');
+      }
       else if (d === 'clear') { await p.locator(st.sel).first().fill('', { timeout: 10000 }); log.push('clear ' + (st.name || st.sel)); }
       else if (d === 'value') {
         const loc = p.locator(st.sel).first(); const v = await loc.inputValue({ timeout: 8000 });
@@ -642,7 +649,10 @@ async function firstVisible(p, sels) {
 async function challengeOf(p) {
   return p.evaluate(() => {
     const t = (document.body ? document.body.innerText : '').slice(0, 8000); const u = location.href;
-    if (document.querySelector('iframe[src*="recaptcha"], iframe[src*="hcaptcha"], iframe[src*="challenges.cloudflare"], #px-captcha, .g-recaptcha, .h-captcha') || /press (&|and) hold|verify you are human|i'm not a robot|أنا لست روبوت/i.test(t)) return 'captcha';
+    // 2.6.0: only a VISIBLE, interactive challenge counts (invisible reCAPTCHA v3 / badge iframes are not a blocker)
+    const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 60 && r.height > 60 && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity || 1) > 0.1; };
+    const caps = [...document.querySelectorAll('iframe[src*="recaptcha"], iframe[src*="hcaptcha"], iframe[src*="challenges.cloudflare"], iframe[src*="arkoselabs"], iframe[src*="funcaptcha"], #px-captcha')].filter(e => !/size=invisible/.test(e.src || '') && vis(e));
+    if (caps.length || /press (&|and) hold|verify you are human|i'm not a robot|أنا لست روبوت/i.test(t)) return 'captcha';
     if (/passkey|مفتاح المرور/i.test(t)) return 'passkey';
     if (/(غير متطابقة|incorrect password|wrong password|invalid (email|credentials|password)|password is incorrect|do not match our records|بيانات الاعتماد)/i.test(t)) return 'bad_password';
     if (document.querySelector('input[autocomplete="one-time-code"], input[name*="otp" i]') || /(verification code|enter the code|we sent (you )?a code|رمز التحقق|كود التحقق|أدخل الرمز)/i.test(t)) return 'otp';
