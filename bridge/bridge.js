@@ -10,6 +10,9 @@
 //            POST /site/send {url, text, dryRun} -> {ok, sent, verified, shot}
 // Image:     POST /image {prompt, refs:[{b64}|{url}], folder, name, returnB64} (ChatGPT session)   GET /asset/get?folder&name
 // Agent:     POST /browser/act {steps[],shot,approved}  POST /admin/selfupdate {ref}
+//            2.5.0 steps: {do:clear,sel} {do:value,sel,expect,mode:eq|num|starts,len,name} (read-back; mismatch = ERR)
+// Sessions:  2.5.0 POST /site/relogin {site} [Basic auth]  POST /site/reset {site,user}  POST /site/find {url,needles,sels}  GET /site/list
+//            sites: mostaql khamsat (Google SSO) kafiil fiverr freelancer peopleperhour guru contra ureed baaeed (password)
 // Web:       POST /web/read {url} -> {ok,title,url,text,links[[text,href]],ogImage} (read-only, for official sources)
 // Slides:    POST /slides {id, slides:[{kind:cover|info, photoUrl, series, title|heading, kicker, sub, rows:[[label,value]], note, credit, focus:[x,y]}]} -> files in ASSET_DIR/slides
 //            POST /asset/put {folder,name,url,headers} streams a file to a presigned URL
@@ -21,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.4.0';
+const VERSION = '2.5.0';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -31,11 +34,32 @@ const TEMP_CHAT = process.env.BRIDGE_TEMP_CHAT !== '0';
 const COMPOSERS = ['#prompt-textarea', '#pending-home-input', '[data-testid="prompt-textarea"]', '[data-testid="pending-home-input"]', 'div.ProseMirror[contenteditable="true"]', 'textarea[name="prompt-textarea"]', 'main [contenteditable="true"]', 'main textarea', 'form [contenteditable="true"]', '[contenteditable="true"][role="textbox"]', 'form textarea'];
 const COMPOSER_Q = '#prompt-textarea, #pending-home-input, [data-testid="prompt-textarea"], [data-testid="pending-home-input"], main [contenteditable="true"], form [contenteditable="true"], [contenteditable="true"][role="textbox"], main textarea, form textarea';
 const SEND_BTNS = ['[data-testid="send-button"]:not([disabled])', '#composer-submit-button:not([disabled])', 'button[aria-label*="Send"]:not([disabled])', 'button[aria-label*="إرسال"]:not([disabled])'];
+const GOOGLE_EMAIL = process.env.BRIDGE_GOOGLE_EMAIL || 'alyammahi.aysha96@gmail.com';
+// auth: 'google' = sign in through the persistent Google session (Hsoub SSO); 'password' = stored credential (n8n Basic header or local DPAPI vault), Google button as fallback.
 const SITES = {
-  mostaql: { host: /(^|\.)mostaql\.com$/i, inbox: 'https://mostaql.com/messages', login: 'https://mostaql.com/login', thread: /mostaql\.com\/message\/\d+/i },
-  khamsat: { host: /(^|\.)khamsat\.com$/i, inbox: 'https://khamsat.com/messages', login: 'https://khamsat.com/login', thread: /khamsat\.com\/messages?\/[\w-]+/i },
-  kafiil: { host: /(^|\.)kafiil\.com$/i, inbox: 'https://kafiil.com/chat', login: 'https://kafiil.com/login', thread: /kafiil\.com\/chat\/[\w-]+/i },
+  mostaql: { host: /(^|\.)mostaql\.com$/i, inbox: 'https://mostaql.com/messages', login: 'https://mostaql.com/login', thread: /mostaql\.com\/message\/\d+/i, auth: 'google', mailFrom: 'hsoub.com' },
+  khamsat: { host: /(^|\.)khamsat\.com$/i, inbox: 'https://khamsat.com/messages', login: 'https://khamsat.com/login', thread: /khamsat\.com\/messages?\/[\w-]+/i, auth: 'google', mailFrom: 'hsoub.com' },
+  kafiil: { host: /(^|\.)kafiil\.com$/i, inbox: 'https://kafiil.com/chat', login: 'https://kafiil.com/login', thread: /kafiil\.com\/chat\/[\w-]+/i, auth: 'password', mailFrom: 'kafiil.com' },
+  fiverr: { host: /(^|\.)fiverr\.com$/i, inbox: 'https://www.fiverr.com/inbox', login: 'https://www.fiverr.com/login', thread: /fiverr\.com\/inbox\/[\w-]+/i, auth: 'password', mailFrom: 'fiverr.com' },
+  freelancer: { host: /(^|\.)freelancer\.com$/i, inbox: 'https://www.freelancer.com/messages', login: 'https://www.freelancer.com/login', thread: /freelancer\.com\/messages\/thread\/\d+/i, auth: 'password', mailFrom: 'freelancer.com' },
+  peopleperhour: { host: /(^|\.)peopleperhour\.com$/i, inbox: 'https://www.peopleperhour.com/dashboard', login: 'https://www.peopleperhour.com/site/login', thread: /peopleperhour\.com\/.*conversation/i, auth: 'password', mailFrom: 'peopleperhour.com' },
+  guru: { host: /(^|\.)guru\.com$/i, inbox: 'https://www.guru.com/d/myguru/', login: 'https://www.guru.com/login.aspx', thread: /guru\.com\/.*inbox/i, auth: 'password', mailFrom: 'guru.com' },
+  contra: { host: /(^|\.)contra\.com$/i, inbox: 'https://contra.com/inbox', login: 'https://contra.com/log-in', thread: /contra\.com\/inbox\/[\w-]+/i, auth: 'password', mailFrom: 'contra.com' },
+  ureed: { host: /(^|\.)ureed\.com$/i, inbox: 'https://ureed.com/dashboard', login: 'https://ureed.com/login', thread: /ureed\.com\/.*messages/i, auth: 'password', mailFrom: 'ureed.com' },
+  baaeed: { host: /(^|\.)baaeed\.com$/i, inbox: 'https://baaeed.com/dashboard', login: 'https://baaeed.com/login', thread: /baaeed\.com\/.*messages/i, auth: 'password', mailFrom: 'baaeed.com' },
 };
+const LOGIN_URL_RX = /\/(login|log-in|signin|sign-in|sign_in|auth)\b|accounts\.hsoub\.com|accounts\.google\.com/i;
+// Keep the Chrome profile persistent: restore the last session on start and never "clear cookies on exit".
+function keepProfilePersistent() {
+  try {
+    const f = path.join(PROFILE, 'Default', 'Preferences'); if (!fs.existsSync(f)) return;
+    const j = JSON.parse(fs.readFileSync(f, 'utf8')); let ch = false;
+    j.session = j.session || {}; if (j.session.restore_on_startup !== 1) { j.session.restore_on_startup = 1; ch = true; }
+    j.profile = j.profile || {}; const cs = j.profile.default_content_setting_values = j.profile.default_content_setting_values || {};
+    if (cs.cookies !== undefined && cs.cookies !== 1) { cs.cookies = 1; ch = true; }
+    if (ch) { fs.copyFileSync(f, f + '.bak-bridge'); fs.writeFileSync(f, JSON.stringify(j)); }
+  } catch (e) { console.log('prefs patch skipped: ' + e.message); }
+}
 try { fs.mkdirSync(DIAG_DIR, { recursive: true }); } catch {}
 
 let ctx = null, chatPage = null, sitePage = null, queue = Promise.resolve(), lastDiag = null;
@@ -44,6 +68,7 @@ async function context() {
   if (ctx) return ctx;
   const opts = { headless: false, viewport: null, args: ['--disable-blink-features=AutomationControlled', '--start-maximized'] };
   if (fs.existsSync(CHROME)) opts.executablePath = CHROME;
+  keepProfilePersistent();
   ctx = await chromium.launchPersistentContext(PROFILE, opts);
   ctx.on('close', () => { ctx = null; chatPage = null; sitePage = null; });
   return ctx;
@@ -268,7 +293,7 @@ async function openSite(url) {
   await p.waitForTimeout(2500);
   let s = await pageState(p);
   if (s.cloudflare) { await p.waitForTimeout(8000); s = await pageState(p); }
-  const loggedIn = !s.password && !/\/(login|signin|sign-in|auth)\b/i.test(s.url);
+  const loggedIn = !s.password && !LOGIN_URL_RX.test(s.url);
   return { p, s, loggedIn };
 }
 async function siteInbox(name) {
@@ -527,7 +552,7 @@ async function otpFromGmail(c, st, t0) {
 let agentPage = null;
 async function browserAct(j) {
   const c = await context(); if (!agentPage || agentPage.isClosed()) agentPage = await c.newPage();
-  const p = agentPage; const log = []; const t0 = Date.now(); const otpInfo = [];
+  const p = agentPage; const log = []; const t0 = Date.now(); const otpInfo = []; const values = [];
   for (const st of (j.steps || []).slice(0, 25)) {
     const d = String(st.do || '');
     try {
@@ -550,11 +575,23 @@ async function browserAct(j) {
           if (loc) await loc.fill(r.code, { timeout: 10000 }); else await p.keyboard.type(r.code, { delay: 60 });
           await p.waitForTimeout(st.ms || 1000); log.push('otp typed (len ' + r.code.length + ')'); }
       }
+      else if (d === 'clear') { await p.locator(st.sel).first().fill('', { timeout: 10000 }); log.push('clear ' + (st.name || st.sel)); }
+      else if (d === 'value') {
+        const loc = p.locator(st.sel).first(); const v = await loc.inputValue({ timeout: 8000 });
+        const ml = await loc.getAttribute('maxlength').catch(() => null); const norm = (x) => String(x || '').replace(/\s+/g, ' ').trim();
+        const exp = norm(st.expect), got = norm(v); let okv;
+        if (st.mode === 'num') okv = got !== '' && Number(got.replace(/[^\d.]/g, '')) === Number(exp.replace(/[^\d.]/g, ''));
+        else if (st.mode === 'starts') okv = got.startsWith(exp.slice(0, 80)) && (!st.len || Math.abs(got.length - Number(st.len)) <= 3);
+        else okv = got === exp;
+        values.push({ name: st.name || st.sel, ok: okv, len: got.length, maxlength: ml ? Number(ml) : null });
+        if (!okv) throw new Error('value mismatch ' + (st.name || st.sel));
+        log.push('value ok ' + (st.name || st.sel));
+      }
       else log.push('unknown step ' + d);
     } catch (e) { log.push('ERR ' + d + ': ' + String(e.message || e).slice(0, 160)); if (st.stopOnError !== false) break; }
   }
   const page = await p.evaluate(() => ({ title: document.title, url: location.href, text: ((document.querySelector('main') || document.body).innerText || '').replace(/\n{3,}/g, '\n\n').slice(0, 12000) })).catch(() => ({}));
-  const out = Object.assign({ ok: !log.some(x => /^(ERR|REFUSED)/.test(x)), log }, page); if (otpInfo.length) out.otp = otpInfo;
+  const out = Object.assign({ ok: !log.some(x => /^(ERR|REFUSED)/.test(x)), log }, page); if (otpInfo.length) out.otp = otpInfo; if (values.length) out.values = values;
   if (j.shot) out.shot = await shot(p);
   return out;
 }
@@ -570,6 +607,174 @@ async function selfUpdate(j) {
   const nv = (files['bridge.js'].match(/const VERSION = '([^']+)'/) || [])[1];
   setTimeout(() => process.exit(0), 800);
   return { ok: true, from: VERSION, to: nv, restarting: true };
+}
+
+// ---------------- self-login: session keeper support (2.5.0) ----------------
+// POST /site/relogin {site, shot?}  [Authorization: Basic user:pass from an n8n credential, optional] -> {ok, site, loggedIn, method, challenge, tried[]}
+// POST /site/reset {site, user?}    [Authorization: Basic user:x optional] -> forgot-password + reset link from Gmail (VPS Chrome session); the new random
+//                                   password is saved DPAPI-encrypted in C:\n8n\vault\<site>.dpapi (never returned, never logged)
+// POST /site/find {url, needles[], sels[]} -> {ok, loggedIn, found[], present{}} (read-only)
+// Secrets: never written to logs, responses or diag files.
+const VAULT_DIR = process.env.BRIDGE_VAULT || 'C:\\n8n\\vault';
+function basicCred(req) {
+  const m = String(req.headers['authorization'] || '').match(/^Basic\s+(.+)$/i); if (!m) return null;
+  const s = Buffer.from(m[1], 'base64').toString('utf8'); const i = s.indexOf(':'); if (i < 1) return null;
+  return { user: s.slice(0, i), pass: s.slice(i + 1) };
+}
+function ps(script, env) {
+  const { execFileSync } = require('child_process');
+  return execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { env: Object.assign({}, process.env, env || {}), encoding: 'utf8', timeout: 30000, windowsHide: true }).trim();
+}
+function vaultPut(site, cred) {
+  fs.mkdirSync(VAULT_DIR, { recursive: true });
+  const enc = ps("Add-Type -AssemblyName System.Security; [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes($env:BV), $null, 'CurrentUser'))", { BV: JSON.stringify(cred) });
+  fs.writeFileSync(path.join(VAULT_DIR, safeName(site) + '.dpapi'), enc);
+}
+function vaultGet(site) {
+  const f = path.join(VAULT_DIR, safeName(site) + '.dpapi'); if (!fs.existsSync(f)) return null;
+  try { const j = JSON.parse(ps("Add-Type -AssemblyName System.Security; [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($env:BV), $null, 'CurrentUser'))", { BV: fs.readFileSync(f, 'utf8').trim() })); return j && j.pass ? j : null; } catch { return null; }
+}
+function genPassword() { const b = require('crypto').randomBytes(18).toString('base64').replace(/[^A-Za-z0-9]/g, ''); return 'Ak' + b.slice(0, 14) + '7#' + b.slice(14, 18) + 'q'; }
+async function firstVisible(p, sels) {
+  for (const s of sels) { const l = p.locator(s); const n = Math.min(await l.count().catch(() => 0), 6); for (let i = 0; i < n; i++) { const e = l.nth(i); if (await e.isVisible().catch(() => false)) return e; } }
+  return null;
+}
+async function challengeOf(p) {
+  return p.evaluate(() => {
+    const t = (document.body ? document.body.innerText : '').slice(0, 8000); const u = location.href;
+    if (document.querySelector('iframe[src*="recaptcha"], iframe[src*="hcaptcha"], iframe[src*="challenges.cloudflare"], #px-captcha, .g-recaptcha, .h-captcha') || /press (&|and) hold|verify you are human|i'm not a robot|أنا لست روبوت/i.test(t)) return 'captcha';
+    if (/passkey|مفتاح المرور/i.test(t)) return 'passkey';
+    if (/(غير متطابقة|incorrect password|wrong password|invalid (email|credentials|password)|password is incorrect|do not match our records|بيانات الاعتماد)/i.test(t)) return 'bad_password';
+    if (document.querySelector('input[autocomplete="one-time-code"], input[name*="otp" i]') || /(verification code|enter the code|we sent (you )?a code|رمز التحقق|كود التحقق|أدخل الرمز)/i.test(t)) return 'otp';
+    if (/accounts\.google\.com/.test(u) && document.querySelector('input[type="password"]')) return 'google_reauth';
+    return '';
+  }).catch(() => '');
+}
+const SUBMIT_SELS = ['form button[type="submit"]', 'button[type="submit"]', 'input[type="submit"]', 'button:has-text("Log in")', 'button:has-text("Login")', 'button:has-text("Sign in")', 'button:has-text("Continue")', 'button:has-text("تسجيل الدخول")', 'button:has-text("دخول")', 'button:has-text("متابعة")'];
+async function clickSubmit(p, fallbackEl) { const b = await firstVisible(p, SUBMIT_SELS); if (b) await b.click({ timeout: 8000 }).catch(() => {}); else if (fallbackEl) await fallbackEl.press('Enter').catch(() => {}); else await p.keyboard.press('Enter').catch(() => {}); }
+async function googleFlow(p) {
+  const btn = await firstVisible(p, ['a:has-text("Google")', 'button:has-text("Google")', '[role="button"]:has-text("Google")', 'a:has-text("جوجل")', 'button:has-text("جوجل")', 'a[href*="google" i]']);
+  if (!btn) return { step: 'no_google_button' };
+  const popP = p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null);
+  await btn.click({ timeout: 10000 }).catch(() => {});
+  const pop = await popP; const g = pop || p;
+  await g.waitForTimeout(4000).catch(() => {});
+  for (let i = 0; i < 8; i++) {
+    if (g.isClosed() || !/accounts\.google\.com/.test(g.url())) break;
+    const acct = await firstVisible(g, ['[data-identifier="' + GOOGLE_EMAIL + '"]', '[data-email="' + GOOGLE_EMAIL + '"]', 'div[role="link"]:has-text("' + GOOGLE_EMAIL + '")', 'li:has-text("' + GOOGLE_EMAIL + '")']);
+    if (acct) { await acct.click({ timeout: 8000 }).catch(() => {}); await g.waitForTimeout(4000).catch(() => {}); continue; }
+    const cont = await firstVisible(g, ['button:has-text("Continue")', 'button:has-text("متابعة")', 'button:has-text("Allow")', 'button:has-text("السماح")']);
+    if (cont) { await cont.click({ timeout: 8000 }).catch(() => {}); await g.waitForTimeout(4000).catch(() => {}); continue; }
+    const ch = await challengeOf(g); if (ch) return { step: 'google', challenge: ch };
+    await g.waitForTimeout(3000).catch(() => {});
+  }
+  if (pop && !pop.isClosed()) await pop.waitForEvent('close', { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(3000);
+  return { step: 'google_done' };
+}
+async function passwordFlow(p, cred, S) {
+  const u = await firstVisible(p, ['input[type="email"]', 'input[name*="email" i]', 'input[id*="email" i]', 'input[name*="user" i]', 'input[name*="login" i]', 'input[autocomplete="username"]', 'form input[type="text"]']);
+  if (!u) return { step: 'no_user_field', challenge: await challengeOf(p) };
+  await u.fill(cred.user, { timeout: 8000 });
+  let pw = await firstVisible(p, ['input[type="password"]']);
+  if (!pw) { await clickSubmit(p, u); await p.waitForTimeout(3500); pw = await firstVisible(p, ['input[type="password"]']); }
+  if (!pw) return { step: 'no_password_field', challenge: await challengeOf(p) };
+  await pw.fill(cred.pass, { timeout: 8000 });
+  await clickSubmit(p, pw); await p.waitForTimeout(6000);
+  let ch = await challengeOf(p);
+  if (ch === 'otp' && S.mailFrom) {
+    const r = await otpFromGmail(p.context(), { from: S.mailFrom, maxAgeMin: 15, waitMs: 120000, notBeforeStart: true }, Date.now());
+    await p.bringToFront().catch(() => {});
+    if (r.code) {
+      const box = await firstVisible(p, ['input[autocomplete="one-time-code"]', 'input[name*="otp" i]', 'input[name*="code" i]', 'input[inputmode="numeric"]']);
+      if (box) await box.fill(r.code).catch(() => {}); else await p.keyboard.type(r.code, { delay: 60 });
+      await clickSubmit(p, box); await p.waitForTimeout(6000); ch = await challengeOf(p);
+    }
+  }
+  return { step: 'password_done', challenge: ch };
+}
+async function siteRelogin(name, cred, opts) {
+  const [k, S] = siteOf(name); if (!S) throw Object.assign(new Error('unknown site'), { code: 400 });
+  let o = await openSite(S.inbox);
+  if (o.loggedIn && !o.s.cloudflare) return { ok: true, site: k, loggedIn: true, already: true, url: o.s.url };
+  const p = o.p; const tried = [];
+  const creds = []; const local = vaultGet(k); if (local) creds.push(['vault', local]); if (cred && cred.pass) creds.push(['n8n', cred]);
+  const methods = S.auth === 'google' ? [['google']] : [...creds.map(c => ['password', c]), ['google']];
+  let last = {};
+  for (const m of methods) {
+    await p.goto(S.login, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {}); await p.waitForTimeout(3000);
+    const s = await pageState(p).catch(() => ({ url: p.url() })); if (s.cloudflare) await p.waitForTimeout(9000);
+    if (!s.password && !LOGIN_URL_RX.test(String(s.url || ''))) { const chk = await openSite(S.inbox); if (chk.loggedIn) return { ok: true, site: k, loggedIn: true, method: 'cookie', tried }; }
+    last = m[0] === 'google' ? await googleFlow(p) : await passwordFlow(p, m[1][1], S);
+    tried.push((m[0] === 'password' ? 'password:' + m[1][0] : 'google') + ' -> ' + (last.challenge || last.step));
+    o = await openSite(S.inbox);
+    if (o.loggedIn && !o.s.cloudflare) return { ok: true, site: k, loggedIn: true, method: m[0] === 'password' ? 'password:' + m[1][0] : 'google', tried, url: o.s.url };
+  }
+  const sh = await shot(p, 'relogin_' + k + '.jpg');
+  const challenge = last.challenge || (o.s.cloudflare ? 'cloudflare' : (!creds.length && S.auth !== 'google' ? 'no_credential' : (last.step || 'unknown')));
+  return { ok: true, site: k, loggedIn: false, challenge, tried, url: String(o.s.url || '').split('?')[0], hasCredential: creds.length > 0, shot: opts && opts.shot ? sh : undefined };
+}
+async function linkFromGmail(c, st, t0) {
+  const terms = ['newer_than:1d']; if (st.from) terms.push('from:(' + String(st.from).replace(/[()]/g, ' ') + ')');
+  const url = 'https://mail.google.com/mail/u/' + (Number(st.gmailUser) || 0) + '/#search/' + encodeURIComponent(terms.join(' '));
+  const tab = await c.newPage(); const end = Date.now() + Math.min(Number(st.waitMs) || 180000, 240000); const info = { searched: terms.join(' ') };
+  try {
+    for (;;) {
+      await tab.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }); await tab.waitForTimeout(6000);
+      const row = tab.locator('div[role=main] tr.zA').first();
+      if (await row.count()) {
+        const when = await row.evaluate(r => { const d = r.querySelector('td.xW span[title], span[title][aria-label]'); return d ? d.getAttribute('title') : ''; }).catch(() => '');
+        const ts = Date.parse(String(when || '').replace(/[\u202f\u00a0]/g, ' ').replace(/^\w{3},\s*/, '').replace(/ at /, ' '));
+        if (!isNaN(ts) && ts >= t0 - 120000) {
+          await row.click({ timeout: 10000 }); await tab.waitForTimeout(3500);
+          const hrefs = await tab.evaluate(() => { const els = document.querySelectorAll('div.a3s'); const last = els[els.length - 1]; return last ? [...last.querySelectorAll('a[href]')].map(a => a.href) : []; }).catch(() => []);
+          const unwrap = (h) => { try { const u = new URL(h); if (/google\.com$/.test(u.hostname) && u.searchParams.get('q')) return u.searchParams.get('q'); } catch {} return h; };
+          const link = hrefs.map(unwrap).find(h => /reset|password|passwd|token|recover/i.test(h));
+          if (link) return { url: link, info };
+          info.parse = 'no reset link in newest email';
+        } else info.parse = 'no fresh email yet';
+      } else info.parse = 'no matching email';
+      if (Date.now() > end) return { url: '', info };
+      await tab.waitForTimeout(12000);
+    }
+  } finally { await tab.close().catch(() => {}); }
+}
+async function siteReset(name, user) {
+  const [k, S] = siteOf(name); if (!S) throw Object.assign(new Error('unknown site'), { code: 400 });
+  if (!user) throw Object.assign(new Error('user required'), { code: 400 });
+  const p = await getSite(); const t0 = Date.now();
+  await p.goto(S.login, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {}); await p.waitForTimeout(3000);
+  const fl = await firstVisible(p, ['a:has-text("نسيت")', 'a:has-text("Forgot")', 'a:has-text("forgot")', 'a[href*="forgot" i]', 'a[href*="password/reset" i]', 'a[href*="reset" i]']);
+  if (!fl) return { ok: true, site: k, reset: false, step: 'no_forgot_link' };
+  await fl.click({ timeout: 10000 }).catch(() => {}); await p.waitForTimeout(3500);
+  const em = await firstVisible(p, ['input[type="email"]', 'input[name*="email" i]', 'form input[type="text"]']);
+  if (!em) return { ok: true, site: k, reset: false, step: 'no_email_field', challenge: await challengeOf(p) };
+  await em.fill(user, { timeout: 8000 }); await clickSubmit(p, em); await p.waitForTimeout(5000);
+  let ch = await challengeOf(p); if (ch === 'captcha') return { ok: true, site: k, reset: false, step: 'forgot_form', challenge: 'captcha' };
+  const link = await linkFromGmail(p.context(), { from: S.mailFrom, waitMs: 180000 }, t0);
+  await p.bringToFront().catch(() => {});
+  if (!link.url) return { ok: true, site: k, reset: false, step: 'no_reset_email', info: link.info };
+  await p.goto(link.url, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {}); await p.waitForTimeout(3500);
+  const pws = p.locator('input[type="password"]'); const n = Math.min(await pws.count().catch(() => 0), 4);
+  if (!n) return { ok: true, site: k, reset: false, step: 'no_new_password_field', challenge: await challengeOf(p) };
+  const newPass = genPassword();
+  vaultPut(k, { user, pass: newPass, at: Date.now(), via: 'reset' }); // saved before submit so the new password can never be lost
+  for (let i = 0; i < n; i++) { const e = pws.nth(i); if (await e.isVisible().catch(() => false)) await e.fill(newPass).catch(() => {}); }
+  const em2 = await firstVisible(p, ['input[type="email"]', 'input[name="email"]']); if (em2 && !(await em2.inputValue().catch(() => ''))) await em2.fill(user).catch(() => {});
+  await clickSubmit(p, pws.first()); await p.waitForTimeout(6000);
+  ch = await challengeOf(p);
+  const v = await siteRelogin(k, null, {});
+  return { ok: true, site: k, reset: true, savedTo: 'vps_dpapi', loggedIn: v.loggedIn, challenge: v.loggedIn ? '' : (v.challenge || ch) };
+}
+async function siteFind(j) {
+  const url = String(j.url || ''); const [k] = siteOf(null, url); if (!k) throw Object.assign(new Error('url not allowed'), { code: 400 });
+  const { p, s, loggedIn } = await openSite(url);
+  const r = await p.evaluate(({ needles, sels }) => {
+    const norm = (x) => String(x || '').replace(/\s+/g, ' ').trim(); const body = norm(document.body ? document.body.innerText : '');
+    const present = {}; for (const q of sels) { try { present[q] = !!document.querySelector(q); } catch { present[q] = false; } }
+    return { found: needles.filter(n => n && body.includes(norm(n))), present, len: body.length };
+  }, { needles: (j.needles || []).map(String).slice(0, 20), sels: (j.sels || []).map(String).slice(0, 10) });
+  return { ok: true, site: k, loggedIn, cloudflare: s.cloudflare, url: s.url, title: s.title, found: r.found, present: r.present, textLen: r.len };
 }
 
 // ---------------- http ----------------
@@ -618,6 +823,10 @@ http.createServer((req, res) => {
     const p = await getSite(); await p.bringToFront(); await p.goto(S.login, { timeout: 45000 });
     return { ok: true, site: k, msg: 'Log in inside the Chrome window on the VPS desktop (one time).' };
   });
+  if (req.method === 'POST' && u.pathname === '/site/relogin') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => siteRelogin(String(j.site || q.site || ''), cred, j))); }
+  if (req.method === 'POST' && u.pathname === '/site/reset') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => siteReset(String(j.site || ''), (cred && cred.user) || String(j.user || '')))); }
+  if (req.method === 'POST' && u.pathname === '/site/find') return readBody(req, (j) => job(res, () => siteFind(j)));
+  if (req.method === 'GET' && u.pathname === '/site/list') return send(res, 200, { ok: true, version: VERSION, sites: Object.keys(SITES).map(k => ({ site: k, auth: SITES[k].auth, vault: fs.existsSync(path.join(VAULT_DIR, k + '.dpapi')) })) });
   if (req.method === 'GET' && u.pathname === '/site/inbox') return job(res, () => siteInbox(q.site));
   if (req.method === 'POST' && u.pathname === '/site/thread') return readBody(req, (j) => job(res, () => siteThread(String(j.url || ''))));
   if (req.method === 'POST' && u.pathname === '/site/send') return readBody(req, (j) => job(res, () => siteSend(String(j.url || ''), String(j.text || ''), !!j.dryRun)));
