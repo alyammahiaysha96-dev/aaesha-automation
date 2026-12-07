@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.6.2';
+const VERSION = '2.6.3';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -39,14 +39,14 @@ const GOOGLE_EMAIL = process.env.BRIDGE_GOOGLE_EMAIL || 'alyammahi.aysha96@gmail
 const SITES = {
   mostaql: { host: /(^|\.)mostaql\.com$/i, inbox: 'https://mostaql.com/messages', login: 'https://mostaql.com/login', thread: /mostaql\.com\/message\/\d+/i, auth: 'google', mailFrom: 'hsoub.com' },
   khamsat: { host: /(^|\.)khamsat\.com$/i, inbox: 'https://khamsat.com/messages', login: 'https://khamsat.com/login', thread: /khamsat\.com\/messages?\/[\w-]+/i, auth: 'google', mailFrom: 'hsoub.com' },
-  kafiil: { host: /(^|\.)kafiil\.com$/i, inbox: 'https://kafiil.com/chat', login: 'https://kafiil.com/login', thread: /kafiil\.com\/chat\/[\w-]+/i, auth: 'password', mailFrom: 'kafiil.com' },
+  kafiil: { host: /(^|\.)kafiil\.com$/i, inbox: 'https://kafiil.com/chat', login: 'https://kafiil.com/user/login', forgot: 'https://kafiil.com/user/password/reset', thread: /kafiil\.com\/chat\/[\w-]+/i, auth: 'password', mailFrom: 'kafiil.com' },
   fiverr: { host: /(^|\.)fiverr\.com$/i, inbox: 'https://www.fiverr.com/inbox', login: 'https://www.fiverr.com/login', thread: /fiverr\.com\/inbox\/[\w-]+/i, auth: 'password', mailFrom: 'fiverr.com' },
   freelancer: { host: /(^|\.)freelancer\.com$/i, inbox: 'https://www.freelancer.com/messages', login: 'https://www.freelancer.com/login', thread: /freelancer\.com\/messages\/thread\/\d+/i, auth: 'password', mailFrom: 'freelancer.com' },
   peopleperhour: { host: /(^|\.)peopleperhour\.com$/i, inbox: 'https://www.peopleperhour.com/dashboard', login: 'https://www.peopleperhour.com/site/login', thread: /peopleperhour\.com\/.*conversation/i, auth: 'password', mailFrom: 'peopleperhour.com' },
-  guru: { host: /(^|\.)guru\.com$/i, inbox: 'https://www.guru.com/d/myguru/', login: 'https://www.guru.com/login.aspx', thread: /guru\.com\/.*inbox/i, auth: 'password', mailFrom: 'guru.com' },
-  contra: { host: /(^|\.)contra\.com$/i, inbox: 'https://contra.com/inbox', login: 'https://contra.com/log-in', thread: /contra\.com\/inbox\/[\w-]+/i, auth: 'password', mailFrom: 'contra.com' },
-  ureed: { host: /(^|\.)ureed\.com$/i, inbox: 'https://ureed.com/dashboard', login: 'https://ureed.com/login', thread: /ureed\.com\/.*messages/i, auth: 'password', mailFrom: 'ureed.com' },
-  baaeed: { host: /(^|\.)baaeed\.com$/i, inbox: 'https://baaeed.com/dashboard', login: 'https://baaeed.com/login', thread: /baaeed\.com\/.*messages/i, auth: 'password', mailFrom: 'baaeed.com' },
+  guru: { host: /(^|\.)guru\.com$/i, inbox: 'https://www.guru.com/', login: 'https://www.guru.com/login.aspx', thread: /guru\.com\/.*inbox/i, auth: 'password', mailFrom: 'guru.com' },
+  contra: { host: /(^|\.)contra\.com$/i, inbox: 'https://contra.com/', login: 'https://contra.com/log-in', thread: /contra\.com\/inbox\/[\w-]+/i, auth: 'password', mailFrom: 'contra.com' },
+  ureed: { host: /(^|\.)ureed\.com$/i, inbox: 'https://app.ureed.com/', login: 'https://app.ureed.com/login', forgot: 'https://app.ureed.com/forgot-password', thread: /ureed\.com\/.*messages/i, auth: 'password', mailFrom: 'ureed.com' },
+  baaeed: { host: /(^|\.)baaeed\.com$/i, inbox: 'https://baaeed.com/', login: 'https://baaeed.com/login', thread: /baaeed\.com\/.*messages/i, auth: 'password', mailFrom: 'baaeed.com' },
 };
 const LOGIN_URL_RX = /\/(login|log-in|signin|sign-in|sign_in|auth)\b|accounts\.hsoub\.com|accounts\.google\.com/i;
 // Keep the Chrome profile persistent: restore the last session on start and never "clear cookies on exit".
@@ -293,7 +293,11 @@ async function openSite(url) {
   await p.waitForTimeout(2500);
   let s = await pageState(p);
   if (s.cloudflare) { await p.waitForTimeout(8000); s = await pageState(p); }
-  const loggedIn = !s.password && !LOGIN_URL_RX.test(s.url);
+  // 2.6.3: a page with no password box is NOT proof of a session — logged-out headers show «Log in / Sign up / تسجيل الدخول / حساب جديد», and 404 pages prove nothing
+  const head = await p.evaluate(() => { const h = document.querySelector('header, nav, .navbar, #header') || document.body; return { t: (h ? h.innerText : '').slice(0, 1500), title: document.title || '' }; }).catch(() => ({ t: '', title: '' }));
+  const loggedOutTxt = /(^|\n|\s)(log ?in|sign ?in|sign ?up|join now|تسجيل الدخول|تسجيل دخول|حساب جديد|دخول)(\s|\n|$)/i.test(head.t);
+  const notFound = /page not found|404|غير موجودة|page-not-found/i.test(head.title + ' ' + s.url);
+  const loggedIn = !s.password && !LOGIN_URL_RX.test(s.url) && !loggedOutTxt && !notFound;
   return { p, s, loggedIn };
 }
 async function siteInbox(name) {
@@ -756,8 +760,9 @@ async function siteReset(name, user) {
   const p = await getSite(); const t0 = Date.now();
   await p.goto(S.login, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {}); await p.waitForTimeout(3000);
   const fl = await firstVisible(p, ['a:has-text("نسيت")', 'a:has-text("Forgot")', 'a:has-text("forgot")', 'a[href*="forgot" i]', 'a[href*="password/reset" i]', 'a[href*="reset" i]', 'a[href*="lostpassword" i]', 'text=/هل نسيت|نسيت كلمة|نسيت كلمة المرور|forgot (your )?password|lost your password/i']);
-  if (!fl) return { ok: true, site: k, reset: false, step: 'no_forgot_link' };
-  await fl.click({ timeout: 10000 }).catch(() => {}); await p.waitForTimeout(3500);
+  if (fl) { await fl.click({ timeout: 10000 }).catch(() => {}); await p.waitForTimeout(3500); }
+  else if (S.forgot) { await p.goto(S.forgot, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {}); await p.waitForTimeout(3500); }
+  else return { ok: true, site: k, reset: false, step: 'no_forgot_link' };
   const em = await firstVisible(p, ['input[type="email"]', 'input[name*="email" i]', 'form input[type="text"]']);
   if (!em) return { ok: true, site: k, reset: false, step: 'no_email_field', challenge: await challengeOf(p) };
   await em.fill(user, { timeout: 8000 }); await clickSubmit(p, em); await p.waitForTimeout(5000);
