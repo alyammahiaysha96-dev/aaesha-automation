@@ -8,6 +8,7 @@
 //            GET  /site/inbox?site=mostaql       -> {ok, loggedIn, threads:[{url, text, unread}]}
 //            POST /site/thread {url}             -> {ok, loggedIn, title, text}
 //            POST /site/send {url, text, dryRun} -> {ok, sent, verified, shot}
+// Web:       POST /web/read {url} -> {ok,title,url,text,links[[text,href]],ogImage} (read-only, for official sources)
 // Slides:    POST /slides {id, slides:[{kind:cover|info, photoUrl, series, title|heading, kicker, sub, rows:[[label,value]], note, credit, focus:[x,y]}]} -> files in ASSET_DIR/slides
 //            POST /asset/put {folder,name,url,headers} streams a file to a presigned URL
 // Assets:    POST /asset/save {folder,name,b64}  GET /asset/list?folder=  POST /asset/upload {site:adobe|dreamstime|vecteezy|redbubble, folder, files[]}  GET /asset/login?site=
@@ -18,7 +19,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -358,6 +359,30 @@ async function assetUpload(j) {
   return { ok: true, site: j.site, uploaded: files.length, note: 'files handed to the site uploader; titles/keywords/AI flag are set in the next step', shot: sh };
 }
 
+
+// ---------------- read-only web reader (official sources for the guide factory) ----------------
+let webPage = null;
+async function webRead(j) {
+  const url = String(j.url || ''); if (!/^https:\/\//.test(url)) throw Object.assign(new Error('https url required'), { code: 400 });
+  const c = await context(); if (!webPage || webPage.isClosed()) webPage = await c.newPage();
+  const p = webPage;
+  const r = await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(e => ({ err: e }));
+  await p.waitForTimeout(j.waitMs || 3500);
+  let s = await p.evaluate(() => ({ t: document.title, cf: /just a moment|attention required/i.test(document.title) }));
+  if (s.cf) { await p.waitForTimeout(9000); }
+  // expand cookie banners / accordions that hide opening hours and prices
+  await p.evaluate(() => { for (const b of document.querySelectorAll('button, [role="button"], summary')) { const t = (b.innerText || '').trim(); if (/^(accept|accept all|agree|ok|got it|موافق|قبول)$/i.test(t)) b.click(); } document.querySelectorAll('details').forEach(d => d.open = true); }).catch(() => {});
+  const out = await p.evaluate((maxLinks) => {
+    const main = document.querySelector('main') || document.body;
+    const txt = (main.innerText || '').replace(/\n{3,}/g, '\n\n');
+    const links = []; const seen = new Set();
+    for (const a of document.querySelectorAll('a[href]')) { const h = a.href; const t = (a.innerText || a.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' '); if (!t || t.length < 3 || seen.has(h) || !/^https?:/.test(h)) continue; seen.add(h); links.push([t.slice(0, 120), h]); if (links.length >= maxLinks) break; }
+    const og = (n) => { const m = document.querySelector('meta[property="' + n + '"], meta[name="' + n + '"]'); return m ? m.content : ''; };
+    return { title: document.title, url: location.href, text: txt.slice(0, 40000), links, ogImage: og('og:image'), description: og('og:description') || og('description') };
+  }, j.maxLinks || 250);
+  return Object.assign({ ok: out.text.length > 200, status: r && r.status ? r.status() : 0 }, out);
+}
+
 // ---------------- http ----------------
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
 function job(res, fn) {
@@ -411,6 +436,7 @@ http.createServer((req, res) => {
   if (req.method === 'GET' && u.pathname === '/asset/list') { try { return send(res, 200, assetList(q.folder)); } catch (e) { return send(res, 500, { ok: false, error: String(e.message || e) }); } }
   if (req.method === 'POST' && u.pathname === '/asset/upload') return readBody(req, (j) => job(res, () => assetUpload(j)));
   if (req.method === 'GET' && u.pathname === '/asset/login') return job(res, async () => { const U = UPLOAD[q.site]; if (!U) throw Object.assign(new Error('unknown site'), { code: 400 }); const p = await getSite(); await p.bringToFront(); await p.goto(U.url, { timeout: 45000 }); return { ok: true, site: q.site, msg: 'Log in inside the Chrome window on the VPS desktop (one time).' }; });
+  if (req.method === 'POST' && u.pathname === '/web/read') return readBody(req, (j) => job(res, () => webRead(j)));
   if (req.method === 'POST' && u.pathname === '/slides') return readBody(req, (j) => job(res, async () => SL.renderSlides(await context(), ASSET_DIR, j)));
   if (req.method === 'POST' && u.pathname === '/asset/put') return readBody(req, async (j) => {
     try {

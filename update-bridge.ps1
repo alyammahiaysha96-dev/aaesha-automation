@@ -11,3 +11,15 @@ foreach ($f in 'bridge.js','slides.js') { Invoke-WebRequest "$raw/$f`?t=$stamp" 
 pm2 restart chatgpt-bridge --update-env | Out-Null; pm2 save | Out-Null
 Start-Sleep 8
 try { $h = Invoke-RestMethod http://127.0.0.1:3939/health -TimeoutSec 60; Write-Host "bridge version=$($h.version) loggedIn=$($h.loggedIn)" } catch { Write-Host "bridge not answering yet: $_" }
+# Watchdog: every 5 minutes, restart the bridge under pm2 if /health does not answer (installed once, idempotent).
+$wd = 'C:\n8n\bridge\watchdog.ps1'
+$pmHome = if ($env:PM2_HOME) { $env:PM2_HOME } else { Join-Path $env:USERPROFILE '.pm2' }
+$pm2 = (Get-Command pm2.cmd -ErrorAction SilentlyContinue).Source; if (-not $pm2) { $pm2 = (Get-Command pm2 -ErrorAction SilentlyContinue).Source }
+$body = @"
+`$env:PM2_HOME = '$pmHome'
+try { `$h = Invoke-RestMethod http://127.0.0.1:3939/health -TimeoutSec 40; if (-not `$h.ok) { throw 'not ok' } }
+catch { Add-Content C:\n8n\bridge\diag\watchdog.log ((Get-Date -Format s) + ' restart: ' + `$_); & '$pm2' restart chatgpt-bridge | Out-Null }
+"@
+Set-Content $wd $body -Encoding UTF8
+schtasks /Create /F /TN "n8n-bridge-watchdog" /SC MINUTE /MO 5 /RU SYSTEM /TR "powershell -NoProfile -ExecutionPolicy Bypass -File $wd" | Out-Null
+Write-Host "watchdog task installed (every 5 min), pm2=$pm2 home=$pmHome"
