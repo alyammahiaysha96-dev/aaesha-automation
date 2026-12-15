@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.8.2';
+const VERSION = '2.8.3';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -945,6 +945,25 @@ async function tiktokQrInspect() {
   if (!qr) { const im = p.locator('img[src^="data:image"]').first(); if (await im.count().catch(() => 0)) qr = (await im.screenshot({ type: 'png' }).catch(() => Buffer.alloc(0))).toString('base64'); }
   return { ok: true, version: VERSION, url: p.url(), captcha: /captcha|verify you are human/i.test(txt), imgs, qr, net: seen.slice(0, 12) };
 }
+
+// POST /portal/mobile-inspect {url} -> opens url in an iPhone-emulated context (separate, no saved session), returns text/links/buttons.
+async function mobileInspect(url) {
+  const dev = chromium.devices['iPhone 14'] || chromium.devices['iPhone 13'];
+  const opts = Object.assign({}, dev, { headless: false });
+  if (fs.existsSync(CHROME)) opts.executablePath = CHROME;
+  const b = await chromium.launch({ headless: false, executablePath: fs.existsSync(CHROME) ? CHROME : undefined });
+  try {
+    const c = await b.newContext(dev);
+    const p = await c.newPage();
+    const schemes = [];
+    p.on('request', (rq) => { const u = rq.url(); if (!/^https?:|^data:|^blob:|^about:/.test(u)) schemes.push(u.slice(0, 200)); });
+    await p.goto(String(url), { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+    await p.waitForTimeout(6000);
+    const txt = await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
+    const links = await p.evaluate(() => Array.from(document.querySelectorAll('a[href],button,[role=button],[role=link]')).map(e => ((e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 60) + ' | ' + (e.getAttribute('href') || ''))).filter(x => x.length > 3).slice(0, 40)).catch(() => []);
+    return { ok: true, version: VERSION, url: p.url(), text: txt.slice(0, 1500), links, schemes };
+  } finally { await b.close().catch(() => {}); }
+}
 // ---------------- http ----------------
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
 function job(res, fn) {
@@ -1012,6 +1031,7 @@ http.createServer((req, res) => {
   if (req.method === 'POST' && u.pathname === '/portal/otp') return readBody(req, (j) => job(res, () => portalOtp(String(j.portal || ''), String(j.code || ''))));
   if (req.method === 'POST' && u.pathname === '/portal/create-app') return readBody(req, (j) => job(res, () => portalCreateApp(String(j.portal || ''))));
   if (req.method === 'POST' && u.pathname === '/portal/tiktok-qr-inspect') return readBody(req, () => job(res, () => tiktokQrInspect()));
+  if (req.method === 'POST' && u.pathname === '/portal/mobile-inspect') return readBody(req, (j) => job(res, () => mobileInspect(j.url)));
   if (req.method === 'GET' && u.pathname === '/portal/status') return job(res, () => portalStatus(String(q.portal || '')));
   if (req.method === 'POST' && u.pathname === '/admin/selfupdate') return readBody(req, (j) => job(res, () => selfUpdate(j)));
   if (req.method === 'POST' && u.pathname === '/web/read') return readBody(req, (j) => job(res, () => webRead(j)));
