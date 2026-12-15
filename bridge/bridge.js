@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.8';
+const VERSION = '2.9.9';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1125,13 +1125,14 @@ async function tiktokAppDetails(j) {
       } else log.push('no file input');
     } catch (e) { log.push('icon err ' + String(e.message || e).slice(0, 100)); }
     // description
-    try { const ta = p.locator('textarea:visible').filter({ hasNot: p.locator('[placeholder*="question"]') }); const n = await p.locator('textarea:visible').count(); for (let i = 0; i < n; i++) { const t = p.locator('textarea:visible').nth(i); const ph = (await t.getAttribute('placeholder').catch(() => '')) || ''; if (/question/i.test(ph)) continue; await t.fill('SceneLabs Publisher schedules and publishes videos to SceneLabs TikTok accounts through the official Content Posting API.'); log.push('description'); break; } } catch (e) { log.push('desc err'); }
+    try { const ta = p.locator('textarea:visible').filter({ hasNot: p.locator('[placeholder*="question"]') }); const n = await p.locator('textarea:visible').count(); for (let i = 0; i < n; i++) { const t = p.locator('textarea:visible').nth(i); const ph = (await t.getAttribute('placeholder').catch(() => '')) || ''; if (/question/i.test(ph)) continue; await t.fill('SceneLabs Publisher publishes videos to our own TikTok accounts using the official Content Posting API.'); log.push('description'); break; } } catch (e) { log.push('desc err'); }
     // category
     try {
-      const combo = p.locator('[role="combobox"]:visible, .semi-select:visible, [class*="select" i]:visible').first();
+      let combo = p.getByText(/Select a category/i).first();
+      if (!(await combo.count().catch(() => 0))) combo = p.locator('[role="combobox"]:visible, .semi-select:visible, [class*="select" i]:visible').first();
       if (await combo.count().catch(() => 0)) {
         await combo.click({ timeout: 5000 }); await p.waitForTimeout(1500);
-        const opts = await p.evaluate(() => Array.from(document.querySelectorAll('[role="option"], [class*="option" i]')).map(e => (e.innerText || '').trim()).filter(Boolean).slice(0, 40));
+        const opts = await p.evaluate(() => Array.from(document.querySelectorAll('[role="option"], [role="listbox"] *, [class*="option" i], [class*="dropdown" i] li, [class*="popover" i] li')).map(e => (e.innerText || '').trim()).filter(x => x && x.length < 40).slice(0, 40));
         log.push('cat options ' + JSON.stringify(opts));
         const pick = opts.find(o => /social|utilit|productiv|other|business|entertainment/i.test(o)) || opts[0];
         if (pick) { await p.getByText(pick, { exact: true }).last().click({ timeout: 5000 }).catch(e => log.push('cat click err')); log.push('category ' + pick); await p.waitForTimeout(800); }
@@ -1159,7 +1160,10 @@ async function tiktokAppDetails(j) {
   }
   const snap = await pageSnap(p, 'portal-tiktok-details');
   const labels = await p.evaluate(() => Array.from(document.querySelectorAll('label, [class*="label" i]')).map(e => (e.innerText || '').trim().replace(/\s+/g, ' ')).filter(x => x && x.length < 60).slice(0, 40)).catch(() => []);
-  return Object.assign({ ok: true, version: VERSION, step, log, labels }, snap);
+  const errs = await p.evaluate(() => Array.from(document.querySelectorAll('[class*="error" i], [class*="invalid" i]')).map(e => (e.innerText || '').trim().replace(/\s+/g,' ')).filter(x => x && x.length < 160).slice(0, 20)).catch(() => []);
+  const full = await p.evaluate(() => ((document.body && document.body.innerText) || '').replace(/\s+/g, ' ')).catch(() => '');
+  const k = full.indexOf('Terms of Service URL * Link');
+  return Object.assign({ ok: true, version: VERSION, step, log, labels, errs, tail: full.slice(Math.max(0, k), Math.max(0, k) + 2200) }, snap);
 }
 // ---------------- http ----------------
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
