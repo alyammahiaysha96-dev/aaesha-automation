@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.7';
+const VERSION = '2.9.8';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1128,11 +1128,30 @@ async function tiktokAppDetails(j) {
     try { const ta = p.locator('textarea:visible').filter({ hasNot: p.locator('[placeholder*="question"]') }); const n = await p.locator('textarea:visible').count(); for (let i = 0; i < n; i++) { const t = p.locator('textarea:visible').nth(i); const ph = (await t.getAttribute('placeholder').catch(() => '')) || ''; if (/question/i.test(ph)) continue; await t.fill('SceneLabs Publisher schedules and publishes videos to SceneLabs TikTok accounts through the official Content Posting API.'); log.push('description'); break; } } catch (e) { log.push('desc err'); }
     // category
     try {
-      const cat = p.getByText(/Select a category|Category/i).first();
-      log.push('category label ' + (await cat.count().catch(() => 0)));
-    } catch (e) {}
-    // urls
+      const combo = p.locator('[role="combobox"]:visible, .semi-select:visible, [class*="select" i]:visible').first();
+      if (await combo.count().catch(() => 0)) {
+        await combo.click({ timeout: 5000 }); await p.waitForTimeout(1500);
+        const opts = await p.evaluate(() => Array.from(document.querySelectorAll('[role="option"], [class*="option" i]')).map(e => (e.innerText || '').trim()).filter(Boolean).slice(0, 40));
+        log.push('cat options ' + JSON.stringify(opts));
+        const pick = opts.find(o => /social|utilit|productiv|other|business|entertainment/i.test(o)) || opts[0];
+        if (pick) { await p.getByText(pick, { exact: true }).last().click({ timeout: 5000 }).catch(e => log.push('cat click err')); log.push('category ' + pick); await p.waitForTimeout(800); }
+      } else log.push('no category combo');
+    } catch (e) { log.push('cat err ' + String(e.message || e).slice(0, 80)); }
+    // urls: inputs 1 and 2
     const inputs = p.locator('input[type="text"]:visible, input:not([type]):visible');
+    try {
+      const n0 = await inputs.count();
+      if (n0 >= 3) { await inputs.nth(1).fill('https://getscenelabs.com/terms/'); await inputs.nth(2).fill('https://getscenelabs.com/privacy/'); log.push('urls filled'); }
+    } catch (e) { log.push('url err'); }
+    // web platform
+    try {
+      const web = p.locator('label').filter({ hasText: /^Web$/ }).first();
+      if (await web.count().catch(() => 0)) { await web.click({ timeout: 4000 }); log.push('web clicked'); } else log.push('no web label');
+    } catch (e) { log.push('web err'); }
+    await p.waitForTimeout(800);
+    if (j.save) {
+      try { await p.getByRole('button', { name: /^Save$/ }).first().click({ timeout: 5000 }); await p.waitForTimeout(4000); log.push('save clicked'); } catch (e) { log.push('save err ' + String(e.message || e).slice(0, 80)); }
+    }
     const n = await inputs.count().catch(() => 0);
     const info = [];
     for (let i = 0; i < n; i++) { const el = inputs.nth(i); info.push({ i, ph: (await el.getAttribute('placeholder').catch(() => '')) || '', len: String(await el.inputValue().catch(() => '')).length }); }
