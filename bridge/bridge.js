@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.8.7';
+const VERSION = '2.8.8';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -956,7 +956,7 @@ async function mobileInspect(url, clickText) {
     const schemes = [];
     p.on('request', (rq) => { const u = rq.url(); if (!/^https?:|^data:|^blob:|^about:/.test(u)) schemes.push(u.slice(0, 200)); });
     const net = [];
-    p.on('response', async (rr) => { try { const u = rr.url(); if (/passport|login|app|onelink|qr|token/i.test(u) && !/\.(js|css|png|jpg|webp|svg|woff2?)(\?|$)/i.test(u)) { let bdy = ''; try { bdy = (await rr.text()).slice(0, 700); } catch (e) {} net.push({ u: u.slice(0, 220), b: bdy }); } } catch (e) {} });
+    p.on('response', async (rr) => { try { const u = rr.url(); if (/sotl|app2web|onelink/i.test(u)) { let bdy = ''; try { bdy = (await rr.text()).slice(0, 4000); } catch (e) {} net.push({ u: u.slice(0, 220), b: bdy }); } } catch (e) {} });
     await p.goto(String(url), { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
     await p.waitForTimeout(6000);
     const txt = await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
