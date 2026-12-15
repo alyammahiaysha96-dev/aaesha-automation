@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.8.11';
+const VERSION = '2.9.0';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -994,6 +994,70 @@ async function mobileInspect(url, clickText) {
     return { ok: true, version: VERSION, url: p.url(), text: txt.slice(0, 1500), links, schemes, clicked, net: net.slice(-15) };
   } finally { await b.close().catch(() => {}); }
 }
+
+// POST /portal/signup {portal, stage:'start'|'inspect'} [Authorization: Basic from n8n credential]
+// POST /portal/signup-code {portal, code} -> enters email code, sets password from stored credential passed again via Basic.
+const SIGNUP = { tiktok: { url: 'https://developers.tiktok.com/signup' }, meta: { url: 'https://developers.facebook.com/' } };
+const signupCred = {};
+async function pageSnap(p, name) {
+  const txt = await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
+  let shotFile = '';
+  try { fs.mkdirSync(DIAG_DIR, { recursive: true }); shotFile = path.join(DIAG_DIR, name + '.png'); await p.screenshot({ path: shotFile }); } catch (e) {}
+  const fields = await p.evaluate(() => Array.from(document.querySelectorAll('input')).filter(e => e.offsetParent !== null).map(e => ({ type: e.type, name: e.name, ph: e.placeholder, len: String(e.value || '').length }))).catch(() => []);
+  const buttons = await p.evaluate(() => Array.from(document.querySelectorAll('button')).filter(e => e.offsetParent !== null).map(e => (e.innerText || '').trim()).filter(Boolean).slice(0, 15)).catch(() => []);
+  return { url: String(p.url()).split('?')[0], text: txt.replace(/\s+/g, ' ').slice(0, 900), fields, buttons, shotFile };
+}
+function classifySignup(snap) {
+  const t = snap.text.toLowerCase();
+  if (/captcha|puzzle|drag the|slide to|verify you are human/.test(t)) return 'captcha';
+  if (/phone number|verify your phone|government id|identity/.test(t)) return 'phone_or_id_wall';
+  if (/already (registered|exists|have an account)|account exists/.test(t)) return 'already_exists';
+  if (/enter (the )?code|verification code|digit code|code sent/.test(t) || snap.fields.some(f => /code/i.test((f.ph || '') + (f.name || '')))) return 'code_sent';
+  return 'unknown';
+}
+async function portalSignup(k, cred, stage) {
+  if (!SIGNUP[k]) throw Object.assign(new Error('unknown portal'), { code: 400 });
+  if (!cred || !cred.user || !cred.pass) return { ok: true, portal: k, state: 'no_credential', hasUser: !!(cred && cred.user), hasPass: !!(cred && cred.pass) };
+  signupCred[k] = cred;
+  const p = await portalPage(k);
+  if (stage === 'inspect') return Object.assign({ ok: true, portal: k }, await pageSnap(p, 'portal-' + k + '-signup'));
+  await p.goto(SIGNUP[k].url, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+  await p.waitForTimeout(4000);
+  for (const t of ['Allow all cookies', 'Accept all', 'Allow essential and optional cookies']) { const b = p.getByRole('button', { name: t }).first(); if (await b.count().catch(() => 0)) { await b.click({ timeout: 3000 }).catch(() => {}); break; } }
+  try { await p.locator('input[type="email"], input[name="email"]').first().fill(cred.user, { timeout: 10000 }); } catch (e) { return Object.assign({ ok: true, portal: k, state: 'email_field_not_found' }, await pageSnap(p, 'portal-' + k + '-signup')); }
+  const send = p.getByRole('button', { name: /send code/i }).first();
+  if (await send.count().catch(() => 0)) await send.click({ timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(6000);
+  const snap = await pageSnap(p, 'portal-' + k + '-signup');
+  return Object.assign({ ok: true, version: VERSION, portal: k, state: classifySignup(snap), sentAt: new Date().toISOString() }, snap);
+}
+async function portalSignupCode(k, code, cred) {
+  if (!SIGNUP[k]) throw Object.assign(new Error('unknown portal'), { code: 400 });
+  const c = cred && cred.pass ? cred : signupCred[k];
+  const p = await portalPage(k);
+  const inputs = p.locator('input:visible');
+  const n = await inputs.count().catch(() => 0);
+  let filledCode = false;
+  for (let i = 0; i < n; i++) {
+    const el = inputs.nth(i);
+    const meta = ((await el.getAttribute('placeholder').catch(() => '')) || '') + ' ' + ((await el.getAttribute('name').catch(() => '')) || '') + ' ' + ((await el.getAttribute('type').catch(() => '')) || '');
+    if (/code/i.test(meta)) { await el.fill(String(code)).catch(() => {}); filledCode = true; break; }
+  }
+  if (!filledCode) {
+    // segmented code inputs
+    const seg = p.locator('input[maxlength="1"]:visible');
+    const m = await seg.count().catch(() => 0);
+    if (m >= 4) { for (let i = 0; i < Math.min(m, String(code).length); i++) await seg.nth(i).fill(String(code)[i]).catch(() => {}); filledCode = true; }
+  }
+  let filledPass = 0;
+  if (c && c.pass) {
+    const pw = p.locator('input[type="password"]:visible');
+    const pc = await pw.count().catch(() => 0);
+    for (let i = 0; i < pc; i++) { await pw.nth(i).fill(c.pass).catch(() => {}); filledPass++; }
+  }
+  const snap1 = await pageSnap(p, 'portal-' + k + '-signup-filled');
+  return Object.assign({ ok: true, portal: k, filledCode, filledPass, state: 'filled_not_submitted' }, snap1);
+}
 // ---------------- http ----------------
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
 function job(res, fn) {
@@ -1063,6 +1127,8 @@ http.createServer((req, res) => {
   if (req.method === 'POST' && u.pathname === '/portal/tiktok-qr-inspect') return readBody(req, () => job(res, () => tiktokQrInspect()));
   if (req.method === 'POST' && u.pathname === '/portal/mobile-inspect') return readBody(req, (j) => job(res, () => mobileInspect(j.url, j.click)));
   if (req.method === 'GET' && u.pathname === '/portal/diag-shot') { const f = path.join(DIAG_DIR, safeName(q.name || '')); if (!/^portal-[a-z]+-after-submit\.png$/.test(safeName(q.name || '')) || !fs.existsSync(f)) return send(res, 404, { ok: false }); const b = fs.readFileSync(f); return send(res, 200, { ok: true, bytes: b.length, b64: b.toString('base64') }); }
+  if (req.method === 'POST' && u.pathname === '/portal/signup') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => portalSignup(String(j.portal || ''), cred, String(j.stage || 'start')))); }
+  if (req.method === 'POST' && u.pathname === '/portal/signup-code') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => portalSignupCode(String(j.portal || ''), String(j.code || ''), cred))); }
   if (req.method === 'GET' && u.pathname === '/portal/status') return job(res, () => portalStatus(String(q.portal || '')));
   if (req.method === 'POST' && u.pathname === '/admin/selfupdate') return readBody(req, (j) => job(res, () => selfUpdate(j)));
   if (req.method === 'POST' && u.pathname === '/web/read') return readBody(req, (j) => job(res, () => webRead(j)));
