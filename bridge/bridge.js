@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.7.2';
+const VERSION = '2.7.3';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -839,7 +839,7 @@ async function portalLogin(k, cred, req) {
   let s = await portalState(k);
   if (s.state === 'logged_in') { const saved = await portalSave(k, s.p); return { ok: true, version: VERSION, portal: k, loggedIn: true, already: true, state: s.state, saved, url: String(s.url).split('?')[0] }; }
   if (['otp', 'approval', 'captcha'].includes(s.state)) return { ok: true, version: VERSION, portal: k, loggedIn: false, state: s.state, url: String(s.url).split('?')[0] };
-  if (!cred || !cred.user || !cred.pass) return { ok: true, version: VERSION, portal: k, loggedIn: false, state: 'no_credential', hasAuthHeader: !!(req && req.headers && req.headers['authorization']), scheme: String((req && req.headers && req.headers['authorization']) || '').split(/\s+/)[0].slice(0, 12), decodedHasColon: (() => { const m = String((req && req.headers && req.headers['authorization']) || '').match(/^Basic\s+(.+)$/i); if (!m) return null; const d = Buffer.from(m[1], 'base64').toString('utf8'); return d.indexOf(':') > 0 ? 'user' : (d.indexOf(':') === 0 ? 'emptyuser' : 'nocolon'); })(), hasUser: !!(cred && cred.user), hasPass: !!(cred && cred.pass), url: String(s.url).split('?')[0] };
+  if (!cred || !cred.user || !cred.pass) return { ok: true, version: VERSION, portal: k, loggedIn: false, state: 'no_credential', hasAuthHeader: !!(req && req.headers && req.headers['authorization']), scheme: String((req && req.headers && req.headers['authorization']) || '').split(/\s+/)[0].slice(0, 12), decodedHasColon: (() => { const m = String((req && req.headers && req.headers['authorization']) || '').match(/^Basic\s+(.+)$/i); if (!m) return null; const d = Buffer.from(m[1], 'base64').toString('utf8'); return d.indexOf(':') > 0 ? 'user' : (d.indexOf(':') === 0 ? 'emptyuser' : 'nocolon'); })(), hasUser: !!(cred && cred.user), hasPass: !!(cred && cred.pass), passLen: (() => { const m = String((req && req.headers && req.headers['authorization']) || '').match(/^Basic\s+(.+)$/i); if (!m) return null; const d = Buffer.from(m[1], 'base64').toString('utf8'); const i = d.indexOf(':'); const p = i < 0 ? d : d.slice(i + 1); return p.length; })(), passHasColon: (() => { const m = String((req && req.headers && req.headers['authorization']) || '').match(/^Basic\s+(.+)$/i); if (!m) return null; const d = Buffer.from(m[1], 'base64').toString('utf8'); const i = d.indexOf(':'); return (i < 0 ? d : d.slice(i + 1)).includes(':'); })(), passHasAt: (() => { const m = String((req && req.headers && req.headers['authorization']) || '').match(/^Basic\s+(.+)$/i); if (!m) return null; const d = Buffer.from(m[1], 'base64').toString('utf8'); const i = d.indexOf(':'); return (i < 0 ? d : d.slice(i + 1)).includes('@'); })(), url: String(s.url).split('?')[0] };
   const p = s.p;
   await p.goto(P.login, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
   await p.waitForTimeout(3500);
