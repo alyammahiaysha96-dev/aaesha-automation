@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.5';
+const VERSION = '2.9.6';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -917,6 +917,20 @@ async function portalCreateApp(k, mode) {
   if (PAID.test(txt)) return { ok: true, portal: k, created: false, state: 'paid_step_refused', url: String(p.url()).split('?')[0] };
   if (/captcha|verify you are human/i.test(txt)) return { ok: true, portal: k, created: false, state: 'captcha', url: String(p.url()).split('?')[0] };
   if (k === 'tiktok') { const c = await clickText(p, ['Connect an app', 'Create an app']); log.push('open:' + c); await p.waitForTimeout(3000); }
+  if (mode === 'fill' || mode === 'fill_only') {
+    const ind = p.getByText('Individual', { exact: true }).last();
+    if (await ind.count().catch(() => 0) && await ind.isVisible().catch(() => false)) { await ind.click({ timeout: 5000, force: true }).catch(() => {}); log.push('individual'); await p.waitForTimeout(800); const cf = p.getByRole('button', { name: /^confirm$/i }).last(); if (await cf.count().catch(() => 0)) { await cf.click({ timeout: 5000 }).catch(() => {}); log.push('confirm'); } await p.waitForTimeout(4000); }
+    const ni = p.locator('input[placeholder="Enter name"]:visible').first();
+    if (await ni.count().catch(() => 0)) { await ni.fill(C.name).catch(() => {}); log.push('name filled'); }
+    const ot = p.getByText('Other', { exact: true }).last();
+    if (await ot.count().catch(() => 0)) { await ot.click({ timeout: 4000, force: true }).catch(() => {}); log.push('type other'); }
+    await p.waitForTimeout(800);
+    if (mode === 'fill') {
+      const ca = p.getByRole('button', { name: /^create app$/i }).last();
+      if (await ca.count().catch(() => 0)) { await ca.click({ timeout: 6000 }).catch(() => {}); log.push('create app clicked'); }
+      await p.waitForTimeout(7000);
+    }
+  }
   if (mode === 'individual') {
     const ind = p.getByText('Individual', { exact: true }).last();
     if (await ind.count().catch(() => 0)) { await ind.click({ timeout: 5000, force: true }).catch(() => {}); log.push('individual'); }
@@ -925,7 +939,7 @@ async function portalCreateApp(k, mode) {
     if (await cf.count().catch(() => 0)) { await cf.click({ timeout: 5000 }).catch(() => {}); log.push('confirm'); }
     await p.waitForTimeout(5000);
   }
-  if (mode === 'inspect' || mode === 'individual') { const snap = await pageSnap(p, 'portal-' + k + '-create'); return Object.assign({ ok: true, version: VERSION, portal: k, state: 'inspect', log }, snap); }
+  if (mode === 'inspect' || mode === 'individual' || mode === 'fill' || mode === 'fill_only') { const snap = await pageSnap(p, 'portal-' + k + '-create'); return Object.assign({ ok: true, version: VERSION, portal: k, state: 'inspect', log }, snap); }
   // app name
   const nameInput = p.locator('input[type="text"]:visible, input:not([type]):visible').first();
   if (await nameInput.count().catch(() => 0)) { await nameInput.fill(C.name).catch(() => {}); log.push('name filled'); }
