@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.9';
+const VERSION = '2.9.10';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1149,6 +1149,12 @@ async function tiktokAppDetails(j) {
       const web = p.locator('label').filter({ hasText: /^Web$/ }).first();
       if (await web.count().catch(() => 0)) { await web.click({ timeout: 4000 }); log.push('web clicked'); } else log.push('no web label');
     } catch (e) { log.push('web err'); }
+    if (j.save) { try { await p.getByRole('button', { name: /^Save$/ }).first().click({ timeout: 5000 }); await p.waitForTimeout(4000); log.push('pre-save clicked'); } catch (e) { log.push('pre-save err'); } }
+    try {
+      await p.getByRole('button', { name: /^Add products$/ }).first().click({ timeout: 6000 }); await p.waitForTimeout(2500);
+      const dlg = await p.evaluate(() => { const d = document.querySelector('[role="dialog"], [class*="modal" i]'); return d ? (d.innerText || '').replace(/\s+/g, ' ').slice(0, 1200) : 'no dialog'; });
+      log.push('products dialog: ' + dlg);
+    } catch (e) { log.push('add products err ' + String(e.message || e).slice(0, 80)); }
     await p.waitForTimeout(800);
     if (j.save) {
       try { await p.getByRole('button', { name: /^Save$/ }).first().click({ timeout: 5000 }); await p.waitForTimeout(4000); log.push('save clicked'); } catch (e) { log.push('save err ' + String(e.message || e).slice(0, 80)); }
