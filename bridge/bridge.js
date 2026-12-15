@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.13';
+const VERSION = '2.9.14';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1124,7 +1124,7 @@ async function tiktokAppDetails(j) {
       log2.push('hrefs ' + JSON.stringify(hrefs));
       const h = (hrefs.find(x => x.href) || {}).href;
       if (h) { await p.goto(new URL(h, p.url()).href, { waitUntil: 'domcontentloaded', timeout: 45000 }); }
-      else { await p.getByText(/^URL properties$/).first().click({ timeout: 6000 }); }
+      else { const before = p.context().pages().length; const popP = p.context().waitForEvent('page', { timeout: 8000 }).catch(() => null); await p.getByRole('button', { name: /^URL properties$/ }).first().click({ timeout: 6000, force: true }); const pop = await popP; log2.push('popup ' + (pop ? pop.url() : 'none') + ' pages ' + before + '->' + p.context().pages().length); if (pop) { await pop.waitForLoadState('domcontentloaded').catch(() => {}); await pop.waitForTimeout(5000); const t2 = await pop.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' ')); const b2 = await pop.evaluate(() => Array.from(document.querySelectorAll('button, a')).filter(e => e.offsetParent !== null).map(e => (e.innerText || '').trim()).filter(Boolean).slice(0, 30)); return { ok: true, version: VERSION, step, log: log2, url: pop.url(), text: t2.slice(0, 2500), buttons: b2 }; } }
       await p.waitForTimeout(5000);
       const np = p.context().pages();
       log2.push('pages ' + pages.length + '->' + np.length);
