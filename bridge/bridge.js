@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.8.6';
+const VERSION = '2.8.7';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -955,6 +955,8 @@ async function mobileInspect(url, clickText) {
     const p = await c.newPage();
     const schemes = [];
     p.on('request', (rq) => { const u = rq.url(); if (!/^https?:|^data:|^blob:|^about:/.test(u)) schemes.push(u.slice(0, 200)); });
+    const net = [];
+    p.on('response', async (rr) => { try { const u = rr.url(); if (/passport|login|app|onelink|qr|token/i.test(u) && !/\.(js|css|png|jpg|webp|svg|woff2?)(\?|$)/i.test(u)) { let bdy = ''; try { bdy = (await rr.text()).slice(0, 700); } catch (e) {} net.push({ u: u.slice(0, 220), b: bdy }); } } catch (e) {} });
     await p.goto(String(url), { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
     await p.waitForTimeout(6000);
     const txt = await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
@@ -974,7 +976,7 @@ async function mobileInspect(url, clickText) {
       clicked.links = await p.evaluate(() => Array.from(document.querySelectorAll('a[href]')).map(e => ((e.innerText || '').trim().slice(0, 50) + ' | ' + e.getAttribute('href'))).slice(0, 30)).catch(() => []);
     }
     const links = await p.evaluate(() => Array.from(document.querySelectorAll('a[href],button,[role=button],[role=link]')).map(e => ((e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 60) + ' | ' + (e.getAttribute('href') || ''))).filter(x => x.length > 3).slice(0, 40)).catch(() => []);
-    return { ok: true, version: VERSION, url: p.url(), text: txt.slice(0, 1500), links, schemes, clicked };
+    return { ok: true, version: VERSION, url: p.url(), text: txt.slice(0, 1500), links, schemes, clicked, net: net.slice(-15) };
   } finally { await b.close().catch(() => {}); }
 }
 // ---------------- http ----------------
