@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.11';
+const VERSION = '2.9.12';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1115,6 +1115,7 @@ async function tiktokAppDetails(j) {
   const log = [];
   const appUrl = String(j.appUrl || 'https://developers.tiktok.com/app/7719582078752524296/pending');
   if (!/\/app\//.test(p.url()) || j.reload) { await p.goto(appUrl, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {}); await p.waitForTimeout(6000); }
+  const step = String(j.step || 'inspect');
   if (step === 'urlprops') {
     const log2 = [];
     try {
@@ -1129,7 +1130,6 @@ async function tiktokAppDetails(j) {
       return { ok: true, version: VERSION, step, log: log2, url: tp.url(), text: t.slice(0, 2500), buttons: btns };
     } catch (e) { return { ok: false, version: VERSION, step, error: String(e.message || e).slice(0, 200), url: p.url() }; }
   }
-  const step = String(j.step || 'inspect');
   if (step === 'fill') {
     // icon
     try {
