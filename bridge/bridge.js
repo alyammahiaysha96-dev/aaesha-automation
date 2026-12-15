@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.18';
+const VERSION = '2.9.19';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1171,6 +1171,15 @@ async function tiktokAppDetails(j) {
             await vb2.click({ timeout: 5000 }); log2.push('prefix Verify clicked');
             const dlx = await dlp;
             if (dlx) { const fn = dlx.suggestedFilename(); const pth = path.join(DIAG_DIR, 'tiktok-' + safeName(fn)); await dlx.saveAs(pth); log2.push('download ' + fn); try { log2.push('file: ' + fs.readFileSync(pth, 'utf8').slice(0, 300)); } catch (e) {} }
+            if (!dlx || j.fileClick) {
+              try {
+                const dlp2 = p.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+                await p.getByText(/tiktok[A-Za-z0-9]+\.txt/).first().click({ timeout: 5000 });
+                const d2 = await dlp2;
+                if (d2) { const fn = d2.suggestedFilename(); const pth = path.join(DIAG_DIR, 'tiktok-' + safeName(fn)); await d2.saveAs(pth); log2.push('download2 ' + fn); log2.push('file: ' + fs.readFileSync(pth, 'utf8').slice(0, 300)); }
+                else { log2.push('no download on file click; pages ' + p.context().pages().map(x => x.url()).join(' , ')); }
+              } catch (e) { log2.push('file click err ' + String(e.message || e).slice(0, 120)); }
+            }
             await p.waitForTimeout(3000);
           }
           for (const nm of ['Next', 'Verify', 'Continue', 'Confirm']) { const b = dl.getByRole('button', { name: new RegExp('^' + nm + '$') }).first(); if (await b.count().catch(() => 0) && await b.isVisible().catch(() => false)) { await b.click({ timeout: 5000 }); log2.push('clicked ' + nm); break; } }
