@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.8.10';
+const VERSION = '2.8.11';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -848,7 +848,14 @@ async function portalLogin(k, cred, req) {
   try {
     await p.locator(P.userSel).first().fill(cred.user, { timeout: 10000 });
     await p.locator(P.passSel).first().fill(cred.pass, { timeout: 10000 });
-    await p.locator(P.submitSel).first().click({ timeout: 10000 });
+    const filled = await p.evaluate((sels) => sels.map(sel => { const el = document.querySelector(sel); return el ? String(el.value || '').length : -1; }), [P.userSel, P.passSel]).catch(() => []);
+    const respP = p.waitForResponse(r => /passport|login|account|auth/i.test(r.url()) && r.request().method() === 'POST', { timeout: 15000 }).catch(() => null);
+    const btn = p.getByRole('button', { name: /^log in$/i }).last();
+    let how = 'role';
+    if (await btn.count().catch(() => 0)) await btn.click({ timeout: 10000 }); else { how = 'selector'; await p.locator(P.submitSel).first().click({ timeout: 10000 }); }
+    const resp = await respP;
+    global.__loginNet = { how, filledLens: filled, respStatus: resp ? resp.status() : null, respPath: resp ? String(resp.url()).split('?')[0] : null };
+    if (resp) { try { const t = await resp.text(); const m = t.match(/"(message|description|error_code)"\s*:\s*"?([^",}]{0,80})/g); global.__loginNet.respHints = (m || []).slice(0, 5); } catch (e) {} }
   } catch (e) { return { ok: true, version: VERSION, portal: k, loggedIn: false, state: 'login_form_not_found', err: String(e.message || e).slice(0, 200), credUserLen: String(cred.user || '').length, credPassLen: String(cred.pass || '').length, url: String(p.url()).split('?')[0] }; }
   await p.waitForTimeout(7000);
   // diagnostic: state right after submit, before portalState navigates away (screenshot stays on VPS diag dir)
@@ -858,7 +865,7 @@ async function portalLogin(k, cred, req) {
   try { fs.mkdirSync(DIAG_DIR, { recursive: true }); shotFile = path.join(DIAG_DIR, 'portal-' + k + '-after-submit.png'); await p.screenshot({ path: shotFile }); } catch (e) { shotFile = 'shot_failed'; }
   const errs = await p.evaluate(() => Array.from(document.querySelectorAll('[class*="error" i],[role="alert"],[class*="toast" i],[class*="message" i]')).map(e => (e.innerText || '').trim()).filter(Boolean).slice(0, 8)).catch(() => []);
   const frames = p.frames().map(f => String(f.url()).split('?')[0]).filter(u => u && u !== 'about:blank').slice(0, 8);
-  const diag = { credUserLen: String(cred.user || '').length, credPassLen: String(cred.pass || '').length, userHasAt: String(cred.user || '').includes('@'), postUrl, postText: postText.replace(/\s+/g, ' ').slice(0, 700), errs, frames, shotFile };
+  const diag = { net: global.__loginNet || null, credUserLen: String(cred.user || '').length, credPassLen: String(cred.pass || '').length, userHasAt: String(cred.user || '').includes('@'), postUrl, postText: postText.replace(/\s+/g, ' ').slice(0, 700), errs, frames, shotFile };
   s = await portalState(k);
   let state = s.state;
   const after = await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
