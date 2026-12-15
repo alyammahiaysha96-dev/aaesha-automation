@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.17';
+const VERSION = '2.9.18';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1163,7 +1163,16 @@ async function tiktokAppDetails(j) {
           log2.push('prefix buttons ' + JSON.stringify(btns));
           const ins = dl.locator('input[type="text"]:visible, input:not([type]):visible, input[type="url"]:visible');
           log2.push('prefix inputs ' + (await ins.count()));
-          if (await ins.count()) { await ins.first().fill(String(j.prefix)); log2.push('prefix filled'); }
+          if (await ins.count()) { await ins.first().click(); await ins.first().fill(''); await ins.first().pressSequentially(String(j.prefix), { delay: 40 }); await ins.first().press('Tab').catch(() => {}); await p.waitForTimeout(1000); log2.push('prefix typed'); }
+          const vb2 = dl.getByRole('button', { name: /^Verify$/ }).first();
+          log2.push('verify disabled ' + (await vb2.isDisabled().catch(() => '?')));
+          if (j.prefixVerify && !(await vb2.isDisabled().catch(() => true))) {
+            const dlp = p.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+            await vb2.click({ timeout: 5000 }); log2.push('prefix Verify clicked');
+            const dlx = await dlp;
+            if (dlx) { const fn = dlx.suggestedFilename(); const pth = path.join(DIAG_DIR, 'tiktok-' + safeName(fn)); await dlx.saveAs(pth); log2.push('download ' + fn); try { log2.push('file: ' + fs.readFileSync(pth, 'utf8').slice(0, 300)); } catch (e) {} }
+            await p.waitForTimeout(3000);
+          }
           for (const nm of ['Next', 'Verify', 'Continue', 'Confirm']) { const b = dl.getByRole('button', { name: new RegExp('^' + nm + '$') }).first(); if (await b.count().catch(() => 0) && await b.isVisible().catch(() => false)) { await b.click({ timeout: 5000 }); log2.push('clicked ' + nm); break; } }
           await p.waitForTimeout(4000);
           const d3 = await p.evaluate(() => Array.from(document.querySelectorAll('[role="dialog"]')).map(e => (e.innerText || '').replace(/\s+/g,' ').slice(0, 2000)).join(' || '));
