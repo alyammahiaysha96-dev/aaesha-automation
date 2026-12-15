@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.8.4';
+const VERSION = '2.8.5';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -947,7 +947,7 @@ async function tiktokQrInspect() {
 }
 
 // POST /portal/mobile-inspect {url} -> opens url in an iPhone-emulated context (separate, no saved session), returns text/links/buttons.
-async function mobileInspect(url) {
+async function mobileInspect(url, clickText) {
   const dev = devices['iPhone 14'] || devices['iPhone 13'];
     const b = await chromium.launch({ headless: false, executablePath: fs.existsSync(CHROME) ? CHROME : undefined });
   try {
@@ -958,8 +958,21 @@ async function mobileInspect(url) {
     await p.goto(String(url), { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
     await p.waitForTimeout(6000);
     const txt = await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
+    let clicked = null;
+    if (clickText) {
+      const pops = [];
+      c.on('page', (np) => pops.push(np));
+      const el = p.getByText(String(clickText), { exact: true }).first();
+      clicked = { found: (await el.count().catch(() => 0)) > 0 };
+      if (clicked.found) await el.click({ timeout: 8000 }).catch((e) => { clicked.err = String(e.message || e).slice(0, 120); });
+      await p.waitForTimeout(6000);
+      clicked.afterUrl = p.url();
+      clicked.afterText = (await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '')).slice(0, 800);
+      clicked.popups = pops.map(x => x.url());
+      clicked.links = await p.evaluate(() => Array.from(document.querySelectorAll('a[href]')).map(e => ((e.innerText || '').trim().slice(0, 50) + ' | ' + e.getAttribute('href'))).slice(0, 30)).catch(() => []);
+    }
     const links = await p.evaluate(() => Array.from(document.querySelectorAll('a[href],button,[role=button],[role=link]')).map(e => ((e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 60) + ' | ' + (e.getAttribute('href') || ''))).filter(x => x.length > 3).slice(0, 40)).catch(() => []);
-    return { ok: true, version: VERSION, url: p.url(), text: txt.slice(0, 1500), links, schemes };
+    return { ok: true, version: VERSION, url: p.url(), text: txt.slice(0, 1500), links, schemes, clicked };
   } finally { await b.close().catch(() => {}); }
 }
 // ---------------- http ----------------
@@ -1029,7 +1042,7 @@ http.createServer((req, res) => {
   if (req.method === 'POST' && u.pathname === '/portal/otp') return readBody(req, (j) => job(res, () => portalOtp(String(j.portal || ''), String(j.code || ''))));
   if (req.method === 'POST' && u.pathname === '/portal/create-app') return readBody(req, (j) => job(res, () => portalCreateApp(String(j.portal || ''))));
   if (req.method === 'POST' && u.pathname === '/portal/tiktok-qr-inspect') return readBody(req, () => job(res, () => tiktokQrInspect()));
-  if (req.method === 'POST' && u.pathname === '/portal/mobile-inspect') return readBody(req, (j) => job(res, () => mobileInspect(j.url)));
+  if (req.method === 'POST' && u.pathname === '/portal/mobile-inspect') return readBody(req, (j) => job(res, () => mobileInspect(j.url, j.click)));
   if (req.method === 'GET' && u.pathname === '/portal/status') return job(res, () => portalStatus(String(q.portal || '')));
   if (req.method === 'POST' && u.pathname === '/admin/selfupdate') return readBody(req, (j) => job(res, () => selfUpdate(j)));
   if (req.method === 'POST' && u.pathname === '/web/read') return readBody(req, (j) => job(res, () => webRead(j)));
