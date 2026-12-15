@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.3';
+const VERSION = '2.9.4';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -888,7 +888,7 @@ async function portalOtp(k, code) {
 // POST /portal/create-app {portal} -> creates the developer app if signed in. Never accepts paid steps. Secrets are returned once to the local caller only.
 const APP_CFG = {
   meta: { name: 'SceneLabs Instagram Publisher', apps: 'https://developers.facebook.com/apps/', create: 'https://developers.facebook.com/apps/creation/' },
-  tiktok: { name: 'SceneLabs TikTok Publisher', apps: 'https://developers.tiktok.com/apps/', create: 'https://developers.tiktok.com/apps/' },
+  tiktok: { name: 'SceneLabs Publisher', apps: 'https://developers.tiktok.com/apps/', create: 'https://developers.tiktok.com/apps/' },
 };
 const PAID = /payment method|credit card|billing|subscribe to|purchase|add funds|\$\s?\d|pay now|upgrade plan/i;
 async function portalText(p) { return await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => ''); }
@@ -901,7 +901,7 @@ async function clickText(p, names, timeout) {
   }
   return '';
 }
-async function portalCreateApp(k) {
+async function portalCreateApp(k, mode) {
   if (!PORTALS[k] || !APP_CFG[k]) throw Object.assign(new Error('unknown portal'), { code: 400 });
   const C = APP_CFG[k];
   const st = await portalState(k);
@@ -917,6 +917,7 @@ async function portalCreateApp(k) {
   if (PAID.test(txt)) return { ok: true, portal: k, created: false, state: 'paid_step_refused', url: String(p.url()).split('?')[0] };
   if (/captcha|verify you are human/i.test(txt)) return { ok: true, portal: k, created: false, state: 'captcha', url: String(p.url()).split('?')[0] };
   if (k === 'tiktok') { const c = await clickText(p, ['Connect an app', 'Create an app']); log.push('open:' + c); await p.waitForTimeout(3000); }
+  if (mode === 'inspect') { const snap = await pageSnap(p, 'portal-' + k + '-create'); return Object.assign({ ok: true, version: VERSION, portal: k, state: 'inspect', log }, snap); }
   // app name
   const nameInput = p.locator('input[type="text"]:visible, input:not([type]):visible').first();
   if (await nameInput.count().catch(() => 0)) { await nameInput.fill(C.name).catch(() => {}); log.push('name filled'); }
@@ -1149,7 +1150,7 @@ http.createServer((req, res) => {
   if (req.method === 'POST' && u.pathname === '/browser/act') return readBody(req, async (j) => { const L = await leaseWait(j.owner, j.waitMs); if (L) return send(res, 423, { ok: false, error: 'browser_busy', holder: L.owner, expiresInMs: L.expiresAt - Date.now() }); job(res, () => browserAct(j)); });
   if (req.method === 'POST' && u.pathname === '/portal/login') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => portalLogin(String(j.portal || ''), cred, req))); }
   if (req.method === 'POST' && u.pathname === '/portal/otp') return readBody(req, (j) => job(res, () => portalOtp(String(j.portal || ''), String(j.code || ''))));
-  if (req.method === 'POST' && u.pathname === '/portal/create-app') return readBody(req, (j) => job(res, () => portalCreateApp(String(j.portal || ''))));
+  if (req.method === 'POST' && u.pathname === '/portal/create-app') return readBody(req, (j) => job(res, () => portalCreateApp(String(j.portal || ''), String(j.mode || ''))));
   if (req.method === 'POST' && u.pathname === '/portal/tiktok-qr-inspect') return readBody(req, () => job(res, () => tiktokQrInspect()));
   if (req.method === 'POST' && u.pathname === '/portal/mobile-inspect') return readBody(req, (j) => job(res, () => mobileInspect(j.url, j.click)));
   if (req.method === 'GET' && u.pathname === '/portal/diag-shot') { const f = path.join(DIAG_DIR, safeName(q.name || '')); if (!/^portal-[a-z]+-after-submit\.png$/.test(safeName(q.name || '')) || !fs.existsSync(f)) return send(res, 404, { ok: false }); const b = fs.readFileSync(f); return send(res, 200, { ok: true, bytes: b.length, b64: b.toString('base64') }); }
