@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.8.9';
+const VERSION = '2.8.10';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1055,6 +1055,7 @@ http.createServer((req, res) => {
   if (req.method === 'POST' && u.pathname === '/portal/create-app') return readBody(req, (j) => job(res, () => portalCreateApp(String(j.portal || ''))));
   if (req.method === 'POST' && u.pathname === '/portal/tiktok-qr-inspect') return readBody(req, () => job(res, () => tiktokQrInspect()));
   if (req.method === 'POST' && u.pathname === '/portal/mobile-inspect') return readBody(req, (j) => job(res, () => mobileInspect(j.url, j.click)));
+  if (req.method === 'GET' && u.pathname === '/portal/diag-shot') { const f = path.join(DIAG_DIR, safeName(q.name || '')); if (!/^portal-[a-z]+-after-submit\.png$/.test(safeName(q.name || '')) || !fs.existsSync(f)) return send(res, 404, { ok: false }); const b = fs.readFileSync(f); return send(res, 200, { ok: true, bytes: b.length, b64: b.toString('base64') }); }
   if (req.method === 'GET' && u.pathname === '/portal/status') return job(res, () => portalStatus(String(q.portal || '')));
   if (req.method === 'POST' && u.pathname === '/admin/selfupdate') return readBody(req, (j) => job(res, () => selfUpdate(j)));
   if (req.method === 'POST' && u.pathname === '/web/read') return readBody(req, (j) => job(res, () => webRead(j)));
