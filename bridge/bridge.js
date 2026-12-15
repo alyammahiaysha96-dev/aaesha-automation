@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.7.0';
+const VERSION = '2.7.1';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -833,13 +833,13 @@ async function portalState(k) {
 }
 async function portalSave(k, p) { try { fs.mkdirSync(PORTAL_DIR, { recursive: true }); await p.context().storageState({ path: path.join(PORTAL_DIR, k + '.json') }); return true; } catch (e) { return false; } }
 async function portalStatus(k) { if (!PORTALS[k]) throw Object.assign(new Error('unknown portal'), { code: 400 }); const s = await portalState(k); return { ok: true, version: VERSION, portal: k, loggedIn: s.state === 'logged_in', state: s.state, url: String(s.url).split('?')[0] }; }
-async function portalLogin(k, cred) {
+async function portalLogin(k, cred, req) {
   if (!PORTALS[k]) throw Object.assign(new Error('unknown portal'), { code: 400 });
   const P = PORTALS[k];
   let s = await portalState(k);
   if (s.state === 'logged_in') { const saved = await portalSave(k, s.p); return { ok: true, version: VERSION, portal: k, loggedIn: true, already: true, state: s.state, saved, url: String(s.url).split('?')[0] }; }
   if (['otp', 'approval', 'captcha'].includes(s.state)) return { ok: true, version: VERSION, portal: k, loggedIn: false, state: s.state, url: String(s.url).split('?')[0] };
-  if (!cred || !cred.user || !cred.pass) return { ok: true, version: VERSION, portal: k, loggedIn: false, state: 'no_credential', url: String(s.url).split('?')[0] };
+  if (!cred || !cred.user || !cred.pass) return { ok: true, version: VERSION, portal: k, loggedIn: false, state: 'no_credential', hasAuthHeader: !!(req && req.headers && req.headers['authorization']), hasUser: !!(cred && cred.user), hasPass: !!(cred && cred.pass), url: String(s.url).split('?')[0] };
   const p = s.p;
   await p.goto(P.login, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
   await p.waitForTimeout(3500);
@@ -932,7 +932,7 @@ http.createServer((req, res) => {
   if (req.method === 'POST' && u.pathname === '/browser/lock') return readBody(req, async (j) => { let r = leaseTake(j.owner, j.ttlMs); const end = Date.now() + Math.min(Number(j.waitMs) || 0, 120000); while (!r.ok && r.busy && Date.now() < end) { await new Promise(x => setTimeout(x, 2000)); r = leaseTake(j.owner, j.ttlMs); } send(res, r.ok ? 200 : (r.busy ? 423 : 400), r); });
   if (req.method === 'POST' && u.pathname === '/browser/unlock') return readBody(req, (j) => { const L = leaseLive(); if (L && L.owner === String(j.owner || '')) lease = null; send(res, 200, { ok: true, released: !!L && !leaseLive(), holder: leaseLive() ? lease.owner : null }); });
   if (req.method === 'POST' && u.pathname === '/browser/act') return readBody(req, async (j) => { const L = await leaseWait(j.owner, j.waitMs); if (L) return send(res, 423, { ok: false, error: 'browser_busy', holder: L.owner, expiresInMs: L.expiresAt - Date.now() }); job(res, () => browserAct(j)); });
-  if (req.method === 'POST' && u.pathname === '/portal/login') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => portalLogin(String(j.portal || ''), cred))); }
+  if (req.method === 'POST' && u.pathname === '/portal/login') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => portalLogin(String(j.portal || ''), cred, req))); }
   if (req.method === 'POST' && u.pathname === '/portal/otp') return readBody(req, (j) => job(res, () => portalOtp(String(j.portal || ''), String(j.code || ''))));
   if (req.method === 'GET' && u.pathname === '/portal/status') return job(res, () => portalStatus(String(q.portal || '')));
   if (req.method === 'POST' && u.pathname === '/admin/selfupdate') return readBody(req, (j) => job(res, () => selfUpdate(j)));
