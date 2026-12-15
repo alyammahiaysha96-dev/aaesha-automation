@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.8.0';
+const VERSION = '2.8.1';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -812,7 +812,7 @@ const PORTALS = {
   meta: { login: 'https://www.facebook.com/login', check: 'https://developers.facebook.com/apps/', userSel: 'input[name="email"], #email', passSel: 'input[name="pass"], #pass', submitSel: 'button[name="login"], button[type="submit"], input[type="submit"]',
     loggedIn: async (p, txt, url) => !/facebook\.com\/login|login\.php|checkpoint/i.test(url) && !/Page Not Found/i.test(await p.title().catch(() => '')) && !/^\s*Login\s*$/m.test(txt.slice(0, 300)) },
   tiktok: { login: 'https://developers.tiktok.com/login', check: 'https://developers.tiktok.com/apps/', userSel: 'input[type="email"], input[name="email"], input[placeholder*="email" i]', passSel: 'input[type="password"]', submitSel: 'button[type="submit"], button:has-text("Log in")',
-    loggedIn: async (p, txt, url) => !/login/i.test(url) },
+    loggedIn: async (p, txt, url) => !/login/i.test(url) && !/Log in with the email|Get started with\s*TikTok for developers/i.test(txt.slice(0, 600)) },
 };
 const portalPages = {};
 async function portalPage(k) { const c = await context(); if (portalPages[k] && !portalPages[k].isClosed()) return portalPages[k]; portalPages[k] = await c.newPage(); return portalPages[k]; }
@@ -898,6 +898,7 @@ async function portalCreateApp(k) {
   await p.goto(C.create, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
   await p.waitForTimeout(4000);
   txt = await portalText(p);
+  if (/login/i.test(p.url()) || /Log in with the email/i.test(txt)) return { ok: true, portal: k, created: false, state: 'needs_login', url: String(p.url()).split('?')[0] };
   if (PAID.test(txt)) return { ok: true, portal: k, created: false, state: 'paid_step_refused', url: String(p.url()).split('?')[0] };
   if (/captcha|verify you are human/i.test(txt)) return { ok: true, portal: k, created: false, state: 'captcha', url: String(p.url()).split('?')[0] };
   if (k === 'tiktok') { const c = await clickText(p, ['Connect an app', 'Create an app']); log.push('open:' + c); await p.waitForTimeout(3000); }
