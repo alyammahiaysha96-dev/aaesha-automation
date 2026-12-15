@@ -22,9 +22,9 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const SL = require('./slides.js');
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 
-const VERSION = '2.8.3';
+const VERSION = '2.8.4';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -948,10 +948,8 @@ async function tiktokQrInspect() {
 
 // POST /portal/mobile-inspect {url} -> opens url in an iPhone-emulated context (separate, no saved session), returns text/links/buttons.
 async function mobileInspect(url) {
-  const dev = chromium.devices['iPhone 14'] || chromium.devices['iPhone 13'];
-  const opts = Object.assign({}, dev, { headless: false });
-  if (fs.existsSync(CHROME)) opts.executablePath = CHROME;
-  const b = await chromium.launch({ headless: false, executablePath: fs.existsSync(CHROME) ? CHROME : undefined });
+  const dev = devices['iPhone 14'] || devices['iPhone 13'];
+    const b = await chromium.launch({ headless: false, executablePath: fs.existsSync(CHROME) ? CHROME : undefined });
   try {
     const c = await b.newContext(dev);
     const p = await c.newPage();
