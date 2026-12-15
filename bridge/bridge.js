@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.10';
+const VERSION = '2.9.11';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1115,6 +1115,20 @@ async function tiktokAppDetails(j) {
   const log = [];
   const appUrl = String(j.appUrl || 'https://developers.tiktok.com/app/7719582078752524296/pending');
   if (!/\/app\//.test(p.url()) || j.reload) { await p.goto(appUrl, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {}); await p.waitForTimeout(6000); }
+  if (step === 'urlprops') {
+    const log2 = [];
+    try {
+      const pages = p.context().pages();
+      await p.getByText(/^URL properties$/).first().click({ timeout: 6000 }); await p.waitForTimeout(3500);
+      const np = p.context().pages();
+      log2.push('pages ' + pages.length + '->' + np.length);
+      const tp = np.length > pages.length ? np[np.length - 1] : p;
+      await tp.waitForTimeout(1500);
+      const t = await tp.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
+      const btns = await tp.evaluate(() => Array.from(document.querySelectorAll('button, a')).filter(e => e.offsetParent !== null).map(e => (e.innerText || '').trim()).filter(Boolean).slice(0, 30));
+      return { ok: true, version: VERSION, step, log: log2, url: tp.url(), text: t.slice(0, 2500), buttons: btns };
+    } catch (e) { return { ok: false, version: VERSION, step, error: String(e.message || e).slice(0, 200), url: p.url() }; }
+  }
   const step = String(j.step || 'inspect');
   if (step === 'fill') {
     // icon
