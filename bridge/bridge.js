@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.15';
+const VERSION = '2.9.16';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1132,6 +1132,29 @@ async function tiktokAppDetails(j) {
       await tp.waitForTimeout(1500);
       const t = await tp.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
       const btns = await tp.evaluate(() => Array.from(document.querySelectorAll('button, a')).filter(e => e.offsetParent !== null).map(e => (e.innerText || '').trim()).filter(Boolean).slice(0, 30));
+      if (j.verify) {
+        try {
+          await p.getByRole('button', { name: /^Verify properties$/ }).first().click({ timeout: 6000 }); await p.waitForTimeout(3000);
+          log2.push('verify clicked');
+          const d1 = await p.evaluate(() => Array.from(document.querySelectorAll('[role="dialog"]')).map(e => (e.innerText || '').replace(/\s+/g,' ').slice(0, 1500)).join(' || '));
+          log2.push('after verify: ' + d1);
+          const inputs = p.locator('[role="dialog"] input:visible');
+          const ni = await inputs.count(); log2.push('dialog inputs ' + ni);
+          if (j.domain && ni) {
+            // choose Domain method if offered
+            const dom = p.locator('[role="dialog"]').getByText(/^Domain$/).first();
+            if (await dom.count().catch(() => 0)) { await dom.click({ timeout: 4000 }).catch(() => {}); log2.push('domain option clicked'); await p.waitForTimeout(1000); }
+            const inputs2 = p.locator('[role="dialog"] input[type="text"]:visible, [role="dialog"] input:not([type]):visible');
+            if (await inputs2.count()) { await inputs2.first().fill(String(j.domain)); log2.push('domain filled'); }
+            const vb = p.locator('[role="dialog"]').getByRole('button', { name: /^Verify$/ }).first();
+            if (await vb.count().catch(() => 0)) { await vb.click({ timeout: 5000 }); log2.push('Verify clicked'); await p.waitForTimeout(4000); }
+            const d2 = await p.evaluate(() => Array.from(document.querySelectorAll('[role="dialog"]')).map(e => (e.innerText || '').replace(/\s+/g,' ').slice(0, 2000)).join(' || '));
+            log2.push('after domain: ' + d2);
+            const codes = await p.evaluate(() => Array.from(document.querySelectorAll('[role="dialog"] code, [role="dialog"] input, [role="dialog"] textarea, [role="dialog"] pre')).map(e => (e.value || e.innerText || '').trim()).filter(Boolean).slice(0, 10));
+            log2.push('codes ' + JSON.stringify(codes));
+          }
+        } catch (e) { log2.push('verify err ' + String(e.message || e).slice(0, 150)); }
+      }
       const dlgs = await p.evaluate(() => Array.from(document.querySelectorAll('[role="dialog"], [class*="modal" i], [class*="drawer" i], [class*="popover" i]')).map(e => (e.innerText || '').replace(/\s+/g,' ').slice(0, 1500))); const shot = (await p.screenshot({ type: 'jpeg', quality: 50 })).toString('base64'); return { ok: true, version: VERSION, step, log: log2, url: tp.url(), text: t.slice(0, 2500), buttons: btns, dlgs, shot };
     } catch (e) { return { ok: false, version: VERSION, step, error: String(e.message || e).slice(0, 200), url: p.url() }; }
   }
