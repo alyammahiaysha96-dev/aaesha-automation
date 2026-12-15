@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.6.6';
+const VERSION = '2.7.0';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -800,6 +800,75 @@ async function siteFind(j) {
   return { ok: true, site: k, loggedIn, cloudflare: s.cloudflare, url: s.url, title: s.title, found: r.found, present: r.present, textLen: r.len };
 }
 
+
+// ---------------- portal login (2.7.0): generic developer-portal sign-in with saved sessions ----------------
+// POST /portal/login {portal, shot?} [Authorization: Basic user:pass from an n8n credential] -> {ok, portal, loggedIn, state, url}
+// POST /portal/otp {portal, code}   -> submits a verification code, saves session
+// GET  /portal/status?portal=...   -> {ok, portal, loggedIn, state, url}
+// state: logged_in | needs_login | otp | approval | captcha | blocked | bad_credentials | no_credential | unknown
+// Secrets are never written to logs, responses or files. Sessions: storageState in C:\\n8n\\portal-sessions\\<portal>.json
+const PORTAL_DIR = process.env.BRIDGE_PORTALS || 'C:\\n8n\\portal-sessions';
+const PORTALS = {
+  meta: { login: 'https://www.facebook.com/login', check: 'https://developers.facebook.com/apps/', userSel: 'input[name="email"], #email', passSel: 'input[name="pass"], #pass', submitSel: 'button[name="login"], button[type="submit"], input[type="submit"]',
+    loggedIn: async (p, txt, url) => !/facebook\.com\/login|login\.php|checkpoint/i.test(url) && !/Page Not Found/i.test(await p.title().catch(() => '')) && !/^\s*Login\s*$/m.test(txt.slice(0, 300)) },
+  tiktok: { login: 'https://developers.tiktok.com/login', check: 'https://developers.tiktok.com/apps/', userSel: 'input[type="email"], input[name="email"], input[placeholder*="email" i]', passSel: 'input[type="password"]', submitSel: 'button[type="submit"], button:has-text("Log in")',
+    loggedIn: async (p, txt, url) => !/login/i.test(url) },
+};
+const portalPages = {};
+async function portalPage(k) { const c = await context(); if (portalPages[k] && !portalPages[k].isClosed()) return portalPages[k]; portalPages[k] = await c.newPage(); return portalPages[k]; }
+async function portalState(k) {
+  const P = PORTALS[k]; const p = await portalPage(k);
+  await p.goto(P.check, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+  await p.waitForTimeout(4000);
+  const url = p.url();
+  const txt = await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
+  const low = txt.toLowerCase();
+  let state = 'unknown';
+  if (/captcha|verify you are human|security check/.test(low) || await p.locator('iframe[src*="captcha"], iframe[title*="captcha" i]').count().catch(() => 0)) state = 'captcha';
+  else if (/check your (notifications|other device)|approve (this|the) login|waiting for approval|was this you|login request sent/.test(low)) state = 'approval';
+  else if (/enter (the )?(code|security code)|verification code|two-factor|authentication code|6-digit|confirm it.s you|we sent (a|you a) code/.test(low) || /checkpoint|two_factor|two-step/.test(url)) state = 'otp';
+  else if (await P.loggedIn(p, txt, url)) state = 'logged_in';
+  else if (/login/i.test(url) || /log in|login/.test(low.slice(0, 400))) state = 'needs_login';
+  return { p, url, state, low };
+}
+async function portalSave(k, p) { try { fs.mkdirSync(PORTAL_DIR, { recursive: true }); await p.context().storageState({ path: path.join(PORTAL_DIR, k + '.json') }); return true; } catch (e) { return false; } }
+async function portalStatus(k) { if (!PORTALS[k]) throw Object.assign(new Error('unknown portal'), { code: 400 }); const s = await portalState(k); return { ok: true, version: VERSION, portal: k, loggedIn: s.state === 'logged_in', state: s.state, url: String(s.url).split('?')[0] }; }
+async function portalLogin(k, cred) {
+  if (!PORTALS[k]) throw Object.assign(new Error('unknown portal'), { code: 400 });
+  const P = PORTALS[k];
+  let s = await portalState(k);
+  if (s.state === 'logged_in') { const saved = await portalSave(k, s.p); return { ok: true, version: VERSION, portal: k, loggedIn: true, already: true, state: s.state, saved, url: String(s.url).split('?')[0] }; }
+  if (['otp', 'approval', 'captcha'].includes(s.state)) return { ok: true, version: VERSION, portal: k, loggedIn: false, state: s.state, url: String(s.url).split('?')[0] };
+  if (!cred || !cred.user || !cred.pass) return { ok: true, version: VERSION, portal: k, loggedIn: false, state: 'no_credential', url: String(s.url).split('?')[0] };
+  const p = s.p;
+  await p.goto(P.login, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+  await p.waitForTimeout(3500);
+  // cookie banners
+  for (const t of ['Allow all cookies', 'Accept all', 'Accept All', 'Allow essential and optional cookies']) { const b = p.getByRole('button', { name: t }).first(); if (await b.count().catch(() => 0)) { await b.click({ timeout: 3000 }).catch(() => {}); break; } }
+  try {
+    await p.locator(P.userSel).first().fill(cred.user, { timeout: 10000 });
+    await p.locator(P.passSel).first().fill(cred.pass, { timeout: 10000 });
+    await p.locator(P.submitSel).first().click({ timeout: 10000 });
+  } catch (e) { return { ok: true, version: VERSION, portal: k, loggedIn: false, state: 'login_form_not_found', url: String(p.url()).split('?')[0] }; }
+  await p.waitForTimeout(7000);
+  s = await portalState(k);
+  let state = s.state;
+  const after = await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
+  if (state !== 'logged_in' && /incorrect|wrong password|isn.t connected|doesn.t match|invalid/i.test(after)) state = 'bad_credentials';
+  const saved = state === 'logged_in' ? await portalSave(k, s.p) : false;
+  return { ok: true, version: VERSION, portal: k, loggedIn: state === 'logged_in', state, saved, url: String(s.url).split('?')[0] };
+}
+async function portalOtp(k, code) {
+  if (!PORTALS[k]) throw Object.assign(new Error('unknown portal'), { code: 400 });
+  const p = await portalPage(k);
+  const inp = p.locator('input[autocomplete="one-time-code"], input[name="approvals_code"], input[type="tel"], input[name="code"], input[inputmode="numeric"]').first();
+  try { await inp.fill(String(code || ''), { timeout: 10000 }); await p.keyboard.press('Enter'); } catch (e) { return { ok: true, portal: k, loggedIn: false, state: 'otp_field_not_found' }; }
+  await p.waitForTimeout(6000);
+  for (const t of ['Continue', 'Trust this device', 'Save browser', 'Submit']) { const b = p.getByRole('button', { name: t }).first(); if (await b.count().catch(() => 0)) { await b.click({ timeout: 3000 }).catch(() => {}); await p.waitForTimeout(3000); } }
+  const s = await portalState(k);
+  const saved = s.state === 'logged_in' ? await portalSave(k, s.p) : false;
+  return { ok: true, portal: k, loggedIn: s.state === 'logged_in', state: s.state, saved, url: String(s.url).split('?')[0] };
+}
 // ---------------- http ----------------
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
 function job(res, fn) {
@@ -863,6 +932,9 @@ http.createServer((req, res) => {
   if (req.method === 'POST' && u.pathname === '/browser/lock') return readBody(req, async (j) => { let r = leaseTake(j.owner, j.ttlMs); const end = Date.now() + Math.min(Number(j.waitMs) || 0, 120000); while (!r.ok && r.busy && Date.now() < end) { await new Promise(x => setTimeout(x, 2000)); r = leaseTake(j.owner, j.ttlMs); } send(res, r.ok ? 200 : (r.busy ? 423 : 400), r); });
   if (req.method === 'POST' && u.pathname === '/browser/unlock') return readBody(req, (j) => { const L = leaseLive(); if (L && L.owner === String(j.owner || '')) lease = null; send(res, 200, { ok: true, released: !!L && !leaseLive(), holder: leaseLive() ? lease.owner : null }); });
   if (req.method === 'POST' && u.pathname === '/browser/act') return readBody(req, async (j) => { const L = await leaseWait(j.owner, j.waitMs); if (L) return send(res, 423, { ok: false, error: 'browser_busy', holder: L.owner, expiresInMs: L.expiresAt - Date.now() }); job(res, () => browserAct(j)); });
+  if (req.method === 'POST' && u.pathname === '/portal/login') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => portalLogin(String(j.portal || ''), cred))); }
+  if (req.method === 'POST' && u.pathname === '/portal/otp') return readBody(req, (j) => job(res, () => portalOtp(String(j.portal || ''), String(j.code || ''))));
+  if (req.method === 'GET' && u.pathname === '/portal/status') return job(res, () => portalStatus(String(q.portal || '')));
   if (req.method === 'POST' && u.pathname === '/admin/selfupdate') return readBody(req, (j) => job(res, () => selfUpdate(j)));
   if (req.method === 'POST' && u.pathname === '/web/read') return readBody(req, (j) => job(res, () => webRead(j)));
   if (req.method === 'POST' && u.pathname === '/slides') return readBody(req, (j) => job(res, async () => SL.renderSlides(await context(), ASSET_DIR, j)));
