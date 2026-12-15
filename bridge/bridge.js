@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.7.3';
+const VERSION = '2.8.0';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -869,6 +869,63 @@ async function portalOtp(k, code) {
   const saved = s.state === 'logged_in' ? await portalSave(k, s.p) : false;
   return { ok: true, portal: k, loggedIn: s.state === 'logged_in', state: s.state, saved, url: String(s.url).split('?')[0] };
 }
+
+// POST /portal/create-app {portal} -> creates the developer app if signed in. Never accepts paid steps. Secrets are returned once to the local caller only.
+const APP_CFG = {
+  meta: { name: 'SceneLabs Instagram Publisher', apps: 'https://developers.facebook.com/apps/', create: 'https://developers.facebook.com/apps/creation/' },
+  tiktok: { name: 'SceneLabs TikTok Publisher', apps: 'https://developers.tiktok.com/apps/', create: 'https://developers.tiktok.com/apps/' },
+};
+const PAID = /payment method|credit card|billing|subscribe to|purchase|add funds|\$\s?\d|pay now|upgrade plan/i;
+async function portalText(p) { return await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => ''); }
+async function clickText(p, names, timeout) {
+  for (const n of names) {
+    const b = p.getByRole('button', { name: n }).first();
+    if (await b.count().catch(() => 0) && await b.isVisible().catch(() => false)) { await b.click({ timeout: timeout || 5000 }).catch(() => {}); return n; }
+    const t = p.getByText(n, { exact: false }).first();
+    if (await t.count().catch(() => 0) && await t.isVisible().catch(() => false)) { await t.click({ timeout: timeout || 5000 }).catch(() => {}); return n; }
+  }
+  return '';
+}
+async function portalCreateApp(k) {
+  if (!PORTALS[k] || !APP_CFG[k]) throw Object.assign(new Error('unknown portal'), { code: 400 });
+  const C = APP_CFG[k];
+  const st = await portalState(k);
+  if (st.state !== 'logged_in') return { ok: true, version: VERSION, portal: k, created: false, state: st.state, url: String(st.url).split('?')[0] };
+  const p = st.p;
+  const log = [];
+  let txt = await portalText(p);
+  if (txt.includes(C.name)) return { ok: true, version: VERSION, portal: k, created: false, state: 'app_exists', appName: C.name, url: String(p.url()).split('?')[0] };
+  await p.goto(C.create, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+  await p.waitForTimeout(4000);
+  txt = await portalText(p);
+  if (PAID.test(txt)) return { ok: true, portal: k, created: false, state: 'paid_step_refused', url: String(p.url()).split('?')[0] };
+  if (/captcha|verify you are human/i.test(txt)) return { ok: true, portal: k, created: false, state: 'captcha', url: String(p.url()).split('?')[0] };
+  if (k === 'tiktok') { const c = await clickText(p, ['Connect an app', 'Create an app']); log.push('open:' + c); await p.waitForTimeout(3000); }
+  // app name
+  const nameInput = p.locator('input[type="text"]:visible, input:not([type]):visible').first();
+  if (await nameInput.count().catch(() => 0)) { await nameInput.fill(C.name).catch(() => {}); log.push('name filled'); }
+  else return { ok: true, portal: k, created: false, state: 'create_form_not_found', log, url: String(p.url()).split('?')[0], snippet: (await portalText(p)).slice(0, 300) };
+  for (let i = 0; i < 8; i++) {
+    txt = await portalText(p);
+    if (PAID.test(txt)) return { ok: true, portal: k, created: false, state: 'paid_step_refused', log, url: String(p.url()).split('?')[0] };
+    if (k === 'meta') {
+      const uc = p.getByText(/Instagram API with Instagram Login|Instagram login/i).first();
+      if (await uc.count().catch(() => 0) && await uc.isVisible().catch(() => false)) { await uc.click({ timeout: 4000 }).catch(() => {}); log.push('use case instagram login'); await p.waitForTimeout(1500); }
+    }
+    if (k === 'tiktok') {
+      for (const prod of ['Login Kit', 'Content Posting API']) { const el = p.getByText(prod, { exact: false }).first(); if (await el.count().catch(() => 0)) log.push('seen ' + prod); }
+    }
+    const nx = await clickText(p, ['Create app', 'Create App', 'Next', 'Continue', 'Confirm'], 6000);
+    log.push('click:' + nx);
+    if (!nx) break;
+    await p.waitForTimeout(4000);
+    if (/\/apps\/\d+/.test(p.url()) || /\/portal\/app\//.test(p.url())) break;
+  }
+  const url = p.url();
+  txt = await portalText(p);
+  const idm = url.match(/\/apps\/(\d+)/) || txt.match(/App ID\s*[:\n]?\s*(\d{6,})/i);
+  return { ok: true, version: VERSION, portal: k, created: !!(idm), state: idm ? 'created' : 'needs_review', appId: idm ? idm[1] : '', log, url: String(url).split('?')[0], snippet: txt.replace(/\s+/g, ' ').slice(0, 400) };
+}
 // ---------------- http ----------------
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
 function job(res, fn) {
@@ -934,6 +991,7 @@ http.createServer((req, res) => {
   if (req.method === 'POST' && u.pathname === '/browser/act') return readBody(req, async (j) => { const L = await leaseWait(j.owner, j.waitMs); if (L) return send(res, 423, { ok: false, error: 'browser_busy', holder: L.owner, expiresInMs: L.expiresAt - Date.now() }); job(res, () => browserAct(j)); });
   if (req.method === 'POST' && u.pathname === '/portal/login') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => portalLogin(String(j.portal || ''), cred, req))); }
   if (req.method === 'POST' && u.pathname === '/portal/otp') return readBody(req, (j) => job(res, () => portalOtp(String(j.portal || ''), String(j.code || ''))));
+  if (req.method === 'POST' && u.pathname === '/portal/create-app') return readBody(req, (j) => job(res, () => portalCreateApp(String(j.portal || ''))));
   if (req.method === 'GET' && u.pathname === '/portal/status') return job(res, () => portalStatus(String(q.portal || '')));
   if (req.method === 'POST' && u.pathname === '/admin/selfupdate') return readBody(req, (j) => job(res, () => selfUpdate(j)));
   if (req.method === 'POST' && u.pathname === '/web/read') return readBody(req, (j) => job(res, () => webRead(j)));
