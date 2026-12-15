@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.16';
+const VERSION = '2.9.17';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1154,6 +1154,21 @@ async function tiktokAppDetails(j) {
             log2.push('codes ' + JSON.stringify(codes));
           }
         } catch (e) { log2.push('verify err ' + String(e.message || e).slice(0, 150)); }
+      }
+      if (j.prefix) {
+        try {
+          const dl = p.locator('[role="dialog"]').filter({ hasText: 'Select property type' }).last();
+          await dl.getByText(/^URL prefix$/).first().click({ timeout: 5000 }); await p.waitForTimeout(1500); log2.push('prefix option clicked');
+          const btns = await dl.evaluate(e => Array.from(e.querySelectorAll('button')).map(b => (b.innerText || '').trim()).filter(Boolean));
+          log2.push('prefix buttons ' + JSON.stringify(btns));
+          const ins = dl.locator('input[type="text"]:visible, input:not([type]):visible, input[type="url"]:visible');
+          log2.push('prefix inputs ' + (await ins.count()));
+          if (await ins.count()) { await ins.first().fill(String(j.prefix)); log2.push('prefix filled'); }
+          for (const nm of ['Next', 'Verify', 'Continue', 'Confirm']) { const b = dl.getByRole('button', { name: new RegExp('^' + nm + '$') }).first(); if (await b.count().catch(() => 0) && await b.isVisible().catch(() => false)) { await b.click({ timeout: 5000 }); log2.push('clicked ' + nm); break; } }
+          await p.waitForTimeout(4000);
+          const d3 = await p.evaluate(() => Array.from(document.querySelectorAll('[role="dialog"]')).map(e => (e.innerText || '').replace(/\s+/g,' ').slice(0, 2000)).join(' || '));
+          log2.push('after prefix: ' + d3);
+        } catch (e) { log2.push('prefix err ' + String(e.message || e).slice(0, 150)); }
       }
       const dlgs = await p.evaluate(() => Array.from(document.querySelectorAll('[role="dialog"], [class*="modal" i], [class*="drawer" i], [class*="popover" i]')).map(e => (e.innerText || '').replace(/\s+/g,' ').slice(0, 1500))); const shot = (await p.screenshot({ type: 'jpeg', quality: 50 })).toString('base64'); return { ok: true, version: VERSION, step, log: log2, url: tp.url(), text: t.slice(0, 2500), buttons: btns, dlgs, shot };
     } catch (e) { return { ok: false, version: VERSION, step, error: String(e.message || e).slice(0, 200), url: p.url() }; }
