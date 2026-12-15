@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.0';
+const VERSION = '2.9.3';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1031,7 +1031,7 @@ async function portalSignup(k, cred, stage) {
   const snap = await pageSnap(p, 'portal-' + k + '-signup');
   return Object.assign({ ok: true, version: VERSION, portal: k, state: classifySignup(snap), sentAt: new Date().toISOString() }, snap);
 }
-async function portalSignupCode(k, code, cred) {
+async function portalSignupCode(k, code, cred, submit) {
   if (!SIGNUP[k]) throw Object.assign(new Error('unknown portal'), { code: 400 });
   const c = cred && cred.pass ? cred : signupCred[k];
   const p = await portalPage(k);
@@ -1055,8 +1055,19 @@ async function portalSignupCode(k, code, cred) {
     const pc = await pw.count().catch(() => 0);
     for (let i = 0; i < pc; i++) { await pw.nth(i).fill(c.pass).catch(() => {}); filledPass++; }
   }
+  let nextClicked = false;
+  if (submit) {
+    const nx = p.getByRole('button', { name: /^next$/i }).first();
+    if (await nx.count().catch(() => 0)) { await nx.click({ timeout: 8000 }).catch(() => {}); nextClicked = true; }
+    await p.waitForTimeout(6000);
+    if (c && c.pass) {
+      const pw = p.locator('input[type="password"]:visible');
+      const pc = await pw.count().catch(() => 0);
+      for (let i = 0; i < pc; i++) { await pw.nth(i).fill(c.pass).catch(() => {}); filledPass++; }
+    }
+  }
   const snap1 = await pageSnap(p, 'portal-' + k + '-signup-filled');
-  return Object.assign({ ok: true, portal: k, filledCode, filledPass, state: 'filled_not_submitted' }, snap1);
+  return Object.assign({ ok: true, portal: k, filledCode, filledPass, nextClicked, state: 'filled_not_submitted' }, snap1);
 }
 
 // POST /portal/signup-finish {portal} -> clicks the free Sign up button, reports resulting state.
@@ -1143,7 +1154,7 @@ http.createServer((req, res) => {
   if (req.method === 'POST' && u.pathname === '/portal/mobile-inspect') return readBody(req, (j) => job(res, () => mobileInspect(j.url, j.click)));
   if (req.method === 'GET' && u.pathname === '/portal/diag-shot') { const f = path.join(DIAG_DIR, safeName(q.name || '')); if (!/^portal-[a-z]+-after-submit\.png$/.test(safeName(q.name || '')) || !fs.existsSync(f)) return send(res, 404, { ok: false }); const b = fs.readFileSync(f); return send(res, 200, { ok: true, bytes: b.length, b64: b.toString('base64') }); }
   if (req.method === 'POST' && u.pathname === '/portal/signup') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => portalSignup(String(j.portal || ''), cred, String(j.stage || 'start')))); }
-  if (req.method === 'POST' && u.pathname === '/portal/signup-code') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => portalSignupCode(String(j.portal || ''), String(j.code || ''), cred))); }
+  if (req.method === 'POST' && u.pathname === '/portal/signup-code') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => portalSignupCode(String(j.portal || ''), String(j.code || ''), cred, j.submit === true))); }
   if (req.method === 'POST' && u.pathname === '/portal/signup-finish') return readBody(req, (j) => job(res, () => portalSignupFinish(String(j.portal || ''))));
   if (req.method === 'GET' && u.pathname === '/portal/status') return job(res, () => portalStatus(String(q.portal || '')));
   if (req.method === 'POST' && u.pathname === '/admin/selfupdate') return readBody(req, (j) => job(res, () => selfUpdate(j)));
