@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.19';
+const VERSION = '2.9.20';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1187,6 +1187,28 @@ async function tiktokAppDetails(j) {
           const d3 = await p.evaluate(() => Array.from(document.querySelectorAll('[role="dialog"]')).map(e => (e.innerText || '').replace(/\s+/g,' ').slice(0, 2000)).join(' || '));
           log2.push('after prefix: ' + d3);
         } catch (e) { log2.push('prefix err ' + String(e.message || e).slice(0, 150)); }
+      }
+      if (j.finalVerify) {
+        try {
+          const dtxt = await p.evaluate(() => Array.from(document.querySelectorAll('[role="dialog"]')).map(e => (e.innerText || '').replace(/\s+/g,' ')).join(' || '));
+          log2.push('dialog before final: ' + dtxt.slice(0, 600));
+          if (/Verify URL prefix/.test(dtxt)) {
+            const dl = p.locator('[role="dialog"]').filter({ hasText: 'Verify URL prefix' }).last();
+            await dl.getByRole('button', { name: /^Verify$/ }).last().click({ timeout: 6000 }); log2.push('final Verify clicked'); await p.waitForTimeout(6000);
+          } else if (j.reopenPrefix) {
+            const vp = p.getByRole('button', { name: /^Verify properties$/ }).first();
+            if (await vp.count().catch(() => 0)) { await vp.click({ timeout: 5000 }); await p.waitForTimeout(2500); }
+            const dl = p.locator('[role="dialog"]').filter({ hasText: 'Select property type' }).last();
+            await dl.getByText(/^URL prefix$/).first().click({ timeout: 5000 }); await p.waitForTimeout(1200);
+            const ins = dl.locator('input:visible').last();
+            await ins.click(); await ins.fill(''); await ins.pressSequentially('https://getscenelabs.com/', { delay: 40 }); await ins.press('Tab').catch(() => {}); await p.waitForTimeout(800);
+            await dl.getByRole('button', { name: /^Verify$/ }).first().click({ timeout: 5000 }); await p.waitForTimeout(3500);
+            const dl2 = p.locator('[role="dialog"]').filter({ hasText: 'Verify URL prefix' }).last();
+            await dl2.getByRole('button', { name: /^Verify$/ }).last().click({ timeout: 6000 }); log2.push('reopened and final Verify clicked'); await p.waitForTimeout(6000);
+          }
+          const d4 = await p.evaluate(() => Array.from(document.querySelectorAll('[role="dialog"]')).map(e => (e.innerText || '').replace(/\s+/g,' ').slice(0, 1200)).join(' || '));
+          log2.push('after final: ' + d4);
+        } catch (e) { log2.push('final err ' + String(e.message || e).slice(0, 150)); }
       }
       const dlgs = await p.evaluate(() => Array.from(document.querySelectorAll('[role="dialog"], [class*="modal" i], [class*="drawer" i], [class*="popover" i]')).map(e => (e.innerText || '').replace(/\s+/g,' ').slice(0, 1500))); const shot = (await p.screenshot({ type: 'jpeg', quality: 50 })).toString('base64'); return { ok: true, version: VERSION, step, log: log2, url: tp.url(), text: t.slice(0, 2500), buttons: btns, dlgs, shot };
     } catch (e) { return { ok: false, version: VERSION, step, error: String(e.message || e).slice(0, 200), url: p.url() }; }
