@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.8.8';
+const VERSION = '2.8.9';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -849,14 +849,22 @@ async function portalLogin(k, cred, req) {
     await p.locator(P.userSel).first().fill(cred.user, { timeout: 10000 });
     await p.locator(P.passSel).first().fill(cred.pass, { timeout: 10000 });
     await p.locator(P.submitSel).first().click({ timeout: 10000 });
-  } catch (e) { return { ok: true, version: VERSION, portal: k, loggedIn: false, state: 'login_form_not_found', url: String(p.url()).split('?')[0] }; }
+  } catch (e) { return { ok: true, version: VERSION, portal: k, loggedIn: false, state: 'login_form_not_found', err: String(e.message || e).slice(0, 200), credUserLen: String(cred.user || '').length, credPassLen: String(cred.pass || '').length, url: String(p.url()).split('?')[0] }; }
   await p.waitForTimeout(7000);
+  // diagnostic: state right after submit, before portalState navigates away (screenshot stays on VPS diag dir)
+  const postUrl = String(p.url()).split('?')[0];
+  const postText = await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
+  let shotFile = '';
+  try { fs.mkdirSync(DIAG_DIR, { recursive: true }); shotFile = path.join(DIAG_DIR, 'portal-' + k + '-after-submit.png'); await p.screenshot({ path: shotFile }); } catch (e) { shotFile = 'shot_failed'; }
+  const errs = await p.evaluate(() => Array.from(document.querySelectorAll('[class*="error" i],[role="alert"],[class*="toast" i],[class*="message" i]')).map(e => (e.innerText || '').trim()).filter(Boolean).slice(0, 8)).catch(() => []);
+  const frames = p.frames().map(f => String(f.url()).split('?')[0]).filter(u => u && u !== 'about:blank').slice(0, 8);
+  const diag = { credUserLen: String(cred.user || '').length, credPassLen: String(cred.pass || '').length, userHasAt: String(cred.user || '').includes('@'), postUrl, postText: postText.replace(/\s+/g, ' ').slice(0, 700), errs, frames, shotFile };
   s = await portalState(k);
   let state = s.state;
   const after = await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
   if (state !== 'logged_in' && /incorrect|wrong password|isn.t connected|doesn.t match|invalid/i.test(after)) state = 'bad_credentials';
   const saved = state === 'logged_in' ? await portalSave(k, s.p) : false;
-  return { ok: true, version: VERSION, portal: k, loggedIn: state === 'logged_in', state, saved, url: String(s.url).split('?')[0] };
+  return { ok: true, version: VERSION, portal: k, loggedIn: state === 'logged_in', state, saved, url: String(s.url).split('?')[0], diag };
 }
 async function portalOtp(k, code) {
   if (!PORTALS[k]) throw Object.assign(new Error('unknown portal'), { code: 400 });
