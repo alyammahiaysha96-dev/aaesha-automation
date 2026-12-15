@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.8.5';
+const VERSION = '2.8.6';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -964,7 +964,9 @@ async function mobileInspect(url, clickText) {
       c.on('page', (np) => pops.push(np));
       const el = p.getByText(String(clickText), { exact: true }).first();
       clicked = { found: (await el.count().catch(() => 0)) > 0 };
-      if (clicked.found) await el.click({ timeout: 8000 }).catch((e) => { clicked.err = String(e.message || e).slice(0, 120); });
+      const nn = p.getByText('Not now', { exact: true }).first();
+      if (await nn.count().catch(() => 0)) { await nn.click({ timeout: 4000 }).catch(() => {}); clicked.dismissedBanner = true; await p.waitForTimeout(1000); }
+      if (clicked.found) await el.click({ timeout: 8000, force: true }).catch((e) => { clicked.err = String(e.message || e).slice(0, 120); });
       await p.waitForTimeout(6000);
       clicked.afterUrl = p.url();
       clicked.afterText = (await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '')).slice(0, 800);
