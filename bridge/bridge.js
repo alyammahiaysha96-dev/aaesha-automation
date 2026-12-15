@@ -24,7 +24,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium } = require('playwright');
 
-const VERSION = '2.8.1';
+const VERSION = '2.8.2';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -927,6 +927,24 @@ async function portalCreateApp(k) {
   const idm = url.match(/\/apps\/(\d+)/) || txt.match(/App ID\s*[:\n]?\s*(\d{6,})/i);
   return { ok: true, version: VERSION, portal: k, created: !!(idm), state: idm ? 'created' : 'needs_review', appId: idm ? idm[1] : '', log, url: String(url).split('?')[0], snippet: txt.replace(/\s+/g, ' ').slice(0, 400) };
 }
+
+// POST /portal/tiktok-qr-inspect -> opens TikTok QR login, returns QR image (base64) + QR-related network URLs. Diagnostic only.
+async function tiktokQrInspect() {
+  const p = await portalPage('tiktok');
+  const seen = [];
+  const onResp = async (r) => { try { const u = r.url(); if (/qr|passport|token/i.test(u) && !/\.(js|css|png|jpg|webp|svg)(\?|$)/i.test(u)) { let body = ''; try { body = (await r.text()).slice(0, 1500); } catch (e) {} seen.push({ u: u.split('?')[0], body }); } } catch (e) {} };
+  p.on('response', onResp);
+  await p.goto('https://www.tiktok.com/login/qrcode', { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+  await p.waitForTimeout(7000);
+  p.off('response', onResp);
+  const txt = await p.evaluate(() => (document.body && document.body.innerText) || '').catch(() => '');
+  const imgs = await p.evaluate(() => Array.from(document.querySelectorAll('canvas, img')).map(e => ({ tag: e.tagName, w: e.width || e.naturalWidth, h: e.height || e.naturalHeight, src: e.tagName === 'IMG' ? String(e.src || '').slice(0, 80) : '' }))).catch(() => []);
+  let qr = '';
+  const c = p.locator('canvas').first();
+  if (await c.count().catch(() => 0)) qr = (await c.screenshot({ type: 'png' }).catch(() => Buffer.alloc(0))).toString('base64');
+  if (!qr) { const im = p.locator('img[src^="data:image"]').first(); if (await im.count().catch(() => 0)) qr = (await im.screenshot({ type: 'png' }).catch(() => Buffer.alloc(0))).toString('base64'); }
+  return { ok: true, version: VERSION, url: p.url(), captcha: /captcha|verify you are human/i.test(txt), imgs, qr, net: seen.slice(0, 12) };
+}
 // ---------------- http ----------------
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
 function job(res, fn) {
@@ -993,6 +1011,7 @@ http.createServer((req, res) => {
   if (req.method === 'POST' && u.pathname === '/portal/login') { const cred = basicCred(req); return readBody(req, (j) => job(res, () => portalLogin(String(j.portal || ''), cred, req))); }
   if (req.method === 'POST' && u.pathname === '/portal/otp') return readBody(req, (j) => job(res, () => portalOtp(String(j.portal || ''), String(j.code || ''))));
   if (req.method === 'POST' && u.pathname === '/portal/create-app') return readBody(req, (j) => job(res, () => portalCreateApp(String(j.portal || ''))));
+  if (req.method === 'POST' && u.pathname === '/portal/tiktok-qr-inspect') return readBody(req, () => job(res, () => tiktokQrInspect()));
   if (req.method === 'GET' && u.pathname === '/portal/status') return job(res, () => portalStatus(String(q.portal || '')));
   if (req.method === 'POST' && u.pathname === '/admin/selfupdate') return readBody(req, (j) => job(res, () => selfUpdate(j)));
   if (req.method === 'POST' && u.pathname === '/web/read') return readBody(req, (j) => job(res, () => webRead(j)));
