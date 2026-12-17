@@ -11,6 +11,7 @@
 // Image:     POST /image {prompt, refs:[{b64}|{url}], folder, name, returnB64} (ChatGPT session)   GET /asset/get?folder&name
 // Agent:     POST /browser/act {steps[],shot,approved}  POST /admin/selfupdate {ref}
 //            2.5.0 steps: {do:clear,sel} {do:value,sel,expect,mode:eq|num|starts,len,name} (read-back; mismatch = ERR)
+// Queue:     2.9.21 GET /queue (outside the queue) -> {busy,label,busyForMs,waiting}; POST /queue/reset {ifBusyMs?,closeBrowser?} closes only stuck tabs (profile/logins kept, no exit, no posting, no deletion). Every job has a watchdog (JOB_MAX_MS, long routes JOB_LONG_MS).
 // Sessions:  2.5.0 POST /site/relogin {site} [Basic auth]  POST /site/reset {site,user}  POST /site/find {url,needles,sels}  GET /site/list
 //            sites: mostaql khamsat (Google SSO) kafiil fiverr freelancer peopleperhour guru contra ureed baaeed (password)
 // Web:       POST /web/read {url} -> {ok,title,url,text,links[[text,href]],ogImage} (read-only, for official sources)
@@ -24,7 +25,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.20';
+const VERSION = '2.9.21';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1269,12 +1270,48 @@ async function tiktokAppDetails(j) {
   return Object.assign({ ok: true, version: VERSION, step, log, labels, errs, tail: full.slice(Math.max(0, k), Math.max(0, k) + 2200) }, snap);
 }
 // ---------------- http ----------------
-function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
+function send(res, code, obj) { if (res.headersSent || res.writableEnded) return; res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
+// 2.9.21 queue watchdog: one hung browser call can no longer block every later job forever.
+const JOB_MAX_MS = Number(process.env.JOB_MAX_MS || 300000);
+const JOB_LONG_MS = Number(process.env.JOB_LONG_MS || 600000);
+const LONG_RX = /^\/(slides|image|asset\/upload|asset\/login|portal|browser\/act|site\/relogin|admin\/selfupdate)/;
+let QGEN = 0, CUR = null; const PENDING = new Set();
+const QSTATS = { timeouts: 0, resets: 0, lastTimeout: null, lastReset: null };
+const raceMs = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+async function resetTabs(closeBrowser) {
+  const closed = [];
+  const pages = [['chat', chatPage], ['site', sitePage], ['web', webPage], ['agent', agentPage]].concat(Object.keys(portalPages).map(k => ['portal:' + k, portalPages[k]]));
+  for (const [k, p] of pages) { try { if (p && !p.isClosed()) { await raceMs(p.close({ runBeforeUnload: false }).catch(() => {}), 10000); closed.push(k); } } catch (e) { closed.push(k + ':err'); } }
+  chatPage = null; sitePage = null; webPage = null; agentPage = null; for (const k of Object.keys(portalPages)) delete portalPages[k];
+  if (closeBrowser && ctx) { const c = ctx; ctx = null; await raceMs(c.close().catch(() => {}), 15000); closed.push('browser'); } // profile + cookies stay on disk, next job relaunches
+  return closed;
+}
 function job(res, fn) {
+  const gen = QGEN; const label = res.__label || ''; const max = LONG_RX.test(label.split(' ')[1] || '') ? JOB_LONG_MS : JOB_MAX_MS;
+  const ent = { res, label }; PENDING.add(ent);
   queue = queue.then(async () => {
-    try { send(res, 200, await fn()); }
-    catch (e) { send(res, e.code || 500, { ok: false, error: String(e.message || e), diag: e.diag }); }
-  });
+    PENDING.delete(ent);
+    if (gen !== QGEN || res.writableEnded) return send(res, 503, { ok: false, error: 'queue_reset' });
+    CUR = { label, at: Date.now(), res }; let t;
+    const to = new Promise((_, bad) => { t = setTimeout(() => bad(Object.assign(new Error('job_timeout after ' + max + 'ms: ' + label), { code: 504, jobTimeout: true })), max); });
+    try { send(res, 200, await Promise.race([Promise.resolve().then(fn), to])); }
+    catch (e) {
+      send(res, e.code || 500, { ok: false, error: String(e.message || e), diag: e.diag });
+      if (e && e.jobTimeout && gen === QGEN) { QSTATS.timeouts++; QSTATS.lastTimeout = { label, at: new Date().toISOString() }; await resetTabs(false).catch(() => {}); }
+    }
+    finally { clearTimeout(t); if (CUR && CUR.res === res) CUR = null; }
+  }).catch(() => {});
+}
+async function queueReset(j) {
+  const busyFor = CUR ? Date.now() - CUR.at : 0; const min = Number(j && j.ifBusyMs) || 0;
+  if (min && (!CUR || busyFor < min)) return { ok: true, version: VERSION, cleared: false, reason: CUR ? 'busy ' + busyFor + 'ms < ifBusyMs' : 'idle', busy: !!CUR, busyForMs: busyFor };
+  const stuck = CUR ? CUR.label : ''; QGEN++;
+  if (CUR) { send(CUR.res, 504, { ok: false, error: 'queue_reset' }); CUR = null; }
+  let failed = 0; for (const e of PENDING) { send(e.res, 503, { ok: false, error: 'queue_reset' }); failed++; } PENDING.clear();
+  queue = Promise.resolve();
+  const closed = await resetTabs(!!(j && j.closeBrowser)).catch(e => ['err ' + String(e.message || e)]);
+  QSTATS.resets++; QSTATS.lastReset = { at: new Date().toISOString(), stuck, busyForMs: busyFor, failedWaiting: failed };
+  return { ok: true, version: VERSION, cleared: true, stuck, busyForMs: busyFor, failedWaiting: failed, closed };
 }
 function readBody(req, cb) {
   let body = ''; req.on('data', c => { body += c; if (body.length > 25000000) req.destroy(); });
@@ -1284,6 +1321,9 @@ function readBody(req, cb) {
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://127.0.0.1');
   const q = Object.fromEntries(u.searchParams);
+  res.__label = req.method + ' ' + u.pathname;
+  if (req.method === 'GET' && u.pathname === '/queue') return send(res, 200, { ok: true, version: VERSION, busy: !!CUR, label: CUR ? CUR.label : '', busyForMs: CUR ? Date.now() - CUR.at : 0, waiting: PENDING.size, jobMaxMs: JOB_MAX_MS, jobLongMs: JOB_LONG_MS, stats: QSTATS });
+  if (req.method === 'POST' && u.pathname === '/queue/reset') return readBody(req, async (j) => { try { send(res, 200, await queueReset(j)); } catch (e) { send(res, 500, { ok: false, error: String(e.message || e) }); } });
   if (req.method === 'GET' && u.pathname === '/health') return job(res, async () => {
     const p = await getChat();
     if (!/chatgpt\.com/i.test(p.url())) await p.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 45000 });
