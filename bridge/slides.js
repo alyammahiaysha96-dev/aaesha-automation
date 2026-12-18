@@ -13,14 +13,64 @@ async function font(dir) {
   if (!fs.existsSync(f)) { const r = await fetch(FONT_URL); if (!r.ok) throw new Error('font download ' + r.status); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); }
   fontB64 = fs.readFileSync(f).toString('base64'); return fontB64;
 }
-async function photo(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': 'AaeshaGuideBot/1.0 (contact: alyammahiaysha96-dev on GitHub)' } });
-  if (!r.ok) throw new Error('photo ' + r.status + ' ' + url.slice(0, 120));
-  const ct = (r.headers.get('content-type') || 'image/jpeg').split(';')[0];
-  if (!/^image\/(jpeg|png|webp)$/.test(ct)) throw new Error('photo type ' + ct);
-  return 'data:' + ct + ';base64,' + Buffer.from(await r.arrayBuffer()).toString('base64');
+const crypto = require('crypto');
+const photoMem = new Map();
+let lastWikiAt = 0;
+const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
+async function fetchImg(url, tries) {
+  let lastErr = '';
+  for (let i = 0; i < tries; i++) {
+    if (/wikimedia\.org/i.test(url)) {
+      const gap = Date.now() - lastWikiAt;
+      if (gap < 1300) await waitMs(1300 - gap);
+      lastWikiAt = Date.now();
+    }
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': 'AaeshaGuideBot/1.0 (contact: alyammahiaysha96-dev on GitHub)', 'Accept': 'image/jpeg,image/png,image/webp,*/*' }, signal: AbortSignal.timeout(25000) });
+      if (r.ok) {
+        const ct = (r.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
+        if (!/^image\/(jpeg|png|webp)$/.test(ct)) throw new Error('photo type ' + ct);
+        return 'data:' + ct + ';base64,' + Buffer.from(await r.arrayBuffer()).toString('base64');
+      }
+      lastErr = 'photo ' + r.status + ' ' + url.slice(0, 120);
+      if (![429, 500, 502, 503, 504].includes(r.status) || i === tries - 1) break;
+      const ra = parseInt(r.headers.get('retry-after') || '', 10);
+      const delay = (!isNaN(ra) && ra > 0) ? Math.min(ra * 1000, 15000) : [2500, 6000, 12000][Math.min(i, 2)];
+      await waitMs(delay);
+    } catch (e) {
+      lastErr = 'photo ' + String(e.message || e).slice(0, 120);
+      if (i === tries - 1) break;
+      await waitMs([2000, 5000][Math.min(i, 1)]);
+    }
+  }
+  throw new Error(lastErr || ('photo failed ' + url.slice(0, 120)));
 }
-const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+async function photo(url, dir) {
+  if (typeof url === 'string' && /^data:image\//i.test(url)) return url;
+  if (photoMem.has(url)) return photoMem.get(url);
+  const cdir = dir ? path.join(dir, 'photo-cache') : null;
+  const cfile = cdir ? path.join(cdir, crypto.createHash('sha1').update(String(url)).digest('hex') + '.uri') : null;
+  if (cfile && fs.existsSync(cfile)) {
+    const cached = fs.readFileSync(cfile, 'utf8');
+    if (/^data:image\//i.test(cached)) { photoMem.set(url, cached); return cached; }
+  }
+  let dataUri;
+  try {
+    dataUri = await fetchImg(url, 3);
+  } catch (e) {
+    if (/wikimedia\.org/i.test(url) && /429|503|502|timeout/i.test(String(e.message || e))) {
+      const proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=1920&output=jpg&q=90';
+      dataUri = await fetchImg(proxyUrl, 2);
+    } else {
+      throw e;
+    }
+  }
+  if (photoMem.size > 50) photoMem.delete(photoMem.keys().next().value);
+  photoMem.set(url, dataUri);
+  if (cfile) { try { fs.mkdirSync(cdir, { recursive: true }); fs.writeFileSync(cfile, dataUri); } catch {} }
+  return dataUri;
+}
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
 const lines = (s) => esc(s).split('\n').join('<br>');
 function html(s, fb64, img, idx, total) {
   const fx = Math.round(((s.focus || [0.5, 0.5])[0]) * 100), fy = Math.round(((s.focus || [0.5, 0.5])[1]) * 100);
@@ -102,7 +152,7 @@ async function renderSlides(ctx, dir, spec) {
     await p.setViewportSize({ width: 1080, height: 1920 });
     const S = spec.slides || []; if (!S.length || S.length > 35) throw new Error('slides 1..35 required');
     for (let i = 0; i < S.length; i++) {
-      const img = await photo(S[i].photoUrl);
+      const img = await photo(S[i].photoUrl, dir);
       await p.setContent(html(S[i], fb64, img, i + 1, S.length), { waitUntil: 'load', timeout: 60000 });
       await p.waitForFunction(() => window.__ready === true, null, { timeout: 30000 });
       await p.waitForTimeout(150);
