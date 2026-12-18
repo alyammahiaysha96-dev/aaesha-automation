@@ -45,6 +45,25 @@ async function fetchImg(url, tries) {
   }
   throw new Error(lastErr || ('photo failed ' + url.slice(0, 120)));
 }
+function wikiFallbacks(url) {
+  const out = [];
+  // Full-size original on upload.wikimedia.org -> thumb.wikimedia.org & upload.wikimedia.org 1280px thumbs
+  const mOrig = String(url).match(/^https?:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/([0-9a-f]\/[0-9a-f]{2})\/([^/?#]+)$/i);
+  if (mOrig) {
+    const [, hp, fn] = mOrig;
+    out.push('https://thumb.wikimedia.org/wikipedia/commons/thumb/' + hp + '/' + fn + '/1280px-' + fn);
+    out.push('https://upload.wikimedia.org/wikipedia/commons/thumb/' + hp + '/' + fn + '/1280px-' + fn);
+  }
+  // Thumb URL -> swap host and/or try 1280px width
+  const mThumb = String(url).match(/^https?:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/thumb\/([0-9a-f]\/[0-9a-f]{2})\/([^/?#]+)\/(\d+)px-([^/?#]+)$/i);
+  if (mThumb) {
+    const [, host, hp, fn, , tail] = mThumb;
+    const altHost = host.toLowerCase() === 'thumb' ? 'upload' : 'thumb';
+    out.push('https://' + altHost + '.wikimedia.org/wikipedia/commons/thumb/' + hp + '/' + fn + '/1280px-' + tail);
+    out.push('https://' + host + '.wikimedia.org/wikipedia/commons/thumb/' + hp + '/' + fn + '/960px-' + tail);
+  }
+  return out;
+}
 async function photo(url, dir) {
   if (typeof url === 'string' && /^data:image\//i.test(url)) return url;
   if (photoMem.has(url)) return photoMem.get(url);
@@ -54,17 +73,18 @@ async function photo(url, dir) {
     const cached = fs.readFileSync(cfile, 'utf8');
     if (/^data:image\//i.test(cached)) { photoMem.set(url, cached); return cached; }
   }
-  let dataUri;
-  try {
-    dataUri = await fetchImg(url, 3);
-  } catch (e) {
-    if (/wikimedia\.org/i.test(url) && /429|503|502|timeout/i.test(String(e.message || e))) {
-      const proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=1920&output=jpg&q=90';
-      dataUri = await fetchImg(proxyUrl, 2);
-    } else {
-      throw e;
+  let dataUri = null, firstErr = null;
+  const candidates = [url].concat(wikiFallbacks(url));
+  for (let ci = 0; ci < candidates.length; ci++) {
+    try {
+      dataUri = await fetchImg(candidates[ci], ci === 0 ? 3 : 2);
+      break;
+    } catch (e) {
+      if (!firstErr) firstErr = e;
+      if (!/429|503|502|404|timeout/i.test(String(e.message || e))) throw e;
     }
   }
+  if (!dataUri) throw firstErr;
   if (photoMem.size > 50) photoMem.delete(photoMem.keys().next().value);
   photoMem.set(url, dataUri);
   if (cfile) { try { fs.mkdirSync(cdir, { recursive: true }); fs.writeFileSync(cfile, dataUri); } catch {} }
