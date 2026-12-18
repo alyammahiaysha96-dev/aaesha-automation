@@ -1,0 +1,75 @@
+name: Hyonix external watchdog
+
+# External, independent check of n8n on Hyonix (runs on GitHub-hosted runner, outside the VPS).
+# Alerts Telegram ONLY when 2 consecutive checks fail. Secrets used: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hyonix-watchdog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Restore previous check state
+        id: prev
+        uses: actions/cache/restore@v4
+        with:
+          path: .watchdog
+          key: hyonix-watchdog-state-${{ github.run_id }}
+          restore-keys: |
+            hyonix-watchdog-state-
+
+      - name: Ping n8n health
+        id: ping
+        run: |
+          ok=false
+          for i in 1 2; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://n8n.getscenelabs.com/healthz || echo 000)
+            echo "attempt $i: HTTP $code"
+            if [ "$code" = "200" ]; then ok=true; break; fi
+          done
+          prev=$(cat .watchdog/state 2>/dev/null || echo ok)
+          mkdir -p .watchdog
+          if [ "$ok" = "true" ]; then echo ok > .watchdog/state; else echo fail > .watchdog/state; fi
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+          echo "prev=$prev" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Previous state: $prev | Current: $ok"
+
+      - name: Save check state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .watchdog
+          key: hyonix-watchdog-state-${{ github.run_id }}
+
+      - name: Alert Telegram after 2 consecutive failures
+        if: steps.ping.outputs.ok == 'false' && steps.ping.outputs.prev == 'fail'
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$TG_TOKEN" ] || [ -z "$TG_CHAT" ]; then
+            echo "::warning::Telegram secrets not configured; cannot alert."
+            exit 1
+          fi
+          curl -s -o /dev/null -w 'telegram HTTP %{http_code}\n' --max-time 20 \
+            -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TG_CHAT}" \
+            --data-urlencode "text=🔴 CRITICAL: n8n على Hyonix لا يستجيب من الخارج (فحصان متتاليان فاشلان، آخر حالة HTTP ${{ steps.ping.outputs.code }}). الرابط: https://n8n.getscenelabs.com/healthz"
+
+      - name: Mark failed check
+        if: steps.ping.outputs.ok == 'false'
+        run: |
+          echo "::error::n8n health check failed (HTTP ${{ steps.ping.outputs.code }})"
+          exit 1
