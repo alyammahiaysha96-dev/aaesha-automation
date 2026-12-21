@@ -25,7 +25,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.26';
+const VERSION = '2.9.27';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -611,7 +611,7 @@ async function browserAct(j) {
       else if (d === 'google_sso') { /* 2.9.26: 'Continue with Google' incl. popup window; picks only the signed-in bridge Google account (GOOGLE_EMAIL) */
         const gf = await googleFlow(p); await p.bringToFront().catch(() => {}); await p.waitForTimeout(2500);
         const pops = p.context().pages().filter(x => x !== p && !x.isClosed() && /accounts\.google\.com/.test(x.url())).length;
-        values.push({ name: 'google_sso', ok: gf.step === 'google_done' && !gf.challenge, step: gf.step, challenge: gf.challenge || null, googlePopupsOpen: pops, url: p.url() });
+        values.push({ name: 'google_sso', ok: gf.step === 'google_done' && !gf.challenge, step: gf.step, challenge: gf.challenge || null, googlePopupsOpen: pops, url: p.url(), pages: p.context().pages().filter(x => !x.isClosed()).map(x => String(x.url()).split('?')[0].slice(0, 120)) });
         log.push('google_sso ' + gf.step + (gf.challenge ? ' challenge=' + gf.challenge : '') + ' popups=' + pops); }
       else if (d === 'otp_gmail') {
         const r = await otpFromGmail(c, st, t0); await p.bringToFront().catch(() => {}); otpInfo.push(r.info);
