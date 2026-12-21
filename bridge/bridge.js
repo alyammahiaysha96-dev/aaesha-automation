@@ -25,7 +25,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.21';
+const VERSION = '2.9.22';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -557,6 +557,29 @@ async function otpFromGmail(c, st, t0) {
   } finally { await tab.close().catch(() => {}); }
 }
 let agentPage = null;
+// 2.9.22: <select> support. Choose an option by value, then exact label, then label containing the text / leading number, then numeric index. Never submits anything.
+async function selectOnLocator(loc, st) {
+  const opts = await loc.evaluate(e => [...e.options].map((o, i) => ({ i, value: String(o.value), label: String(o.text || '').replace(/\s+/g, ' ').trim(), disabled: !!o.disabled })), undefined, { timeout: 10000 });
+  const norm = (x) => String(x === undefined || x === null ? '' : x).replace(/\s+/g, ' ').trim();
+  const usable = opts.filter(o => !o.disabled);
+  let hit = null, how = '';
+  if (st.value !== undefined && st.value !== null && norm(st.value) !== '') {
+    const v = norm(st.value);
+    hit = usable.find(o => o.value === v); if (hit) how = 'value';
+    if (!hit) { hit = usable.find(o => o.label === v); if (hit) how = 'label'; }
+    if (!hit) { const num = (v.match(/\d+/) || [''])[0]; if (num) { hit = usable.find(o => o.value === num); if (hit) how = 'number-value'; if (!hit) { hit = usable.find(o => (o.label.match(/\d+/) || [''])[0] === num); if (hit) how = 'number-label'; } } }
+    if (!hit && v.length >= 2) { hit = usable.find(o => o.label.includes(v)); if (hit) how = 'label-contains'; }
+  }
+  if (!hit && st.label !== undefined && norm(st.label) !== '') { const l = norm(st.label); hit = usable.find(o => o.label === l) || usable.find(o => o.value === l); if (hit) how = 'label'; }
+  if (!hit && st.index !== undefined && Number.isInteger(Number(st.index)) && opts[Number(st.index)] && !opts[Number(st.index)].disabled) { hit = opts[Number(st.index)]; how = 'index'; }
+  if (!hit) throw new Error('select: no option matches ' + JSON.stringify({ value: st.value, label: st.label, index: st.index }).slice(0, 120) + ' among ' + opts.length + ' options');
+  await loc.selectOption({ index: hit.i }, { timeout: 10000 });
+  await loc.evaluate(e => { e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }).catch(() => {});
+  const got = await loc.inputValue({ timeout: 5000 }).catch(() => null);
+  return { how, value: hit.value, label: hit.label, got };
+}
+async function isSelect(loc) { return await loc.evaluate(e => e.tagName === 'SELECT', undefined, { timeout: 10000 }); }
+
 async function browserAct(j) {
   const c = await context(); if (!agentPage || agentPage.isClosed()) agentPage = await c.newPage();
   const p = agentPage; const log = []; const t0 = Date.now(); const otpInfo = []; const values = [];
@@ -570,7 +593,8 @@ async function browserAct(j) {
         if (RISKY.test(label) && j.approved !== true) { log.push('REFUSED risky click: ' + label); break; }
         await loc.click({ timeout: 10000 }); await p.waitForTimeout(st.ms || 2000); log.push('click ' + label);
       }
-      else if (d === 'fill') { const loc = st.sel ? p.locator(st.sel).first() : p.getByLabel(String(st.label)).first(); await loc.fill(String(st.value || ''), { timeout: 10000 }); log.push('fill ' + (st.sel || st.label)); }
+      else if (d === 'fill') { const loc = st.sel ? p.locator(st.sel).first() : p.getByLabel(String(st.label)).first(); if (await isSelect(loc).catch(() => false)) { const s = await selectOnLocator(loc, st); log.push('fill(select ' + s.how + ') ' + (st.sel || st.label) + ' -> ' + s.value + ' [' + s.label + '] readback=' + s.got); } else { await loc.fill(String(st.value || ''), { timeout: 10000 }); log.push('fill ' + (st.sel || st.label)); } }
+      else if (d === 'select' || d === 'selectOption') { const loc = st.sel ? p.locator(st.sel).first() : p.getByLabel(String(st.label)).first(); const s = await selectOnLocator(loc, st); log.push(d + '(' + s.how + ') ' + (st.sel || st.label) + ' -> ' + s.value + ' [' + s.label + '] readback=' + s.got); }
       else if (d === 'press') { await p.keyboard.press(String(st.key || 'Enter')); await p.waitForTimeout(1500); log.push('press ' + st.key); }
       else if (d === 'wait') { await p.waitForTimeout(Math.min(30000, st.ms || 2000)); log.push('wait'); }
       else if (d === 'upload') { const f = path.join(ASSET_DIR, safeName(st.folder || 'slides'), safeName(st.file)); if (!fs.existsSync(f)) throw new Error('no file ' + st.file); await p.locator(st.sel || 'input[type=file]').first().setInputFiles(f, { timeout: 15000 }); await p.waitForTimeout(3000); log.push('upload ' + st.file); }
@@ -595,7 +619,7 @@ async function browserAct(j) {
           return { fields: f, buttons: btn, links: lk, detail }; }, { scope: st.scope || '', detail: st.detail || '' });
         values.push({ name: 'inspect', ok: true, inspect: r }); log.push('inspect ' + r.fields.length + ' fields');
       }
-      else if (d === 'clear') { await p.locator(st.sel).first().fill('', { timeout: 10000 }); log.push('clear ' + (st.name || st.sel)); }
+      else if (d === 'clear') { const cl = p.locator(st.sel).first(); if (await isSelect(cl).catch(() => false)) { const hasEmpty = await cl.evaluate(e => [...e.options].some(o => o.value === '')); if (hasEmpty) await cl.selectOption({ value: '' }, { timeout: 10000 }); else await cl.selectOption({ index: 0 }, { timeout: 10000 }); log.push('clear(select) ' + (st.name || st.sel)); } else { await cl.fill('', { timeout: 10000 }); log.push('clear ' + (st.name || st.sel)); } }
       else if (d === 'value') {
         const loc = p.locator(st.sel).first(); const v = await loc.inputValue({ timeout: 8000 });
         const ml = await loc.getAttribute('maxlength').catch(() => null); const norm = (x) => String(x || '').replace(/\s+/g, ' ').trim();
