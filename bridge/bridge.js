@@ -25,7 +25,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.22';
+const VERSION = '2.9.23';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -619,7 +619,7 @@ async function browserAct(j) {
           return { fields: f, buttons: btn, links: lk, detail }; }, { scope: st.scope || '', detail: st.detail || '' });
         values.push({ name: 'inspect', ok: true, inspect: r }); log.push('inspect ' + r.fields.length + ' fields');
       }
-      else if (d === 'clear') { const cl = p.locator(st.sel).first(); if (await isSelect(cl).catch(() => false)) { const hasEmpty = await cl.evaluate(e => [...e.options].some(o => o.value === '')); if (hasEmpty) await cl.selectOption({ value: '' }, { timeout: 10000 }); else await cl.selectOption({ index: 0 }, { timeout: 10000 }); log.push('clear(select) ' + (st.name || st.sel)); } else { await cl.fill('', { timeout: 10000 }); log.push('clear ' + (st.name || st.sel)); } }
+      else if (d === 'clear') { const cl = p.locator(st.sel).first(); if (await isSelect(cl).catch(() => false)) { const hasEmpty = await cl.evaluate(e => [...e.options].some(o => o.value === '')); /* 2.9.23: by index (value '' timed out on Kafiil placeholder) */ const ci = hasEmpty ? await cl.evaluate(e => [...e.options].findIndex(o => o.value === '')) : 0; await cl.selectOption({ index: Math.max(0, ci) }, { timeout: 10000 }); log.push('clear(select) ' + (st.name || st.sel)); } else { await cl.fill('', { timeout: 10000 }); log.push('clear ' + (st.name || st.sel)); } }
       else if (d === 'value') {
         const loc = p.locator(st.sel).first(); const v = await loc.inputValue({ timeout: 8000 });
         const ml = await loc.getAttribute('maxlength').catch(() => null); const norm = (x) => String(x || '').replace(/\s+/g, ' ').trim();
