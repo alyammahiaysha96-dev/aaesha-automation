@@ -25,7 +25,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.27';
+const VERSION = '2.9.28';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -611,7 +611,9 @@ async function browserAct(j) {
       else if (d === 'google_sso') { /* 2.9.26: 'Continue with Google' incl. popup window; picks only the signed-in bridge Google account (GOOGLE_EMAIL) */
         const gf = await googleFlow(p); await p.bringToFront().catch(() => {}); await p.waitForTimeout(2500);
         const pops = p.context().pages().filter(x => x !== p && !x.isClosed() && /accounts\.google\.com/.test(x.url())).length;
-        values.push({ name: 'google_sso', ok: gf.step === 'google_done' && !gf.challenge, step: gf.step, challenge: gf.challenge || null, googlePopupsOpen: pops, url: p.url(), pages: p.context().pages().filter(x => !x.isClosed()).map(x => String(x.url()).split('?')[0].slice(0, 120)) });
+        let gdiag = null;
+        try { gdiag = await p.evaluate(() => { const els = [...document.querySelectorAll('div, a, button, span, p')].filter(e => /^\s*Continue with Google\s*$/.test(e.innerText || '') ); const e = els[els.length - 1]; if (!e) return { found: false }; const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); const chain = []; let q = e; for (let i = 0; i < 4 && q; i++) { chain.push(q.tagName.toLowerCase() + (q.getAttribute('role') ? '[role=' + q.getAttribute('role') + ']' : '') + (q.getAttribute('data-e2e') ? '[e2e=' + q.getAttribute('data-e2e') + ']' : '')); q = q.parentElement; } return { found: true, matches: els.length, tag: e.tagName, rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)], topAtCenter: top ? top.tagName.toLowerCase() + '.' + String(top.className || '').slice(0, 50) : null, chain, iframes: [...document.querySelectorAll('iframe')].map(f => String(f.src || '').split('?')[0].slice(0, 80)).slice(0, 6) }; }); } catch (e) { gdiag = { err: String(e.message || e).slice(0, 120) }; }
+        values.push({ name: 'google_sso', ok: gf.step === 'google_done' && !gf.challenge, step: gf.step, challenge: gf.challenge || null, googlePopupsOpen: pops, url: p.url(), gdiag, pages: p.context().pages().filter(x => !x.isClosed()).map(x => String(x.url()).split('?')[0].slice(0, 120)) });
         log.push('google_sso ' + gf.step + (gf.challenge ? ' challenge=' + gf.challenge : '') + ' popups=' + pops); }
       else if (d === 'otp_gmail') {
         const r = await otpFromGmail(c, st, t0); await p.bringToFront().catch(() => {}); otpInfo.push(r.info);
