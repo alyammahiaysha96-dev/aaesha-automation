@@ -25,7 +25,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.24';
+const VERSION = '2.9.25';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -597,7 +597,17 @@ async function browserAct(j) {
       else if (d === 'select' || d === 'selectOption') { const loc = st.sel ? p.locator(st.sel).first() : p.getByLabel(String(st.label)).first(); const s = await selectOnLocator(loc, st); log.push(d + '(' + s.how + ') ' + (st.sel || st.label) + ' -> ' + s.value + ' [' + s.label + '] readback=' + s.got); }
       else if (d === 'press') { await p.keyboard.press(String(st.key || 'Enter')); await p.waitForTimeout(1500); log.push('press ' + st.key); }
       else if (d === 'wait') { await p.waitForTimeout(Math.min(30000, st.ms || 2000)); log.push('wait'); }
-      else if (d === 'upload') { const f = path.join(ASSET_DIR, safeName(st.folder || 'slides'), safeName(st.file)); if (!fs.existsSync(f)) throw new Error('no file ' + st.file); await p.locator(st.sel || 'input[type=file]').first().setInputFiles(f, { timeout: 15000 }); await p.waitForTimeout(3000); log.push('upload ' + st.file); }
+      else if (d === 'upload') { /* 2.9.25: multi-file upload - files: [names] uploads all carousel slides in one setInputFiles call */
+        const dir = path.join(ASSET_DIR, safeName(st.folder || 'slides'));
+        const names = (Array.isArray(st.files) && st.files.length) ? st.files.map(x => String(x)) : [String(st.file || '')];
+        const paths = names.map(n => path.join(dir, safeName(n)));
+        const missing = names.filter((n, i) => !n || !fs.existsSync(paths[i]));
+        if (missing.length) throw new Error('no file ' + missing.join(','));
+        const inp = p.locator(st.sel || 'input[type=file]').first();
+        const multi = paths.length > 1 ? await inp.evaluate(e => !!e.multiple).catch(() => true) : true;
+        if (paths.length > 1 && !multi) { for (const f of paths) { await inp.setInputFiles(f, { timeout: 15000 }); await p.waitForTimeout(2500); } log.push('upload (single-file input, sequential) ' + names.join(',')); }
+        else { await inp.setInputFiles(paths.length === 1 ? paths[0] : paths, { timeout: 20000 }); log.push('upload ' + names.length + ' file(s) ' + names.join(',')); }
+        await p.waitForTimeout(Math.min(Number(st.ms) || 3000, 20000)); }
       else if (d === 'otp_gmail') {
         const r = await otpFromGmail(c, st, t0); await p.bringToFront().catch(() => {}); otpInfo.push(r.info);
         if (!r.code) throw new Error('otp not found: ' + (r.info.parse || '?'));
