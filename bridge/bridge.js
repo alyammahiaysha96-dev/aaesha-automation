@@ -25,7 +25,7 @@ const https = require('https');
 const SL = require('./slides.js');
 const { chromium, devices } = require('playwright');
 
-const VERSION = '2.9.28';
+const VERSION = '2.9.29';
 const PORT = 3939;
 const PROFILE = process.env.BRIDGE_PROFILE || 'C:\\n8n\\chrome-profile';
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -1437,6 +1437,51 @@ http.createServer((req, res) => {
     } catch (e) { send(res, 500, { ok: false, error: String(e.message || e) }); }
   });
   if (req.method === 'POST' && u.pathname === '/asset/clean') return readBody(req, (j) => { let n = 0; try { const d = path.join(ASSET_DIR, safeName(j.folder || 'slides')); for (const f of fs.readdirSync(d)) if (j.prefix && f.startsWith(safeName(j.prefix))) { fs.unlinkSync(path.join(d, f)); n++; } } catch (e) {} send(res, 200, { ok: true, removed: n }); });
+  if (req.method === 'POST' && u.pathname === '/asset/chunk') return readBody(req, (j) => {
+    try {
+      const dir = path.join(ASSET_DIR, safeName(j.folder || 'orbitbrief')); fs.mkdirSync(dir, { recursive: true });
+      const f = path.join(dir, safeName(j.name)); if (!j.b64) return send(res, 400, { ok: false, error: 'b64 required' });
+      const buf = Buffer.from(String(j.b64), 'base64');
+      if (j.append) fs.appendFileSync(f, buf); else fs.writeFileSync(f, buf);
+      send(res, 200, { ok: true, file: f, chunkBytes: buf.length, totalBytes: fs.statSync(f).size });
+    } catch (e) { send(res, 500, { ok: false, error: String(e.message || e) }); }
+  });
+  if (req.method === 'POST' && u.pathname === '/admin/orbitbrief-install') return readBody(req, (j) => {
+    try {
+      const { execFileSync } = require('child_process');
+      const srcDir = path.join(ASSET_DIR, safeName(j.folder || 'orbitbrief'));
+      const psScript = [
+        "$ErrorActionPreference = 'Stop'",
+        "$src = '" + srcDir.replace(/'/g, "''") + "'",
+        "$dst = 'C:\\n8n\\orbitbrief'",
+        "New-Item -ItemType Directory -Force -Path $dst | Out-Null",
+        "New-Item -ItemType Directory -Force -Path \"$dst\\library\\music\" | Out-Null",
+        "New-Item -ItemType Directory -Force -Path \"$dst\\fonts\" | Out-Null",
+        "$z1 = Join-Path $src 'orbitbrief_part1_engine.zip'",
+        "$z2 = Join-Path $src 'orbitbrief_part2_europa_clips.zip'",
+        "if (Test-Path $z1) { Expand-Archive -Force -Path $z1 -DestinationPath $dst }",
+        "if (Test-Path $z2) { Expand-Archive -Force -Path $z2 -DestinationPath $dst }",
+        "foreach ($f in 'Rajdhani-Bold.ttf','Orbitron-VariableFont_wght.ttf','Anton-Regular.ttf') { if (Test-Path \"C:\\render\\fonts\\$f\") { Copy-Item -Force \"C:\\render\\fonts\\$f\" \"$dst\\fonts\\\" } }",
+        "$py = 'C:\\render\\venv\\Scripts\\python.exe'",
+        "$deps = (& $py -c \"import numpy, PIL, edge_tts; print('deps_ok')\" 2>&1) -join ' '",
+        "$pm2 = (Get-Command pm2 -ErrorAction SilentlyContinue).Source; if (-not $pm2) { $pm2 = \"$env:APPDATA\\npm\\pm2.cmd\" }",
+        "try { & $pm2 delete orbitbrief-render 2>$null | Out-Null } catch {}",
+        "& $pm2 start \"$dst\\server.py\" --name orbitbrief-render --interpreter $py | Out-Null",
+        "& $pm2 save | Out-Null",
+        "Start-Sleep -Seconds 3",
+        "$health = try { Invoke-RestMethod -Uri 'http://127.0.0.1:3949/health' -TimeoutSec 10 } catch { @{ error = $_.Exception.Message } }",
+        "$pm2Json = (& $pm2 jlist 2>$null) -join [Environment]::NewLine",
+        "$pm2List = @(); try { $pm2List = ($pm2Json | ConvertFrom-Json) | ForEach-Object { @{ name=$_.name; status=$_.pm2_env.status; restarts=$_.pm2_env.restart_time; memMB=[math]::Round($_.monit.memory/1MB) } } } catch {}",
+        "$libFiles = @(Get-ChildItem -File \"$dst\\library\" | Select-Object -ExpandProperty Name)",
+        "$mp4Count = @($libFiles | Where-Object { $_ -like '*.mp4' }).Count",
+        "Remove-Item -Force -ErrorAction SilentlyContinue $z1, $z2",
+        "@{ ok=$true; deps=$deps; health=$health; pm2=$pm2List; libTotal=$libFiles.Count; mp4Count=$mp4Count; libFiles=$libFiles } | ConvertTo-Json -Depth 6 -Compress"
+      ].join('; ');
+      const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psScript], { encoding: 'utf8', timeout: 240000, maxBuffer: 8 * 1024 * 1024, windowsHide: true }).trim();
+      const idx = out.lastIndexOf('{');
+      send(res, 200, idx >= 0 ? JSON.parse(out.slice(idx)) : { ok: true, raw: out });
+    } catch (e) { send(res, 500, { ok: false, error: String(e.message || e), stderr: String(e.stderr || '').slice(-800), stdout: String(e.stdout || '').slice(-800) }); }
+  });
   send(res, 404, { ok: false, error: 'not found' });
 }).listen(PORT, '127.0.0.1', () => console.log('browser bridge ' + VERSION + ' on 127.0.0.1:' + PORT));
 
